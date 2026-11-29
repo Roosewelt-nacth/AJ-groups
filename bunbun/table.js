@@ -1,4 +1,4 @@
-/* Animates the pinned table behind the menu. Laptops: a slow breathing drift. Phones: a slow pan across the whole table. */
+/* Animates the pinned table behind the menu. Laptops: a slow breathing drift. Phones: the table pans from its left edge to its right edge as you scroll through the menu. */
 (() => {
   const sec = document.getElementById('tray'), layer = sec && sec.querySelector('.tbl-in'); if (!layer) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -10,7 +10,7 @@
     raf = 0; if (!vis) return;
     const s = (now - t0) / 1000;
     if (phone) {                                   // pan from the left edge of the table to the right edge and back
-      const span = layer.offsetWidth - innerWidth, f = .5 - .5 * Math.cos(s / 9);
+      const r = sec.getBoundingClientRect(), span = layer.offsetWidth - innerWidth, f = Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
       layer.style.transform = `translate3d(${-span * f}px,0,0)`;
     } else {
       tx += (px - tx) * .04;
