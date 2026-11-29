@@ -727,3 +727,8 @@ html.season .c-c,.c-c{grid-column:7/13}
 .cp.c-k img,.cp.c-c img{object-position:50% 50%}
 .hamper .hico{width:100%;height:auto;aspect-ratio:1;max-width:340px;border-radius:clamp(18px,2vw,26px);overflow:hidden;margin-bottom:18px}
 .hamper .hico img{width:100%;height:100%;object-fit:cover;display:block}
+/* menu sheet: long lists scroll inside the card, the Enquire button stays in reach (29 Nov) */
+#sheet .sb{align-content:start}
+#sGo{position:sticky;bottom:14px;z-index:3;box-shadow:0 0 0 8px var(--c),0 10px 24px color-mix(in srgb,var(--g) 22%,transparent)}
+@media (min-width:801px){#sheet .sp{position:sticky;top:0;height:min(100%,calc(100svh - 20px));align-self:start}}
+@media (max-width:800px){#sheet .chk label{padding:8px 13px;font-size:13.5px}}
