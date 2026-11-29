@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bun Bun, rebrand film</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,0..100;1,9..144,300..600,0..100&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<style>
+:root{--c:#f8f2e4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#st{position:absolute;inset:0;overflow:hidden;transform-origin:50% 58%}
+canvas{position:absolute;inset:0;width:1080px;height:1920px}
+.t{position:absolute;left:0;right:0;text-align:center;color:var(--c);opacity:0;will-change:opacity,transform,filter}
+.cap{top:430px;font:italic 300 64px 'Fraunces',serif;font-variation-settings:'SOFT' 100;letter-spacing:-.005em}
+#word{top:340px;left:50%;width:540px;height:165px;margin-left:-270px;background:var(--c);-webkit-mask:url(logo-word.png) center/contain no-repeat;mask:url(logo-word.png) center/contain no-repeat}
+#sub{top:540px;font:italic 300 46px 'Fraunces',serif;font-variation-settings:'SOFT' 100}
+.mono{font:500 26px 'DM Mono',monospace;letter-spacing:.38em;text-transform:uppercase}
+#open{top:1640px}#url{top:1720px;letter-spacing:.28em}#ig{top:1770px;letter-spacing:.28em;text-transform:none}
+#cream{position:absolute;inset:0;background:var(--c);opacity:0;overflow:hidden;color:#4a442c}
+.k{position:absolute;left:0;right:0;text-align:center;opacity:0;will-change:opacity,transform,filter}
+.it{font:italic 300 60px 'Fraunces',serif;font-variation-settings:'SOFT' 100}
+#hd,#pkl{top:250px}
+.fr{position:absolute;left:50%;top:400px;width:880px;height:880px;margin-left:-440px;opacity:0;will-change:opacity,transform}
+.fr img{width:100%;height:100%;object-fit:cover;display:block}
+.dish{-webkit-mask:radial-gradient(closest-side,#000 70%,transparent 100%);mask:radial-gradient(closest-side,#000 70%,transparent 100%)}
+.pack{width:860px;height:860px;margin-left:-430px;top:420px;border-radius:40px;overflow:hidden;box-shadow:0 40px 90px rgba(74,68,44,.28)}
+.dl{position:absolute;left:0;right:0;text-align:center;opacity:0}
+.dl b{display:block;font:500 26px 'DM Mono',monospace;letter-spacing:.38em;text-transform:uppercase;opacity:.7;margin-bottom:22px}
+.dl i{font:italic 300 66px 'Fraunces',serif;font-variation-settings:'SOFT' 100}
+#pkn{top:1390px}
+#ph{position:absolute;left:50%;top:300px;width:470px;height:990px;margin-left:-235px;padding:14px;border-radius:70px;background:#1a1810;box-shadow:0 50px 100px rgba(74,68,44,.35);opacity:0}
+#ph .scr{position:relative;width:100%;height:100%;overflow:hidden;border-radius:56px;background:var(--c)}
+#ph img{position:absolute;left:0;top:0;width:100%}
+#ph .isl{position:absolute;left:50%;top:30px;width:120px;height:32px;margin-left:-60px;border-radius:18px;background:#000}
+#wbn{top:1370px}#wbl{top:1470px}
+#emark{top:560px;left:50%;width:300px;height:226px;margin-left:-150px;background:#4a442c;-webkit-mask:url(logo-mark.png) center/contain no-repeat;mask:url(logo-mark.png) center/contain no-repeat}
+#eword{top:860px;left:50%;width:560px;height:170px;margin-left:-280px;background:#4a442c;-webkit-mask:url(logo-word.png) center/contain no-repeat;mask:url(logo-word.png) center/contain no-repeat}
+#erule{top:1090px;left:50%;width:360px;height:2px;margin-left:-180px;background:#4a442c}
+#eline{top:1140px;font-size:58px}
+#eopen{top:1262px;left:50%;right:auto;width:220px;margin-left:-110px;padding:14px 0 13px;border:1.5px solid rgba(74,68,44,.55);border-radius:999px;font:600 21px/1 "DM Sans",sans-serif;letter-spacing:.26em;text-indent:.26em}
+#eig{top:1430px;font:italic 300 50px/1 "Fraunces",serif;font-variation-settings:"SOFT" 100;letter-spacing:0;text-transform:none}
+#eurl{top:1508px;font:500 25px/1 "DM Sans",sans-serif;letter-spacing:.04em;text-transform:none}
+#eby{top:1568px;font:600 17px/1 "DM Sans",sans-serif;letter-spacing:.34em;text-indent:.34em}
+</style></head>
+<body><div id="st">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+</div>
+<p class="t cap" id="c1">Where it began.</p>
+<p class="t cap" id="c2">Same hands.</p>
+<p class="t cap" id="c3">A new name.</p>
+<div id="cream">
+  <p class="k mono" id="hd">The menu</p>
+  <div id="dishes"></div>
+  <p class="k mono" id="pkl">Bun Bun packaging</p>
+  <p class="k it" id="pkn">Packed with care.</p>
+  <div id="packs"></div>
+  <div id="ph"><div class="scr"><img id="ps" src="site-mob.jpg" alt=""></div><div class="isl"></div></div>
+  <p class="k it" id="wbn">Explore the menu online.</p>
+  <p class="k mono" id="wbl">ajgroups.co/bunbun</p>
+  <div class="k" id="emark"></div><div class="k" id="eword"></div><div class="k" id="erule"></div>
+  <p class="k it" id="eline">A fresh start, same hands.</p>
+  <p class="k mono" id="eopen">Now open</p>
+  <p class="k mono" id="eurl">ajgroups.co/bunbun</p>
+  <p class="k mono" id="eig">Bun Bun Cafe</p>
+  <p class="k mono" id="eby">by AJ GROUPS</p>
+</div>
+<script>
+const $ = (i) => document.getElementById(i);
+const cl = (x) => Math.max(0, Math.min(1, x)), P = (t, a, b) => cl((t - a) / (b - a));
+const out = (x) => 1 - Math.pow(1 - cl(x), 3), io = (x) => (x = cl(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const sm = (x) => (x = cl(x), x * x * (3 - 2 * x));
+const T = 52, W = 1080, H = 1920, TD = 14.5; /* TD: the drop lands as the song lifts */
+
+const gl = $('gl').getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
+const vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+const fs = `precision highp float;
+uniform vec2 R;uniform float t,uSink,uOld,uRise,uLight,uRing,uWet,uEcho;
+uniform sampler2D MO,MN;
+const float TAU=6.2831853, VH=.655, VB=.40, S=6., DV=.30, TD=${TD.toFixed(2)};
+const vec4 RN=vec4(240.,768.,600.,452.);   // new mark: x0, foot (px from bottom), w, h
+const vec4 RO=vec4(372.,768.,336.,615.);   // old mark
+float smp(sampler2D tx,vec2 px,vec4 r,float off){
+  vec2 m=vec2((px.x-r.x)/r.z,(px.y-(r.y-off))/r.w);
+  if(m.x<0.||m.x>1.||m.y<0.||m.y>1.)return 0.;
+  return texture2D(tx,m).a;
+}
+float offN(){return (1.-uRise)*RN.w*1.04;}
+float offO(){return uSink*RO.w*1.04;}
+float oldA(vec2 px){                       // the old logo, soft and echoing like a memory
+  float o=offO();
+  float a=smp(MO,px,RO,o);
+  float e=uEcho*(1.-uSink);
+  a=max(a,.42*e*smp(MO,px+vec2(16.,0.),RO,o));
+  a=max(a,.42*e*smp(MO,px+vec2(-16.,0.),RO,o));
+  a=max(a,.20*e*smp(MO,px+vec2(36.,-6.),RO,o));
+  a=max(a,.20*e*smp(MO,px+vec2(-36.,6.),RO,o));
+  return a*uOld*step(RN.y,px.y);
+}
+float newA(vec2 px){return smp(MN,px,RN,offN())*step(RN.y,px.y);}
+vec3 env(vec3 r){
+  vec3 c=mix(vec3(.05,.045,.028),vec3(.20,.18,.12),smoothstep(-.1,.6,r.y));
+  vec3 a=normalize(vec3(-.22,.16,1.)),b=normalize(vec3(.38,.24,1.));
+  c+=vec3(1.,.93,.80)*1.25*uLight*exp(-dot(r-a,r-a)*26.);
+  c+=vec3(.97,.94,.86)*.22*uLight*exp(-dot(r-b,r-b)*12.);
+  return c;
+}
+vec3 shadeMark(vec2 px,float a,sampler2D tx,vec4 r,float off,float isNew){
+  float e=2.5;
+  float ax=smp(tx,px+vec2(e,0.),r,off)-smp(tx,px-vec2(e,0.),r,off);
+  float ay=smp(tx,px+vec2(0.,e),r,off)-smp(tx,px-vec2(0.,e),r,off);
+  float y=(px.y-RN.y)/r.w;
+  vec3 c=mix(vec3(.80,.75,.62),vec3(1.,.975,.92),smoothstep(0.,1.,y*.8+.2));
+  c*=1.-.14*smoothstep(.55,.95,(px.x-r.x)/r.z);
+  c+=vec3(1.,.96,.86)*clamp(-ax*1.4+ay*.9,0.,1.)*.25;
+  c-=vec3(.22,.2,.15)*clamp(ax*1.2-ay*.8,0.,1.)*.4;
+  // fresh from the pool: a dark glossy coat that drains downward
+  float drip=pow(.5+.5*sin(px.x*.061+1.3)*sin(px.x*.017),2.)*.38+.06*sin(px.x*.21);
+  float line=1.15-(1.-uWet)*1.5;                  // the coat's edge slides down as it drains
+  float wet=isNew*step(.001,uWet)*smoothstep(.04,-.04,y-(line-drip));
+  vec3 gan=vec3(.12,.085,.05)*(1.+.35*y);
+  gan+=vec3(1.,.93,.8)*clamp(-ax*1.3+ay*1.1,0.,1.)*.55;                 // gloss on the coated edges
+  gan+=vec3(1.,.95,.85)*.35*exp(-pow((px.x-r.x)/r.z-.3,2.)*40.)*smoothstep(.0,.6,y);  // studio streak
+  float lip=exp(-pow((y-(line-drip))*28.,2.))*isNew*step(.001,uWet);    // bright wet lip at the edge
+  c=mix(c,gan,clamp(wet,0.,1.));
+  c+=vec3(1.,.95,.85)*lip*.25;
+  float sw=fract((t-17.)/9.)*1.8-.4;
+  float band=exp(-pow((px.x/R.x-.5)*.9+(px.y/R.y-.5)*.45-sw+.5,2.)*260.)*step(17.,t);
+  c+=vec3(1.,.95,.84)*band*.22*(1.-wet);
+  c*=1.-.35*exp(-y*14.);
+  return c*(.55+.45*uLight);
+}
+void main(){
+  vec2 px=gl_FragCoord.xy, uv=px/R;
+  float tt=TAU*t/16.;
+  vec2 g=(uv-vec2(.5,.56))*vec2(1.,1.7);
+  vec3 col=mix(vec3(.17,.155,.10)*(.45+.55*uLight),vec3(.035,.03,.018),smoothstep(0.,.75,length(g)));
+  if(uv.y<VH){
+    float z=.09/(VH-uv.y);
+    vec2 p=vec2((uv.x-.5)*z*1.8,z)*S, pb=vec2(0.,.09/(VH-VB))*S;
+    float fp=z*z*.0058*S;
+    vec3 h=vec3(0.);
+    for(int i=0;i<5;i++){
+      float fi=float(i);
+      vec2 d=normalize(vec2(sin(fi*2.4+.3),cos(fi*1.7+.2)));
+      float k=.9+fi*.85, a=.055/(1.+fi*1.3), w=1.+fi;
+      float fade=1.-smoothstep(.6,1.6,k*fp);
+      float s=dot(d,p)*k-w*tt+fi*1.9;
+      h+=fade*vec3(a*sin(s),a*k*cos(s)*d);
+    }
+    for(int i=0;i<4;i++){
+      float fi=float(i);
+      vec2 d=normalize(vec2(cos(fi*2.9+1.),sin(fi*1.3+.4)));
+      float k=4.5+fi*2.6, a=.005/(1.+fi*.7), w=3.+fi*2.;
+      float fade=1.-smoothstep(.3,.9,k*fp);
+      float s=dot(d,p)*k-w*tt+fi*.8;
+      h+=fade*vec3(a*sin(s),a*k*cos(s)*d);
+    }
+    // the drop's rings
+    vec2 pd=vec2(0.,.09/(VH-DV))*S, qd=p-pd; float rd=length(qd)+1e-4;
+    for(int i=0;i<3;i++){
+      float fi=float(i), R0=2.1*(t-TD-fi*.22);
+      if(R0>0.){
+        float k=5.5-fi*.9, a=.075/(1.+fi*.6)*exp(-R0*.22);
+        float e3=exp(-pow(rd-R0,2.)*1.6)*smoothstep(0.,.2,rd);
+        float fade=1.-smoothstep(.6,1.6,k*fp);
+        float s=k*(rd-R0);
+        h+=fade*e3*vec3(a*sin(s),a*k*cos(s)*qd/rd);
+      }
+    }
+    // rings at the foot while a mark sinks or rises
+    vec2 q=p-pb; float r=length(q)+1e-4;
+    for(int i=0;i<2;i++){
+      float fi=float(i), k=3.2+fi*2.1, w=3.+fi*2., a=(.018+uRing*.05)/(1.+fi);
+      float e2=exp(-r*.55)*smoothstep(0.,.35,r);
+      float fade=1.-smoothstep(.6,1.6,k*fp);
+      float s=k*r-w*tt;
+      h+=fade*e2*vec3(a*sin(s),a*k*cos(s)*q/r);
+    }
+    vec3 n=normalize(vec3(-h.y*2.2,1.,-h.z*2.2));
+    vec3 V=normalize(vec3(0.,.30,-1.));
+    vec3 rf=reflect(-V,n);
+    float fr=.04+.96*pow(1.-max(dot(n,V),0.),5.);
+    vec3 s=mix(vec3(.075,.052,.030),env(rf),clamp(fr*1.25,0.,1.));
+    if(uv.y<VB){
+      vec2 rp=vec2(px.x+n.x*.05*R.x,2.*RN.y-px.y+n.z*.06*R.y);
+      float ra=max(newA(rp),oldA(rp)*.85);
+      float dist=VB-uv.y;
+      s=mix(s,vec3(.86,.81,.68)*(.6+.3*fr)*(.5+.5*uLight),ra*.72*(1.-smoothstep(.0,.24,dist)));
+    }
+    vec2 cs=(uv-vec2(.5,VB))*vec2(1.,9.);
+    s*=1.-.55*exp(-dot(cs,cs)*9.)*max(uRise,uOld*(1.-uSink));
+    float hz=smoothstep(VH-.12,VH,uv.y);
+    col=mix(s,col*.9+vec3(.03,.027,.017),hz);
+  }
+  // marks: side face, then front
+  float on=offN(), oo=offO();
+  float sa=0., so=0.;
+  for(int i=1;i<=6;i++){ vec2 o=vec2(-.0011,.0016)*float(i)*R; sa=max(sa,newA(px+o)); so=max(so,oldA(px+o)); }
+  float aN=newA(px), aO=oldA(px);
+  if(sa>0.) col=mix(col,vec3(.50,.46,.36)*(.55+.45*uLight)*mix(1.,.35,uWet),sa*(1.-aN));
+  if(so>0.) col=mix(col,vec3(.50,.46,.36)*(.55+.45*uLight),so*(1.-aO)*.8);
+  if(aO>0.) col=mix(col,shadeMark(px,aO,MO,RO,oo,0.),aO);
+  if(aN>0.) col=mix(col,shadeMark(px,aN,MN,RN,on,1.),aN);
+  // the falling drop and its little jet
+  {
+    float ft=t-(TD-.85);
+    if(ft>0.&&ft<.85){
+      float y=mix(1.05,DV,ft*ft/.7225);
+      vec2 d=(uv-vec2(.5,y))*vec2(1.,R.y/R.x); d.y/=1.35;
+      float m=smoothstep(.019,.016,length(d));
+      vec3 dc=vec3(.11,.08,.045)+vec3(1.,.94,.8)*smoothstep(.009,0.,length(d-vec2(-.006,.007)))*.9;
+      col=mix(col,dc,m);
+    }
+    float jt=t-TD;
+    if(jt>0.&&jt<.62){
+      float hgt=.06*sin(jt/.62*3.1416);
+      vec2 d=(uv-vec2(.5,DV))*vec2(1.,R.y/R.x);
+      float w=.011*(1.-jt/.62)+.004;
+      float m=smoothstep(w,w*.6,abs(d.x))*step(0.,d.y)*smoothstep(hgt*R.y/R.x,hgt*R.y/R.x-.004,d.y);
+      vec2 tip=d-vec2(0.,hgt*R.y/R.x+.004); m=max(m,smoothstep(.014,.011,length(tip))*step(.15,jt));
+      col=mix(col,vec3(.12,.085,.05)+vec3(.5,.46,.38)*smoothstep(.003,0.,abs(d.x+.002)),m);
+    }
+  }
+  vec2 v2=uv-.5; col*=1.-.5*dot(v2*vec2(1.2,.75),v2*vec2(1.2,.75));
+  col+=(fract(sin(dot(px+floor(t*30.)*7.13,vec2(12.9898,78.233)))*43758.5453)-.5)*.02;
+  float fade=smoothstep(0.,2.2,t)*(1.-smoothstep(T_END-1.6,T_END,t));
+  gl_FragColor=vec4(max(col,0.)*fade,1.);
+}`.replace(/T_END/g, T.toFixed(1));
+function sh(type, src) { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; }
+const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+const U = (n) => gl.getUniformLocation(pr, n);
+gl.uniform2f(U('R'), W, H);
+function tex(unit, src) {
+  const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
+}
+/* the old Instagram logo, drawn from its paths (viewBox 265 x 485) */
+function oldLogo() {
+  const c = document.createElement('canvas'); c.width = 530; c.height = 970;
+  const x = c.getContext('2d'); x.scale(2, 2); x.strokeStyle = '#fff'; x.lineWidth = 15; x.lineCap = 'round';
+  for (const d of ['M8 105 A124 124 0 1 0 210 8', 'M93 50 V430', 'M8 375 A124 124 0 1 1 210 476']) x.stroke(new Path2D(d));
+  return c;
+}
+
+const DISH = [['double-choc-brownie', 'Brownies', 'Double chocolate'], ['triple-choc-waffle', 'Waffles', 'Triple chocolate'], ['choc-mousse', 'Desserts', 'Chocolate mousse'], ['caramel-pudding', 'Desserts', 'Caramel pudding'], ['plum-rum', 'Seasonal', 'Christmas plum cake']].map(([f, l, n]) => {
+  const el = document.createElement('div'); el.className = 'fr dish'; el.innerHTML = `<img src="${f}.webp" alt="">`; $('dishes').appendChild(el);
+  const cap = document.createElement('p'); cap.className = 'dl'; cap.style.top = '1340px'; cap.innerHTML = `<b>${l}</b><i>${n}</i>`; $('dishes').appendChild(cap);
+  return { el, cap };
+});
+const PACK = ['pack-carrier.jpg', 'pack-shop.jpg', 'pack-cups.jpg'].map((f) => {
+  const el = document.createElement('div'); el.className = 'fr pack'; el.innerHTML = `<img src="${f}" alt="">`; $('packs').appendChild(el); return { el };
+});
+function render(t) {
+  /* story values */
+  const sink = io(P(t, 7.6, 12.6));                       /* the old logo sinks away */
+  const rise = out(P(t, TD + .15, TD + 3.6));             /* the new mark rises on the lift */
+  const light = .6 - .22 * sm(P(t, 10, 13)) + .8 * sm(P(t, TD, TD + 3)) + 1.6 * sm(P(t, 21.6, 23.2));
+  const ring = Math.max(sm(P(t, 7.6, 8.6)) * (1 - sm(P(t, 12.5, 14.4))), sm(P(t, TD, TD + .8)) * (1 - sm(P(t, TD + 4, TD + 7))));
+  const wet = 1 - sm(P(t, TD + 1.6, TD + 6.2));
+  gl.uniform1f(U('t'), t); gl.uniform1f(U('uSink'), sink); gl.uniform1f(U('uOld'), sink < .999 ? 1 : 0);
+  gl.uniform1f(U('uRise'), rise); gl.uniform1f(U('uLight'), light); gl.uniform1f(U('uRing'), ring);
+  gl.uniform1f(U('uWet'), wet); gl.uniform1f(U('uEcho'), .6 + .4 * Math.sin(t * 1.3));
+  gl.uniform1i(U('MO'), 0); gl.uniform1i(U('MN'), 1);
+  if (t < 23.8) gl.drawArrays(gl.TRIANGLES, 0, 3);
+  /* camera: a long slow push, a small settle as the new mark rises */
+  $('st').style.transform = `scale(${1 + .06 * io(t / T) + .02 * Math.sin(Math.PI * P(t, TD, TD + 5))})`;
+  /* words: soft focus in, soft focus out */
+  const cap = (id, a, b, k = .9) => {
+    const i = out(P(t, a, a + k)), o = io(P(t, b - k, b)), v = i * (1 - o);
+    $(id).style.opacity = v; $(id).style.filter = `blur(${(1 - v) * 10}px)`; $(id).style.transform = `translateY(${(1 - i) * 16 - o * 10}px)`;
+  };
+  cap('c1', 2.6, 7.4, 1.2); cap('c2', 8.6, 12.8, 1.1); cap('c3', TD + 3.4, TD + 7.2, 1);
+  /* ---- the light opens into the cream world ---- */
+  $('cream').style.opacity = sm(P(t, 22.3, 23.4));
+  const k = (el, a, b, fi = .9, fo = .9, dy = 18, op = 1) => {
+    const i = out(P(t, a, a + fi)), o = io(P(t, b - fo, b)), v = i * (1 - o);
+    el.style.opacity = v * op; el.style.filter = `blur(${(1 - v) * 8}px)`; el.style.transform = `translateY(${(1 - i) * dy - o * 8}px)`;
+  };
+  k($('hd'), 23.4, 35.2, 1, .8, 10, .7);
+  DISH.forEach((d, i) => {
+    const a = 23.2 + i * 2.4, b = a + 3.2, v = sm(P(t, a, a + .9)) * (1 - sm(P(t, b - .9, b)));
+    d.el.style.opacity = v; d.el.style.transform = `scale(${1.03 + .06 * P(t, a, b)}) translateY(${-14 * P(t, a, b)}px)`;
+    k(d.cap, a + .25, b - .1, .8, .7, 22);
+  });
+  k($('pkl'), 35.4, 42.6, 1, .8, 10, .7); k($('pkn'), 35.7, 42.6, 1, .8, 18);
+  PACK.forEach((d, i) => {
+    const a = 35.2 + i * 2.5, b = a + 3.3, v = sm(P(t, a, a + .9)) * (1 - sm(P(t, b - .9, b)));
+    d.el.style.opacity = v; d.el.style.transform = `scale(${1 + .05 * P(t, a, b)}) translateY(${(1 - out(P(t, a, a + 1.2))) * 30}px)`;
+  });
+  const pa = 42.3, pb = 47.4, pv = sm(P(t, pa, pa + 1)) * (1 - sm(P(t, pb - .9, pb)));
+  $('ph').style.opacity = pv; $('ph').style.transform = `translateY(${(1 - out(P(t, pa, pa + 1.3))) * 80}px) scale(${.97 + .03 * P(t, pa, pb)})`;
+  $('ps').style.transform = `translateY(${-io(P(t, pa + .9, pb - .6)) * 2400}px)`;
+  k($('wbn'), pa + .5, pb, .9, .8); k($('wbl'), pa + .9, pb, .9, .8, 14, .75);
+  const ea = 47.4;
+  k($('emark'), ea, T + 5, 1, .1, 26); k($('eword'), ea + .5, T + 5, 1.1, .1, 20);
+  k($('erule'), ea + 1, T + 5, 1, .1, 0, .35); k($('eline'), ea + 1.3, T + 5, 1, .1);
+  k($('eopen'), ea + 1.8, T + 5, .9, .1, 14, .85); k($('eurl'), ea + 2.2, T + 5, .9, .1, 14, .8); k($('eig'), ea + 2.5, T + 5, .9, .1, 14, .6); k($('eby'), ea + 2.8, T + 5, .9, .1, 14, .5);
+}
+const img = new Image(); img.src = 'logo-mark.png';
+const q = new URLSearchParams(location.search).get('t'), REC = /[?&]rec(=|&|$)/.test(location.search);
+let fr = 0; const t0 = performance.now();
+function loop() { render(((performance.now() - t0) / 1000) % T); requestAnimationFrame(loop); }
+const OFF = +(new URLSearchParams(location.search).get("off") || 0);
+function recLoop() { render(Math.min(OFF + fr / 30, T - .001)); fr++; requestAnimationFrame(recLoop); }
+Promise.race([Promise.all([document.fonts.ready, new Promise((r) => { img.onload = img.onerror = r; })]), new Promise((r) => setTimeout(r, 6000))]).then(() => {
+  tex(0, oldLogo()); tex(1, img);
+  window.__built = true;
+  if (q !== null) render(+q); else if (REC) { render(0); fr = 1; requestAnimationFrame(recLoop); } else requestAnimationFrame(loop);
+});
+</script>
+</body></html>

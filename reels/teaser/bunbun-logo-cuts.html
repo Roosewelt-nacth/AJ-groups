@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bun Bun logo cuts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,300..600,0..100&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400..600&display=swap" rel="stylesheet">
+<style>
+/* the mark never moves: every cut slides in around it and keeps moving while it is on screen */
+:root{--g:#4a442c;--c:#f8f2e4;--d:#2f2b1b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--d)}
+#st{position:absolute;inset:0;overflow:hidden}
+.sc{position:absolute;inset:0;display:none;overflow:hidden;will-change:transform,clip-path}
+.in{position:absolute;inset:0;will-change:transform}
+#mark{position:absolute;left:540px;top:960px;width:170px;aspect-ratio:480/362;translate:-50% -50%;z-index:50;will-change:transform;
+  -webkit-mask:url(logo-mark.png) center/contain no-repeat;mask:url(logo-mark.png) center/contain no-repeat}
+.ctr{position:absolute;left:540px;top:960px;translate:-50% -50%}
+.mono{font:500 24px 'DM Mono',monospace;letter-spacing:.24em;text-transform:uppercase}
+.sans{font-family:'DM Sans',sans-serif}
+.serif{font-family:'Fraunces',serif;font-variation-settings:"SOFT" 100}
+.phone{position:absolute;left:170px;width:740px;height:1500px;border:16px solid #1b1910;border-bottom:0;border-radius:110px 110px 0 0}
+.phone .isl{position:absolute;left:50%;top:26px;width:180px;height:48px;margin-left:-90px;border-radius:30px;background:#1b1910}
+.list p{font:400 60px/1.5 'DM Sans',sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.wmk{position:absolute;aspect-ratio:800/167;-webkit-mask:url(logo-word.png) left center/contain no-repeat;mask:url(logo-word.png) left center/contain no-repeat}
+</style></head>
+<body><div id="st"><div id="mark"></div></div>
+<script>
+const st = document.getElementById('st'), mark = document.getElementById('mark');
+const G = '#4a442c', C = '#f8f2e4', D = '#2f2b1b', R = '#9e2b35', AU = '#d2b273';
+const W1 = ['Homemade', 'Baked to order', 'Small batches', 'Made by hand', 'Fresh every day', 'With love'], W2 = ['Brownies', 'Waffles', 'Desserts', 'Cakes', 'Plum cake', 'Hampers'];
+const cl = (x) => Math.max(0, Math.min(1, x)), P = (t, a, b) => cl((t - a) / (b - a));
+const io = (x) => (x = cl(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), out = (x) => 1 - Math.pow(1 - cl(x), 4);
+const back = (x) => { x = cl(x); const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const ring = (w, bg, hole) => `width:${w}px;height:${w}px;border-radius:50%;background:${bg};-webkit-mask:radial-gradient(circle,transparent ${hole}px,#000 ${hole + 2}px);mask:radial-gradient(circle,transparent ${hole}px,#000 ${hole + 2}px)`;
+
+/* each cut: background, mark colour, how it enters, html, and how it moves while on screen (k: 0..1 through the cut, e: entrance 0..1) */
+const cuts = [
+  { bg: C, m: G, tr: 'zoom', h: `<div data-a="strip" style="position:absolute;left:390px;top:-100px;width:300px;height:2100px;transform-origin:top;background:linear-gradient(180deg,${G},#8a8466 45%,${C})"></div>`,
+    a: (q, k, e) => { q.strip.style.transform = `scaleY(${.2 + .8 * out(e * 1.2)}) translateY(${-60 * k}px)`; } },
+  { bg: D, m: C, tr: 'up', h: `<div data-a="ph" class="phone" style="top:700px;border-color:#151309"><div class="isl" style="background:#151309"></div>
+     <p class="sans" style="position:absolute;left:60px;top:110px;color:${C};font-size:34px;opacity:.7">9:41</p>
+     <p class="serif" style="position:absolute;left:60px;top:170px;color:${C};font-size:52px;font-style:italic">bun.bun.bakes</p></div>
+     <div data-a="ring" class="ctr" style="${ring(256, `conic-gradient(${AU},${R},${AU})`, 116)}"></div>
+     <div class="ctr" style="width:224px;height:224px;border-radius:50%;background:${G}"></div>
+     <div data-a="side" class="ctr" style="left:850px;width:224px;height:224px;border-radius:50%;background:#3b3622"></div>`,
+    a: (q, k, e) => { q.ph.style.transform = `translateY(${(1 - out(e)) * 220 - 40 * k}px)`; q.ring.style.transform = `rotate(${k * 160}deg)`; q.side.style.transform = `translateX(${(1 - out(e)) * 260}px)`; } },
+  { bg: null, m: C, tr: 'left', h: `<div data-a="sky" style="position:absolute;left:0;right:0;top:-400px;height:2700px;background:linear-gradient(180deg,#6b5a3a,#b89a6a 40%,${C} 70%)"></div>
+     <div data-a="dock" class="ctr" style="width:640px;height:206px;border-radius:58px;background:rgba(248,242,228,.28);border:2px solid rgba(248,242,228,.55)"></div>
+     <div data-a="i1" class="ctr" style="left:325px;width:154px;height:154px;border-radius:38px;background:#25d366"></div>
+     <div class="ctr" style="width:154px;height:154px;border-radius:38px;background:${G}"></div>
+     <div data-a="i2" class="ctr" style="left:755px;width:154px;height:154px;border-radius:38px;background:linear-gradient(45deg,#f7b44f,#d6336c,#7b3fbf)"></div>`,
+    a: (q, k, e) => { q.sky.style.transform = `translateY(${-200 * k}px)`; q.dock.style.transform = `scale(${.75 + .25 * back(e)})`;
+      q.i1.style.transform = `scale(${back(P(e, .2, 1))}) translateX(${(1 - out(e)) * 60}px)`; q.i2.style.transform = `scale(${back(P(e, .35, 1))}) translateX(${(out(e) - 1) * 60}px)`; } },
+  { bg: G, m: C, tr: 'up', h: `<div data-a="l1" class="list" style="position:absolute;left:300px;top:150px;color:${C}">${W1.map((w) => `<p>${w}</p>`).join('')}</div>
+     <div data-a="l2" class="list" style="position:absolute;left:300px;top:1110px;color:${C}">${W2.map((w) => `<p>${w}</p>`).join('')}</div>
+     <p class="mono" style="position:absolute;left:60px;top:860px;color:${C};opacity:.6">2026</p>`,
+    a: (q, k, e) => { const y = -90 * io(k); q.l1.style.transform = `translateY(${y + 40}px)`; q.l2.style.transform = `translateY(${y}px)`;
+      [...q.l1.children].forEach((p, i) => { p.style.opacity = cl(.15 + (i - 1.5 + k * 1.6) * .3); }); [...q.l2.children].forEach((p, i) => { p.style.opacity = cl(1 - (i - k * 1.6) * .3); }); } },
+  { bg: C, m: G, tr: 'wipe', h: `<div data-a="h" style="position:absolute;left:0;right:0;top:880px;height:160px;border-top:2px solid rgba(74,68,44,.22);border-bottom:2px solid rgba(74,68,44,.22)"></div>
+     <div data-a="v" style="position:absolute;top:0;bottom:0;left:440px;width:200px;border-left:2px solid rgba(74,68,44,.22);border-right:2px solid rgba(74,68,44,.22)"></div>
+     <div data-a="c1" class="ctr" style="${ring(420, 'rgba(74,68,44,.2)', 208)}"></div>`,
+    a: (q, k, e) => { q.h.style.transform = `scaleX(${out(e)})`; q.v.style.transform = `scaleY(${out(P(e, .2, 1))})`; q.c1.style.transform = `scale(${.6 + .5 * out(k)})`; q.c1.style.opacity = 1 - k * .6; } },
+  { bg: D, m: C, tr: 'right', h: `<p data-a="w1" class="mono" style="position:absolute;right:670px;top:946px;color:${C};opacity:.6;white-space:nowrap">brownies &nbsp; waffles</p>
+     <p data-a="w2" class="mono" style="position:absolute;left:670px;top:946px;color:${C};opacity:.6;white-space:nowrap">desserts &nbsp; cakes</p>`,
+    a: (q, k, e) => { const s = 1 - out(e); q.w1.style.transform = `translateX(${-300 * s - 30 * k}px)`; q.w2.style.transform = `translateX(${300 * s + 30 * k}px)`; } },
+  { bg: D, m: C, tr: 'zoom', h: `<div style="position:absolute;inset:-200px;background-image:linear-gradient(rgba(248,242,228,.05) 2px,transparent 2px),linear-gradient(90deg,rgba(248,242,228,.05) 2px,transparent 2px);background-size:120px 120px"></div>
+     <div data-a="b1" class="wmk" style="left:-200px;top:230px;width:2400px;background:#433e28"></div>
+     <div data-a="b2" class="wmk" style="left:-1100px;top:1290px;width:2400px;background:#433e28"></div>`,
+    a: (q, k) => { q.b1.style.transform = `translateX(${-260 * k}px)`; q.b2.style.transform = `translateX(${260 * k}px)`; } },
+  { bg: C, m: G, tr: 'left', h: `<div data-a="pill" style="position:absolute;left:390px;top:875px;width:780px;height:170px;border-radius:85px;background:#ebe2cd;transform-origin:150px 50%"></div>
+     <p class="sans" style="position:absolute;left:660px;top:936px;color:${G};font-size:36px;opacity:.75;white-space:nowrap"><span data-a="typ"></span><span data-a="cur">|</span></p>
+     ${['Hi Bun Bun!', 'Brownies, please', 'For Sunday'].map((w, i) => `<p data-a="b${i}" class="sans" style="position:absolute;left:320px;top:${640 + i * 70}px;color:${G};font-size:30px;padding:10px 22px;border-radius:24px;background:#efe7d4">${w}</p>`).join('')}`,
+    a: (q, k, e) => { q.pill.style.transform = `scaleX(${.25 + .75 * out(e)})`; q.typ.textContent = "Hi Bun Bun, I'd like to order".slice(0, Math.round(29 * P(k, .1, .85)));
+      q.cur.style.opacity = Math.floor(k * 8) % 2 ? 1 : .2; [0, 1, 2].forEach((i) => { const b = q['b' + i], s = back(P(k, .15 + i * .2, .4 + i * .2)); b.style.transform = `scale(${s})`; b.style.opacity = cl(s * 1.4); b.style.transformOrigin = 'left bottom'; }); } },
+  { bg: null, m: C, tr: 'zoom', h: `<div data-a="ph" style="position:absolute;inset:0;background:url(double-choc-brownie.webp) center/cover"></div><div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(47,43,27,.1),rgba(47,43,27,.6))"></div>`,
+    a: (q, k) => { q.ph.style.transform = `scale(${1.22 - .16 * io(k)}) rotate(${-2 + 2 * k}deg)`; } },
+  { bg: C, m: G, tr: 'down', h: `<div data-a="strip" style="position:absolute;left:390px;top:0;width:300px;height:1920px;transform-origin:bottom;background:linear-gradient(180deg,${R} 0,${AU} 45%,${C} 85%)"></div>`,
+    a: (q, k, e) => { q.strip.style.transform = `scaleY(${.15 + .85 * out(e * 1.1)}) translateY(${40 * k}px)`; } },
+  { bg: C, m: G, tr: 'up', h: `<div data-a="ph" class="phone" style="top:620px;border-color:${G}"><div class="isl" style="background:${G}"></div></div>
+     <div data-a="wm" class="wmk" style="left:330px;top:1060px;width:420px;background:${G}"></div>
+     <p data-a="tg" class="mono" style="position:absolute;left:0;width:1080px;text-align:center;top:1170px;color:${G};font-size:20px;opacity:.6">Homegrown bakery</p>`,
+    a: (q, k, e) => { q.ph.style.transform = `translateY(${(1 - out(e)) * 300 - 30 * k}px)`; q.wm.style.clipPath = `inset(0 ${100 - 100 * io(P(k, .1, .6))}% 0 0)`; q.tg.style.opacity = .6 * P(k, .5, .8); } },
+  { bg: C, m: C, tr: 'zoom', h: `<div data-a="ic" class="ctr" style="width:244px;height:244px;border-radius:58px;background:${G};box-shadow:0 30px 60px rgba(47,43,27,.3)"></div>
+     <div data-a="nw" class="ctr" style="left:772px;top:858px;padding:8px 18px;border-radius:20px;background:${R};color:${C};font:600 22px 'DM Sans',sans-serif">New</div>
+     <p data-a="tx" class="sans" style="position:absolute;left:720px;top:930px;color:${G};font-size:30px;line-height:1.3;white-space:nowrap"><b>Bun Bun Cafe</b><br><span style="opacity:.6">Opens Sunday</span></p>`,
+    a: (q, k, e) => { q.ic.style.transform = `scale(${.7 + .3 * back(e)})`; q.nw.style.transform = `scale(${back(P(k, .2, .45))})`; q.tx.style.transform = `translateX(${(1 - out(P(k, .1, .5))) * 80}px)`; q.tx.style.opacity = P(k, .1, .4); } },
+  { bg: G, m: C, tr: 'down', h: `<div data-a="l1" class="list" style="position:absolute;left:300px;top:150px;color:${C}">${W2.map((w) => `<p>${w}</p>`).join('')}</div>
+     <div data-a="l2" class="list" style="position:absolute;left:300px;top:1110px;color:${C}">${W1.map((w) => `<p>${w}</p>`).join('')}</div>`,
+    a: (q, k) => { const y = 90 * io(k) - 90; q.l1.style.transform = `translateY(${y + 40}px)`; q.l2.style.transform = `translateY(${y + 90}px)`;
+      [...q.l1.children].forEach((p, i) => { p.style.opacity = cl(.15 + (i - 2.5 + (1 - k) * 1.6) * .3); }); [...q.l2.children].forEach((p, i) => { p.style.opacity = cl(1 - (i - (1 - k) * 1.6) * .3); }); } },
+  { bg: D, m: C, tr: 'zoom', h: `<div data-a="ph" class="phone" style="top:700px;border-color:#151309"><div class="isl" style="background:#151309"></div></div>
+     <div data-a="ring" class="ctr" style="${ring(256, `conic-gradient(${AU},${R},transparent 72%)`, 116)}"></div>
+     <div class="ctr" style="width:224px;height:224px;border-radius:50%;background:${G}"></div>`,
+    a: (q, k) => { q.ring.style.transform = `rotate(${io(k) * 540}deg)`; q.ph.style.transform = `translateY(${-40 * k}px)`; } },
+  { bg: C, m: G, tr: 'wipe', h: `<div data-a="wm" class="wmk" style="left:220px;top:1060px;width:640px;background:${G}"></div>
+     <p data-a="d1" class="mono" style="position:absolute;left:0;width:1080px;text-align:center;top:1250px;color:${G};font-size:28px">Sun 29 Nov · 6 pm</p>
+     <p data-a="d2" class="mono" style="position:absolute;left:0;width:1080px;text-align:center;top:1310px;color:${G};font-size:22px">@bun.bun.bakes</p>`,
+    a: (q, k) => { q.wm.style.clipPath = `inset(0 ${100 - 100 * io(P(k, .05, .35))}% 0 0)`; q.wm.style.transform = `translateY(${(1 - out(P(k, .05, .35))) * 30}px)`;
+      q.d1.style.opacity = P(k, .3, .45); q.d1.style.transform = `translateY(${(1 - out(P(k, .3, .5))) * 24}px)`; q.d2.style.opacity = .55 * P(k, .4, .55); } },
+];
+const len = [.62, .58, .55, .66, .5, .5, .55, .7, .52, .48, .62, .58, .56, .7, 1.6]; /* the end card holds */
+const ENTER = .2;
+const els = cuts.map((c) => { const d = document.createElement('div'); d.className = 'sc'; if (c.bg) d.style.background = c.bg; d.innerHTML = `<div class="in">${c.h}</div>`; st.insertBefore(d, mark);
+  const q = {}; d.querySelectorAll('[data-a]').forEach((e) => { q[e.dataset.a] = e; }); c.q = q; c.el = d; c.inner = d.firstChild; return d; });
+const starts = []; let acc = 0; len.forEach((l) => { starts.push(acc); acc += l; }); const T = acc;
+
+function enter(c, e) { /* how a cut arrives over the one before it */
+  const s = 1 - out(e), d = c.el;
+  d.style.clipPath = ''; d.style.transform = '';
+  if (c.tr === 'up') d.style.transform = `translateY(${s * 1920}px)`;
+  else if (c.tr === 'down') d.style.transform = `translateY(${-s * 1920}px)`;
+  else if (c.tr === 'left') d.style.transform = `translateX(${s * 1080}px)`;
+  else if (c.tr === 'right') d.style.transform = `translateX(${-s * 1080}px)`;
+  else if (c.tr === 'zoom') { d.style.clipPath = `circle(${out(e) * 1200}px at 540px 960px)`; d.style.transform = `scale(${1.15 - .15 * out(e)})`; }
+  else if (c.tr === 'wipe') d.style.clipPath = `inset(0 ${s * 100}% 0 0)`;
+}
+function render(t) {
+  let i = starts.length - 1; while (i > 0 && t < starts[i]) i--;
+  const dt = t - starts[i], k = dt / len[i], e = P(dt, 0, ENTER);
+  els.forEach((el, j) => { el.style.display = j === i || (j === i - 1 && e < 1) ? 'block' : 'none'; el.style.zIndex = j === i ? 2 : 1; });
+  enter(cuts[i], i === 0 ? 1 : e);
+  cuts[i].inner.style.transform = `scale(${1.04 - .04 * k})`;          /* a slow push on every cut */
+  cuts[i].a(cuts[i].q, k, e);
+  if (i > 0 && e < 1) { const p = cuts[i - 1]; p.inner.style.transform = `scale(${1 - .06 * out(e)})`; p.a(p.q, 1, 1); }
+  /* the mark changes colour mid-transition and gives a small pop on every cut */
+  mark.style.background = e > .45 || i === 0 ? cuts[i].m : cuts[i - 1].m;
+  const pop = i === 0 ? out(P(dt, 0, .5)) : back(P(dt, .05, .32));
+  mark.style.transform = `scale(${(i === 0 ? .6 + .4 * pop : .9 + .1 * pop)}) translateY(${i === len.length - 1 ? -60 * out(P(dt, .05, .4)) : 0}px)`;
+  mark.style.opacity = i === 0 ? out(P(dt, 0, .3)) : 1;
+}
+const REC = /[?&]rec(=|&|$)/.test(location.search), q = new URLSearchParams(location.search).get('t'); let fr = 0;
+function recLoop() { render(Math.min(fr / 30, T - .001)); fr++; requestAnimationFrame(recLoop); }
+const imgs = ['logo-mark.png', 'logo-word.png', 'double-choc-brownie.webp'].map((s) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = s; }));
+Promise.race([Promise.all([document.fonts.ready, ...imgs]), new Promise((r) => setTimeout(r, 6000))]).then(() => {
+  window.__built = true; window.__T = T;
+  if (q !== null) render(+q); else if (REC) { render(0); fr = 1; requestAnimationFrame(recLoop); } else { const t0 = performance.now(); (function l() { render(((performance.now() - t0) / 1000) % T); requestAnimationFrame(l); })(); }
+});
+</script>
+</body></html>

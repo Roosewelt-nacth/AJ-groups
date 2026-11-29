@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bun Bun logo build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400..600&display=swap" rel="stylesheet">
+<style>
+:root{--g:#4a442c;--c:#f8f2e4;--d:#1d1b12;--r:#9e2b35}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--d)}
+#st{position:absolute;inset:0;overflow:hidden;perspective:1400px}
+.sc{position:absolute;inset:0;display:none}
+.grid{position:absolute;inset:0;background-image:linear-gradient(var(--gl) 2px,transparent 2px),linear-gradient(90deg,var(--gl) 2px,transparent 2px);background-size:90px 90px;background-position:540px 960px}
+.mk{position:absolute;left:540px;top:960px;translate:-50% -50%;aspect-ratio:480/362;-webkit-mask:url(logo-mark.png) center/contain no-repeat;mask:url(logo-mark.png) center/contain no-repeat}
+.wm{position:absolute;aspect-ratio:800/167;-webkit-mask:url(logo-word.png) left center/contain no-repeat;mask:url(logo-word.png) left center/contain no-repeat}
+.ph{position:absolute;left:170px;top:640px;width:740px;height:1500px;border-radius:110px 110px 0 0;background:#d9d5c8;padding:14px;box-shadow:0 0 0 3px #8f8b7c,0 40px 90px rgba(0,0,0,.6)}
+.ph .in{width:100%;height:100%;border-radius:98px 98px 0 0;background:var(--c);position:relative;overflow:hidden;font-family:'DM Sans',sans-serif;color:var(--g)}
+.photo{position:absolute;inset:0;background-size:cover;background-position:center}
+#url{position:absolute;left:0;right:0;top:930px;text-align:center;font:400 54px 'DM Sans',sans-serif;color:var(--g)}
+#url i{display:inline-block;width:4px;height:60px;background:var(--r);vertical-align:-10px;margin-left:4px}
+</style></head>
+<body><div id="st">
+  <!-- 1 the mark is built from four pieces on a grid -->
+  <div class="sc" id="s1" style="--gl:rgba(248,242,228,.06)"><div class="grid"></div></div>
+  <!-- 2 colour cuts with stacked shadows -->
+  <div class="sc" id="s2"><div class="grid" id="g2"></div></div>
+  <!-- 3 shatter and re-form -->
+  <div class="sc" id="s3"></div>
+  <!-- 4 warm glow -->
+  <div class="sc" id="s4" style="background:#0d0c07"><div class="mk" id="glow" style="width:230px;background:#f3d9a4"></div><div class="mk" id="glowcore" style="width:230px;background:var(--c)"></div></div>
+  <!-- 5 the wordmark arrives beside the mark -->
+  <div class="sc" id="s5"><div class="mk" id="lm" style="width:200px;background:var(--c)"></div><div class="wm" id="lw" style="left:470px;top:908px;width:500px;background:var(--c)"></div></div>
+  <!-- 6 a typed address turns into an outline mark -->
+  <div class="sc" id="s6" style="background:#e9e4d6"><p id="url"><span id="ut"></span><i id="cur"></i></p>
+    <div class="mk" id="ol" style="width:260px;background:var(--r)"></div><div class="mk" id="olin" style="width:236px;background:#e9e4d6"></div></div>
+  <!-- 7 lockup, then it squashes -->
+  <div class="sc" id="s7"><div id="lock" style="position:absolute;left:540px;top:960px;width:560px;height:150px;translate:-50% -50%">
+    <div class="mk" style="left:60px;top:75px;width:120px;background:var(--g)"></div><div class="wm" style="left:150px;top:40px;width:410px;background:var(--g)"></div></div></div>
+  <!-- 8 profile -->
+  <div class="sc" id="s8" style="background:var(--d)"><div class="ph" id="ph"><div class="in">
+    <div style="position:absolute;left:60px;top:120px;width:170px;height:170px;border-radius:50%;background:var(--g);box-shadow:0 0 0 6px var(--c),0 0 0 11px var(--r)"><div class="mk" style="left:85px;top:85px;width:100px;background:var(--c)"></div></div>
+    <p style="position:absolute;left:270px;top:140px;font-size:34px;font-weight:600">Bun Bun Cafe</p>
+    <div style="position:absolute;left:270px;top:200px;display:flex;gap:46px;font-size:34px;font-weight:600"><span>12<small style="display:block;font-size:22px;font-weight:400;opacity:.6">posts</small></span><span>1.2k<small style="display:block;font-size:22px;font-weight:400;opacity:.6">followers</small></span><span>48<small style="display:block;font-size:22px;font-weight:400;opacity:.6">following</small></span></div>
+    <p style="position:absolute;left:60px;top:330px;font-size:28px;line-height:1.45">A homegrown bakery.<br><span style="color:var(--r)">ajgroups.co/bunbun</span></p>
+    <div style="position:absolute;left:60px;right:60px;top:450px;display:flex;gap:16px"><span style="flex:1;height:66px;border-radius:16px;background:var(--g)"></span><span style="flex:1;height:66px;border-radius:16px;background:#e4dcc8"></span></div>
+    <div id="pg" style="position:absolute;left:0;right:0;top:560px;display:grid;grid-template-columns:repeat(3,1fr);gap:4px"></div></div></div></div>
+  <!-- 9 merch -->
+  <div class="sc" id="s9"><div class="photo" id="mp"></div></div>
+  <!-- 10 end -->
+  <div class="sc" id="s10" style="background:var(--c)"><div style="position:absolute;left:540px;top:900px;width:560px;height:150px;translate:-50% -50%">
+    <div class="mk" style="left:60px;top:75px;width:120px;background:var(--g)"></div><div class="wm" style="left:150px;top:40px;width:410px;background:var(--g)"></div></div>
+    <p style="position:absolute;left:0;right:0;top:1040px;text-align:center;font:500 28px 'DM Mono',monospace;letter-spacing:.3em;color:var(--g)">SUN 29 NOV · 6 PM</p>
+    <p style="position:absolute;left:0;right:0;top:1095px;text-align:center;font:500 24px 'DM Mono',monospace;letter-spacing:.2em;color:var(--g);opacity:.55">ajgroups.co/bunbun</p></div>
+</div>
+<script>
+const $ = (i) => document.getElementById(i);
+const cl = (x) => Math.max(0, Math.min(1, x)), P = (t, a, b) => cl((t - a) / (b - a));
+const io = (x) => (x = cl(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), out = (x) => 1 - Math.pow(1 - cl(x), 3);
+const back = (x) => { x = cl(x); const c = 1.7; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const mk = (w, bg, extra = '') => { const d = document.createElement('div'); d.className = 'mk'; d.style.cssText = `width:${w}px;background:${bg};${extra}`; return d; };
+/* pieces of the mark (clip insets: top right bottom left) */
+const PIECES = [['0 52% 22% 0', -380, -260, -70], ['78% 52% 0 0', -300, 420, 50], ['0 0 78% 52%', 420, -360, 80], ['22% 0 0 52%', 360, 300, -40]];
+const s1 = $('s1'); const pcs = PIECES.map(([ins]) => { const d = mk(300, '#cfc8b2', `clip-path:inset(${ins});`); s1.appendChild(d); return d; });
+/* stacked shadow copies */
+const s2 = $('s2'); const stack = [0, 1, 2, 3].map((k) => { const d = mk(180, '#000'); s2.appendChild(d); return d; });
+/* shatter: the mark cut into a 6 x 5 grid of tiles */
+const s3 = $('s3'); const tiles = []; for (let y = 0; y < 5; y++) for (let x = 0; x < 6; x++) { const d = mk(300, '#e8e1cc', `clip-path:inset(${y * 20}% ${100 - (x + 1) * 16.67}% ${100 - (y + 1) * 20}% ${x * 16.67}%);`); d.dataset.a = Math.random() * 6.28; d.dataset.r = 260 + Math.random() * 320; d.dataset.s = (Math.random() - .5) * 720; s3.appendChild(d); tiles.push(d); }
+['double-choc-brownie', 'triple-choc-waffle', 'caramel-pudding', 'nutella-brownie', 'white-choc-waffle', 'choc-mousse'].forEach((f) => { const d = document.createElement('div'); d.style.cssText = `aspect-ratio:1;background:#e9e0cc url(${f}.webp) center/cover`; $('pg').appendChild(d); });
+const packs = ['pack-carrier', 'pack-cups', 'pack-shop', 'pack-coaster'];
+
+const show = (id) => document.querySelectorAll('.sc').forEach((s) => { s.style.display = s.id === id ? 'block' : 'none'; });
+const T = 15.5;
+function render(t) {
+  if (t < 2.6) { /* 1 build */
+    show('s1');
+    pcs.forEach((p, i) => { const [, dx, dy, rot] = PIECES[i], k = io(P(t, .15 + i * .28, 1.25 + i * .28));
+      p.style.transform = `translate(${dx * (1 - k)}px,${dy * (1 - k)}px) rotate(${rot * (1 - k)}deg) rotateY(${(1 - k) * 70}deg)`; p.style.opacity = .25 + .75 * k;
+      p.style.background = k >= 1 ? '#f1ead6' : '#bdb6a0'; });
+    const z = io(P(t, 2.0, 2.6)); s1.style.transform = `scale(${1 - .55 * z})`;
+  } else if (t < 4.4) { /* 2 colour cuts with stacked shadows */
+    show('s2'); s1.style.transform = '';
+    const i = t < 3.0 ? 0 : t < 3.6 ? 1 : 2, bgs = ['#e7e2d4', '#9e2b35', '#4a442c'], fg = ['#4a442c', '#2c1a14', '#f8f2e4'];
+    s2.style.background = bgs[i]; $('g2').style.setProperty('--gl', i ? 'rgba(0,0,0,.08)' : 'rgba(0,0,0,.04)');
+    const sp = i ? out(P(t, i === 1 ? 3.0 : 3.6, i === 1 ? 3.5 : 4.2)) : 0;
+    stack.forEach((d, k) => { d.style.background = k ? (i === 2 ? 'rgba(0,0,0,.25)' : 'rgba(0,0,0,.18)') : fg[i]; d.style.zIndex = 9 - k; d.style.transform = `translate(${k * 16 * sp}px,${k * 12 * sp}px)`; d.style.width = (i === 0 ? 150 : 180) + 'px'; });
+  } else if (t < 6.0) { /* 3 shatter and re-form */
+    show('s3'); s3.style.background = '#1d1b12';
+    const a = out(P(t, 4.4, 5.0)), b = io(P(t, 5.15, 5.9)), k = a * (1 - b);
+    tiles.forEach((d) => { const ang = +d.dataset.a, r = +d.dataset.r * k; d.style.transform = `translate(${Math.cos(ang) * r}px,${Math.sin(ang) * r}px) rotate(${+d.dataset.s * k}deg) scale(${1 - .3 * k})`; });
+  } else if (t < 7.2) { /* 4 glow */
+    show('s4'); const p = .5 + .5 * Math.sin((t - 6) * 6);
+    $('glow').style.filter = `blur(${26 + 14 * p}px)`; $('glow').style.opacity = .55 + .35 * p; $('glowcore').style.filter = `drop-shadow(0 0 ${6 + 8 * p}px #ffd28a)`;
+    const z = out(P(t, 6, 6.4)); $('s4').style.opacity = z;
+  } else if (t < 9.4) { /* 5 lockup reveal */
+    show('s5'); const m = io(P(t, 7.2, 7.8)), w = io(P(t, 7.7, 8.8));
+    $('lm').style.left = (540 - 200 * m) + 'px';
+    $('lw').style.clipPath = `inset(0 ${100 - w * 100}% 0 0)`; $('lw').style.filter = `blur(${(1 - w) * 6}px)`; $('lw').style.opacity = w > 0 ? 1 : 0;
+    $('lw').style.transform = `translateX(${(1 - w) * -40}px)`;
+  } else if (t < 11.4) { /* 6 typed address, cursor becomes the outline mark */
+    show('s6'); const txt = 'ajgroups.co/bunbun', n = Math.round(txt.length * P(t, 9.5, 10.4));
+    $('ut').textContent = txt.slice(0, n); $('cur').style.opacity = t < 10.6 ? (Math.floor(t * 4) % 2 ? 1 : .2) : 0;
+    const o = out(P(t, 10.7, 11.2)); $('url').style.opacity = 1 - P(t, 10.55, 10.75);
+    $('ol').style.opacity = o; $('olin').style.opacity = o; $('ol').style.transform = `scale(${.4 + .6 * o})`; $('olin').style.transform = `scale(${.4 + .6 * o})`;
+  } else if (t < 12.6) { /* 7 lockup, squash */
+    show('s7'); $('s7').style.background = t < 12.0 ? '#e9e4d6' : t < 12.3 ? '#b9b4a6' : '#6b6758';
+    const sq = P(t, 12.0, 12.55); $('lock').style.transform = `scaleY(${1 - .9 * io(sq)}) scaleX(${1 + .1 * sq})`;
+  } else if (t < 14.0) { /* 8 profile rises */
+    show('s8'); const r = out(P(t, 12.6, 13.2)); $('ph').style.transform = `translateY(${(1 - r) * 700}px) rotate(${(1 - r) * -6}deg)`;
+  } else if (t < 14.9) { /* 9 merch cuts */
+    show('s9'); const i = Math.min(3, Math.floor((t - 14) / .225)); $('mp').style.backgroundImage = `url(${packs[i]}.jpg)`; $('mp').style.transform = `scale(${1.08 - .06 * ((t - 14) % .225) / .225})`;
+  } else { show('s10'); }
+}
+const REC = /[?&]rec(=|&|$)/.test(location.search), q = new URLSearchParams(location.search).get('t'); let fr = 0;
+function recLoop() { render(Math.min(fr / 30, T - .001)); fr++; requestAnimationFrame(recLoop); }
+const imgs = ['logo-mark.png', 'logo-word.png', ...packs.map((p) => p + '.jpg')].map((s) => new Promise((r) => { const i = new Image(); i.onload = i.onerror = r; i.src = s; }));
+Promise.race([Promise.all([document.fonts.ready, ...imgs]), new Promise((r) => setTimeout(r, 6000))]).then(() => {
+  window.__built = true;
+  if (q !== null) render(+q); else if (REC) { render(0); fr = 1; requestAnimationFrame(recLoop); } else { const t0 = performance.now(); (function l() { render(((performance.now() - t0) / 1000) % T); requestAnimationFrame(l); })(); }
+});
+</script>
+</body></html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bun Bun, rebrand end card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,0..100;1,9..144,300..600,0..100&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--g:#4a442c;--c:#f8f2e4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--c)}
+.a{position:absolute;left:0;right:0;text-align:center;color:var(--g);opacity:0}
+#mark{top:560px;left:50%;width:300px;height:226px;margin-left:-150px;background:var(--g);-webkit-mask:url(logo-mark.png) center/contain no-repeat;mask:url(logo-mark.png) center/contain no-repeat}
+#word{top:860px;left:50%;width:560px;height:170px;margin-left:-280px;background:var(--g);-webkit-mask:url(logo-word.png) center/contain no-repeat;mask:url(logo-word.png) center/contain no-repeat}
+#rule{top:1090px;left:50%;width:0;height:2px;margin-left:0;background:var(--g);opacity:.4}
+#line{top:1140px;font:italic 300 58px 'Fraunces',serif;font-variation-settings:'SOFT' 100}
+#open{top:1250px;font:500 26px 'DM Mono',monospace;letter-spacing:.42em;text-transform:uppercase}
+#url{top:1700px;font:500 26px 'DM Mono',monospace;letter-spacing:.3em;text-transform:uppercase}
+#ig{top:1750px;font:500 26px 'DM Mono',monospace;letter-spacing:.3em;opacity:0}
+</style></head>
+<body>
+<div class="a" id="mark"></div><div class="a" id="word"></div><div class="a" id="rule"></div>
+<p class="a" id="line">A fresh start, same hands.</p>
+<p class="a" id="open">Now open</p>
+<p class="a" id="url">ajgroups.co/bunbun</p>
+<p class="a" id="ig">@bun.bun.bakes</p>
+<script>
+const $ = (i) => document.getElementById(i);
+const cl = (x) => Math.max(0, Math.min(1, x)), P = (t, a, b) => cl((t - a) / (b - a));
+const out = (x) => 1 - Math.pow(1 - cl(x), 3), back = (x) => { x = cl(x); const c = 1.4; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const T = 4.5;
+function render(t) {
+  const m = P(t, 0, .7); $('mark').style.opacity = out(m); $('mark').style.transform = `scale(${.85 + .15 * back(m)}) translateY(${-40 * out(P(t, .5, 1.1))}px)`;
+  const w = out(P(t, .55, 1.25)); $('word').style.opacity = 1; $('word').style.clipPath = `inset(0 ${100 - w * 100}% 0 0)`;
+  const r = out(P(t, 1.1, 1.8)); $('rule').style.opacity = .4 * r; $('rule').style.width = 360 * r + 'px'; $('rule').style.marginLeft = -180 * r + 'px';
+  const f = (id, a, b, op = 1) => { const k = out(P(t, a, b)); $(id).style.opacity = k * op; $(id).style.transform = `translateY(${(1 - k) * 22}px)`; };
+  f('line', 1.3, 2.1); f('open', 1.8, 2.5, .85); f('url', 2.3, 3, .8); f('ig', 2.5, 3.2, .6);
+}
+const q = new URLSearchParams(location.search).get('t'), REC = /[?&]rec(=|&|$)/.test(location.search);
+let fr = 0; const t0 = performance.now();
+function loop() { render(((performance.now() - t0) / 1000) % T); requestAnimationFrame(loop); }
+function recLoop() { render(Math.min(fr / 30, T - .001)); fr++; requestAnimationFrame(recLoop); }
+Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 6000))]).then(() => {
+  window.__built = true;
+  if (q !== null) render(+q); else if (REC) { render(0); fr = 1; requestAnimationFrame(recLoop); } else requestAnimationFrame(loop);
+});
+</script>
+</body></html>

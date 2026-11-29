@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bun Bun teaser, website mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..600,0..100;1,9..144,300..600,0..100&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400..600&display=swap" rel="stylesheet">
+<style>
+:root{--g:#4a442c;--c:#f8f2e4}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden}
+#st{position:absolute;inset:0;overflow:hidden;background:radial-gradient(70% 45% at 50% 40%,#5a5336,var(--g) 70%)}
+.stage{position:absolute;inset:0;perspective:1800px}
+.dev{position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform}
+.bezel{position:absolute;inset:0;padding:16px;border-radius:26px;background:#14130d;box-shadow:0 0 0 2px #2b281b,0 60px 120px rgba(0,0,0,.55)}
+.scr{position:relative;width:100%;height:100%;overflow:hidden;border-radius:10px;background:var(--c)}
+.scr img{position:absolute;left:0;top:0;width:100%;will-change:transform}
+#lap{width:880px;height:562px;margin:-281px 0 0 -440px}
+#base{position:absolute;left:-70px;right:-70px;top:560px;height:30px;border-radius:4px 4px 26px 26px/4px 4px 14px 14px;background:linear-gradient(180deg,#5c5740 0,#3e3a28 30%,#2a2719 70%,#1a1810 100%);box-shadow:0 2px 0 rgba(255,255,255,.08) inset,0 30px 50px rgba(0,0,0,.5)}
+#base:before{content:"";position:absolute;left:50%;top:0;width:150px;height:9px;margin-left:-75px;border-radius:0 0 10px 10px;background:linear-gradient(#24221a,#38341f)}
+#base:after{content:"";position:absolute;left:6%;right:6%;bottom:-6px;height:6px;border-radius:0 0 50% 50%;background:rgba(0,0,0,.35);filter:blur(3px)}
+#hinge{position:absolute;left:4px;right:4px;top:552px;height:10px;border-radius:0 0 6px 6px;background:linear-gradient(#0d0c08,#2b281b)}
+#ph{width:456px;height:960px;margin:-480px 0 0 -228px}
+#ph .bezel{padding:13px;border-radius:64px}#ph .scr{border-radius:52px}
+.isl{position:absolute;left:50%;top:27px;width:112px;height:30px;margin-left:-56px;border-radius:18px;background:#000;z-index:4}
+#card{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+.tap{position:absolute;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:4px solid var(--c);opacity:0;z-index:5}
+.cap{position:absolute;left:0;right:0;text-align:center;color:var(--c)}
+#c1{top:190px;font:600 26px 'DM Sans',sans-serif;letter-spacing:.3em;text-indent:.3em;text-transform:uppercase}
+#url{top:1540px;display:flex;justify-content:center}
+#url span{display:inline-flex;align-items:center;gap:18px;height:96px;padding:0 44px;border-radius:999px;background:rgba(248,242,228,.12);border:2px solid rgba(248,242,228,.35);font:500 40px 'DM Sans',sans-serif;color:var(--c)}
+#url i{width:16px;height:16px;border-radius:50%;background:#7fc47a}
+#c3{top:1660px;font:italic 300 40px 'Fraunces',serif;font-variation-settings:'SOFT' 100}
+</style></head>
+<body><div id="st">
+  <p class="cap" id="c1">A first look</p>
+  <div class="stage">
+    <div class="dev" id="lap"><div id="hinge"></div><div id="base"></div><div class="bezel"><div class="scr"><img id="ls" src="site-desk.jpg" alt=""></div></div></div>
+    <div class="dev" id="ph"><div class="bezel"><div class="scr"><img id="ps" src="site-mob.jpg" alt=""><img id="card" src="site-mob-card.jpg" alt=""><div class="tap" id="tap"></div></div><div class="isl"></div></div></div>
+  </div>
+  <div class="cap" id="url"><span><i></i><b id="ut"></b></span></div>
+  <p class="cap" id="c3">Now open. Order on WhatsApp.</p>
+</div>
+<script>
+const $ = (i) => document.getElementById(i);
+const cl = (x) => Math.max(0, Math.min(1, x)), P = (t, a, b) => cl((t - a) / (b - a));
+const io = (x) => (x = cl(x), x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), out = (x) => 1 - Math.pow(1 - cl(x), 3);
+const T = 10, URLTXT = 'ajgroups.co/bunbun';
+let LH = 0, PH = 0; /* scrollable heights of the two screens */
+const lap = $('lap'), ph = $('ph'), ls = $('ls'), ps = $('ps');
+
+function render(t) {
+  $('c1').style.opacity = out(P(t, .2, .8)) * (1 - P(t, 4.4, 4.9));
+  /* laptop rises, tilts flat, scrolls the page with soft stops */
+  const r = out(P(t, .2, 1.8)), dim = io(P(t, 4.8, 6));
+  lap.style.transform = `translate(${-170 * dim}px,${(1 - r) * 900 - 300 * dim - 160}px) rotateX(${(1 - r) * 32 + 6}deg) rotateY(${-10 * dim}deg) scale(${(1 + .04 * io(P(t, 2, 4.6))) * (1 - .18 * dim)})`;
+  lap.style.opacity = 1 - .25 * dim;
+  const stops = [[2.0, 2.9, 0, .193], [3.3, 4.2, .193, .561]];
+  let f = 0; for (const [a, b, s, e] of stops) if (t >= a) f = s + (e - s) * io(P(t, a, b));
+  ls.style.transform = `translateY(${-f * LH}px)`;
+  /* phone slides in front, scrolls to the creations, a tap opens the card */
+  const p = out(P(t, 4.8, 6.1));
+  ph.style.transform = `translate(${150 + (1 - p) * 700}px,${130 + (1 - p) * 120}px) rotateY(${-12 + 12 * p}deg) rotateZ(${(1 - p) * 8}deg) scale(.8)`;
+  const pf = .49 * io(P(t, 6.0, 6.9));
+  ps.style.transform = `translateY(${-pf * PH}px)`;
+  const tap = $('tap'), tp = P(t, 6.95, 7.45); tap.style.left = '50%'; tap.style.top = '46%';
+  tap.style.opacity = tp > 0 && tp < 1 ? 1 - tp : 0; tap.style.transform = `scale(${.4 + tp * 1.2})`;
+  const cd = io(P(t, 7.2, 7.8)); $('card').style.opacity = cd; $('card').style.transform = `translateY(${(1 - cd) * 60}px)`;
+  /* the address types itself, then the date */
+  const n = Math.round(URLTXT.length * P(t, 7.6, 8.4)); $('ut').textContent = URLTXT.slice(0, n) + (t > 7.6 && t < 8.6 && Math.floor(t * 3) % 2 ? '|' : '');
+  $('url').style.opacity = out(P(t, 7.4, 7.8)); $('url').style.transform = `translateY(${(1 - out(P(t, 7.4, 7.9))) * 30}px)`;
+  $('c3').style.opacity = out(P(t, 8.4, 8.8)) * .85;
+}
+const q = new URLSearchParams(location.search).get('t'), REC = /[?&]rec(=|&|$)/.test(location.search);
+let fr = 0; const t0 = performance.now();
+function loop() { render(((performance.now() - t0) / 1000) % T); requestAnimationFrame(loop); }
+function recLoop() { render(Math.min(fr / 30, T - .001)); fr++; requestAnimationFrame(recLoop); }
+const ready = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.complete ? 1 : new Promise((r) => { i.onload = i.onerror = r; }))]);
+Promise.race([ready, new Promise((r) => setTimeout(r, 6000))]).then(() => {
+  LH = ls.offsetHeight - ls.parentElement.clientHeight; PH = ps.offsetHeight - ps.parentElement.clientHeight;
+  window.__built = true;
+  if (q !== null) render(+q); else if (REC) { render(0); fr = 1; requestAnimationFrame(recLoop); } else requestAnimationFrame(loop);
+});
+</script>
+</body></html>

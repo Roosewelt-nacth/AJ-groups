@@ -9,5 +9,6 @@ Disallow: /bunbun-atmos/
 Disallow: /ventures-showcase/
 Disallow: /bunbun-new/
 Disallow: /bunbun-box/
+Disallow: /bunbun-avatar/
 
 Sitemap: https://ajgroups.co/sitemap.xml

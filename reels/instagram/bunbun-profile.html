@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bun Bun, Instagram profile presentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,300..700,0..100;1,9..144,300..600,0..100&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400..700&display=swap" rel="stylesheet">
+<style>
+:root{--g:#4a442c;--c:#f8f2e4;--T:../teaser/;}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1200px;height:1994px;overflow:hidden;background:#1b140c}
+#bg{position:absolute;inset:-40px;background:url(brownie-pour.webp) center/cover;filter:blur(7px) saturate(1.15) brightness(.7) sepia(.15)}
+#bg2{position:absolute;inset:0;background:radial-gradient(90% 70% at 50% 45%,rgba(20,15,8,.05),rgba(20,15,8,.55)),linear-gradient(rgba(30,24,12,.25),rgba(30,24,12,.35))}
+#grain{position:absolute;inset:0;opacity:.09;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+#p{position:absolute;left:240px;top:0;width:720px;color:var(--c);font-family:'DM Sans',sans-serif}
+.top{position:absolute;top:172px;left:0;right:0;display:flex;align-items:center;justify-content:space-between}
+.top h1{font:600 38px 'DM Sans',sans-serif;letter-spacing:-.01em}
+.ic{display:flex;gap:34px;align-items:center}
+.ic svg{width:40px;height:40px;stroke:var(--c);fill:none;stroke-width:2.4}
+.head{position:absolute;top:265px;left:0;right:0;display:flex;align-items:center}
+.av{width:146px;height:146px;border-radius:50%;background:var(--g);display:grid;place-items:center;box-shadow:0 0 0 4px rgba(248,242,228,.0)}
+.av i{width:96px;height:72px;background:var(--c);-webkit-mask:url(../teaser/logo-mark.png) center/contain no-repeat;mask:url(../teaser/logo-mark.png) center/contain no-repeat}
+.st{display:flex;gap:48px;margin-left:64px}
+.st div{font:600 34px/1.05 'DM Sans',sans-serif}
+.st span{display:block;font:400 26px 'DM Sans',sans-serif;margin-top:4px}
+.nm{position:absolute;top:436px;font:700 34px 'DM Sans',sans-serif;letter-spacing:-.01em}
+.bio{position:absolute;top:500px;font:400 27px/1.32 'DM Sans',sans-serif;opacity:.95}
+.btns{position:absolute;top:600px;left:0;right:0;display:flex;gap:12px}
+.btns b{flex:1;height:56px;border:2.5px solid var(--c);border-radius:30px;display:grid;place-items:center;font:600 26px 'DM Sans',sans-serif}
+.hl{position:absolute;top:695px;left:-8px;right:-8px;display:flex;justify-content:space-between}
+.hl div{width:137px;height:137px;border-radius:50%;border:2.5px solid var(--c);padding:6px}
+.hl div>*{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;overflow:hidden;background-size:cover;background-position:center}
+.hl .w{font:italic 400 40px/1 'Fraunces',serif;font-variation-settings:'SOFT' 100;color:var(--c);background:var(--g)}
+.tabs{position:absolute;top:862px;left:0;right:0;display:flex;justify-content:space-around}
+.tabs svg{width:42px;height:42px;stroke:var(--c);fill:none;stroke-width:2.4}
+.grid{position:absolute;top:932px;left:0;width:720px;display:grid;grid-template-columns:repeat(3,228px);grid-auto-rows:285px;gap:15px 18px}
+.grid>div{position:relative;overflow:hidden;background:var(--c) center/cover}
+.ty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px}
+.ty small{position:absolute;top:48px;left:0;right:0;font:400 11px 'DM Mono',monospace;letter-spacing:.12em;opacity:.7}
+.ty h3{font:400 50px/.92 'Fraunces',serif;font-variation-settings:'SOFT' 100,'opsz' 144;letter-spacing:-.02em}
+.ty h3 em{font-style:italic;font-weight:300}
+.ty p{position:absolute;bottom:42px;left:22px;right:22px;font:500 9.5px/1.45 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.75}
+.grid>.cr{background:var(--c);color:var(--g)}.grid>.gr{background:var(--g);color:var(--c)}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--c);text-align:center;background:linear-gradient(rgba(40,32,18,.15),rgba(40,32,18,.45))}
+.ov small{position:absolute;top:16px;font:500 9px 'DM Mono',monospace;letter-spacing:.14em;opacity:.85}
+.ov h3{font:300 54px/.86 'Fraunces',serif;letter-spacing:-.01em;text-transform:uppercase;margin-top:10px}
+.ov p{font:500 10px/1.4 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;margin-top:12px}
+.ov .d{font:300 30px 'Fraunces',serif;margin-top:16px;letter-spacing:.06em}
+.chat{position:absolute;left:24px;right:24px;top:58px;border-radius:16px;background:rgba(255,255,255,.96);box-shadow:0 10px 26px rgba(0,0,0,.25);color:#1d1d1d;font-family:'DM Sans',sans-serif;overflow:hidden}
+.chat .h{display:flex;align-items:center;gap:7px;padding:9px 10px 7px;font:600 11px 'DM Sans',sans-serif}
+.chat .h i{width:18px;height:18px;border-radius:50%;background:#25d366;display:grid;place-items:center}
+.chat .h i:after{content:"";width:9px;height:9px;border-radius:50%;border:1.6px solid #fff}
+.chat .m{margin:0 9px 6px;padding:7px 9px;border-radius:10px;background:#dcf8c6;font:400 10px/1.35 'DM Sans',sans-serif;align-self:flex-end}
+.chat .r{margin:0 auto 9px 9px;padding:7px 9px;border-radius:10px;background:#f0f0f0;font:400 10px/1.35 'DM Sans',sans-serif;width:70%}
+.cred{position:absolute;left:0;right:0;top:1906px;text-align:center;color:var(--c);font:500 30px 'DM Sans',sans-serif;letter-spacing:.01em;opacity:.92}
+</style></head>
+<body>
+<div id="bg"></div><div id="bg2"></div><div id="grain"></div>
+<div id="p">
+  <div class="top"><h1>bun.bun.bakes</h1>
+    <div class="ic"><svg viewBox="0 0 40 40"><rect x="5" y="5" width="30" height="30" rx="3"/><path d="M20 13v14M13 20h14"/></svg><svg viewBox="0 0 40 40"><path d="M3 8h34M3 20h34M3 32h34"/></svg></div></div>
+  <div class="head"><div class="av"><i></i></div>
+    <div class="st"><div>24<span>posts</span></div><div>2,140<span>followers</span></div><div>86<span>following</span></div></div></div>
+  <div class="nm">Bun Bun Cafe | desserts | made to order</div>
+  <div class="bio">Homemade taste. Baked to order. Made for every moment.<br>ajgroups.co/bunbun</div>
+  <div class="btns"><b>Edit profile</b><b>Share profile</b></div>
+  <div class="hl">
+    <div><span style="background:var(--c)"></span></div>
+    <div><span style="background-image:url(../teaser/double-choc-brownie.webp);background-size:150%"></span></div>
+    <div><span class="w">menu</span></div>
+    <div><span style="background:#c9c1a3"></span></div>
+    <div><span style="background-image:url(../teaser/pack-cups.jpg)"></span></div>
+  </div>
+  <div class="tabs">
+    <svg viewBox="0 0 42 42"><rect x="4" y="4" width="34" height="34" rx="4"/><path d="M15.3 4v34M26.7 4v34M4 15.3h34M4 26.7h34"/></svg>
+    <svg viewBox="0 0 42 42"><rect x="4" y="4" width="34" height="34" rx="9"/><path d="M4 14h34M14 4l5 10M25 4l5 10"/><path d="M18 20v11l9-5.5z"/></svg>
+    <svg viewBox="0 0 42 42"><rect x="4" y="4" width="34" height="34" rx="4"/><circle cx="21" cy="18" r="6"/><path d="M10 34c2-6 6-9 11-9s9 3 11 9"/></svg>
+  </div>
+  <div class="grid">
+    <div style="background-image:url(../teaser/pack-shop.jpg)"><div class="ov"><small>BUN BUN CAFE</small><h3>Now<br>open</h3><p>Desserts baked to order,<br>by AJ GROUPS</p><div class="d">29 | 11 | 26</div></div></div>
+    <div style="background-image:url(../teaser/double-choc-brownie.webp);background-size:150%"></div>
+    <div class="ty cr"><small>bun bun cafe</small><h3>Baked<br>to <em>order</em></h3><p>Order two days ahead.<br>Every bake is made fresh, just for you.</p></div>
+    <div style="background-image:url(../teaser/pack-carrier.jpg)"></div>
+    <div style="background-image:url(waffle.webp)"><div class="chat"><div class="h"><i></i>Bun Bun Cafe</div><div class="m">Hi Bun Bun! I'd like to order the triple chocolate waffle for Saturday.</div><div class="r">Lovely! We'll have it fresh for you. 🤎</div></div></div>
+    <div style="background-image:url(../teaser/pack-cups.jpg)"></div>
+    <div style="background-image:url(../teaser/caramel-pudding.webp);background-size:150%"></div>
+    <div class="ty gr"><small>bun bun cafe</small><h3><em>Homemade</em><br>taste</h3><p>Small batches, made by hand,<br>for every moment worth sharing.</p></div>
+    <div style="background-image:url(../teaser/pack-coaster.jpg)"></div>
+  </div>
+</div>
+<div class="cred">@bun.bun.bakes</div>
+</body></html>

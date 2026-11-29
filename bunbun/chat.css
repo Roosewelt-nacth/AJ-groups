@@ -1,0 +1,55 @@
+/* "Ask Monisha": the Bun Bun mark and a guided order chat. Only transform and opacity animate. */
+.am-face{display:block;flex:none}.am-launch>span:last-child{display:block;position:relative}
+.am-launch{position:fixed;right:clamp(14px,2.4vw,28px);bottom:clamp(14px,2.4vw,28px);z-index:60;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;cursor:pointer;font:inherit;color:var(--g)}
+.am-launch .am-face{width:68px;height:68px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px color-mix(in srgb,var(--g) 18%,transparent),0 12px 30px color-mix(in srgb,var(--g) 26%,transparent);overflow:hidden;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.am-launch:hover .am-face{transform:translateY(-3px) scale(1.04)}
+.am-tip{order:-1;background:var(--c);color:var(--g);border-radius:18px 18px 4px 18px;padding:10px 14px;font:500 13.5px/1.3 'DM Sans',sans-serif;box-shadow:0 10px 26px color-mix(in srgb,var(--g) 18%,transparent);opacity:0;transform:translateY(6px) scale(.96);transform-origin:100% 100%;transition:opacity .4s,transform .5s cubic-bezier(.2,.8,.2,1);pointer-events:none;white-space:nowrap}
+.am-tip.on{opacity:1;transform:none}
+.am-launch .dot{position:absolute;right:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#3d9a5b;border:2.5px solid var(--c)}
+html.am-open .am-launch{opacity:0;pointer-events:none;transform:scale(.9);transition:opacity .25s,transform .25s}
+
+/* the mark */
+.am-launch .am-face{background:var(--g);display:grid;place-items:center}
+.am-mk{display:block;width:56%;aspect-ratio:1;background:var(--c);-webkit-mask:url(../assets/bunbun/logo-mark.png) center/contain no-repeat;mask:url(../assets/bunbun/logo-mark.png) center/contain no-repeat}
+.am-head .am-face{display:grid;place-items:center}.am-head .am-mk{background:var(--g)}
+.wave .am-launch .am-face,.am-launch.wave .am-face{animation:am-hello 1.2s cubic-bezier(.2,.8,.2,1)}
+@keyframes am-hello{30%{transform:translateY(-4px) rotate(-6deg)}60%{transform:translateY(0) rotate(4deg)}}
+
+/* the chat panel */
+.am-panel{position:fixed;right:clamp(14px,2.4vw,28px);bottom:clamp(14px,2.4vw,28px);z-index:61;width:min(390px,calc(100vw - 28px));height:min(640px,calc(100svh - 110px));display:flex;flex-direction:column;background:var(--c);color:var(--g);border-radius:28px;box-shadow:0 0 0 1px color-mix(in srgb,var(--g) 14%,transparent),0 30px 80px color-mix(in srgb,var(--g) 30%,transparent);overflow:hidden;opacity:0;transform:translateY(16px) scale(.97);transform-origin:100% 100%;pointer-events:none;transition:opacity .3s,transform .45s cubic-bezier(.2,.8,.2,1);font-family:'DM Sans',sans-serif}
+html.am-open .am-panel{opacity:1;transform:none;pointer-events:auto}
+.am-head{display:flex;align-items:center;gap:14px;padding:16px 16px 14px 18px;background:var(--g);color:var(--c)}
+.am-head .am-face{width:58px;height:58px;border-radius:50%;background:var(--c);overflow:hidden;flex:none}
+.am-head b{display:block;font:400 22px/1.1 'Fraunces',serif;font-variation-settings:'SOFT' 100}
+.am-head small{display:block;font-size:12.5px;opacity:.75;margin-top:3px}
+.am-x{margin-left:auto;width:36px;height:36px;border-radius:50%;border:1px solid color-mix(in srgb,var(--c) 35%,transparent);background:none;color:var(--c);font-size:20px;line-height:1;cursor:pointer}
+.am-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:18px 16px 8px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+.am-b{max-width:86%;padding:10px 14px;border-radius:18px;font-size:14.5px;line-height:1.42;animation:am-in .35s cubic-bezier(.2,.8,.2,1) both}
+.am-b.her{align-self:flex-start;background:color-mix(in srgb,var(--g) 8%,var(--c));border-bottom-left-radius:5px}
+.am-b.me{align-self:flex-end;background:var(--g);color:var(--c);border-bottom-right-radius:5px}
+.am-b.sum{white-space:pre-line;font-size:13.5px;border:1px dashed color-mix(in srgb,var(--g) 35%,transparent);background:none}
+.am-typing{align-self:flex-start;display:flex;gap:4px;padding:13px 15px;border-radius:18px;border-bottom-left-radius:5px;background:color-mix(in srgb,var(--g) 8%,var(--c))}
+.am-typing i{width:6px;height:6px;border-radius:50%;background:var(--g);opacity:.35;animation:am-dot 1s infinite}
+.am-typing i:nth-child(2){animation-delay:.15s}.am-typing i:nth-child(3){animation-delay:.3s}
+@keyframes am-dot{30%{opacity:.9;transform:translateY(-2px)}}
+@keyframes am-in{from{opacity:0;transform:translateY(8px)}}
+.am-act{padding:10px 14px 16px;border-top:1px solid color-mix(in srgb,var(--g) 10%,transparent);display:flex;flex-wrap:wrap;gap:7px;max-height:44%;overflow-y:auto;overscroll-behavior:contain}
+.am-act:empty{display:none}
+.am-c{border:1px solid color-mix(in srgb,var(--g) 30%,transparent);background:none;color:var(--g);border-radius:999px;padding:9px 14px;font:500 13.5px 'DM Sans',sans-serif;cursor:pointer;transition:background .2s,color .2s,transform .2s;animation:am-in .3s both}
+.am-c:hover{background:color-mix(in srgb,var(--g) 8%,transparent)}
+.am-c:active{transform:scale(.96)}
+.am-c[aria-pressed="true"]{background:var(--g);color:var(--c);border-color:var(--g)}
+.am-c.go{background:var(--g);color:var(--c);border-color:var(--g)}
+.am-c.go[disabled]{opacity:.35;cursor:default}
+.am-row{display:flex;gap:8px;width:100%}
+.am-in{flex:1;min-width:0;border:1px solid color-mix(in srgb,var(--g) 30%,transparent);border-radius:16px;padding:10px 13px;font:400 14px 'DM Sans',sans-serif;color:var(--g);background:none;resize:none}
+.am-in:focus{outline:2px solid color-mix(in srgb,var(--g) 40%,transparent);outline-offset:1px}
+.am-wa{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;text-decoration:none;background:var(--g);color:var(--c);border-radius:999px;padding:13px 16px;font:600 14.5px 'DM Sans',sans-serif}
+.am-note{width:100%;text-align:center;font-size:11.5px;opacity:.6;margin-top:2px}
+@media (max-width:600px){
+  .am-panel{right:0;bottom:0;width:100vw;height:min(86svh,680px);border-radius:26px 26px 0 0;transform:translateY(40px)}
+  .am-launch .am-face{width:60px;height:60px}
+  .am-tip{display:none}
+  .bx.on~.am-launch,html:has(.bx.on) .am-launch{bottom:84px}
+}
+@media (prefers-reduced-motion:reduce){.am-face,.am-b,.am-c,.am-typing i{animation:none!important}}
