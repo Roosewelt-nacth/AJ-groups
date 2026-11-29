@@ -1,17 +1,18 @@
 /* Bun Bun Cafe, "Open your box". No libraries. Edit business details in BUNBUN. Anything null shows "to be added". */
 const BUNBUN = {
-  whatsapp: '918807893624',            // AJ GROUPS business number for now; replace with Bun Bun's own (country code, no + or spaces)
+  whatsapp: '919080573360',            // Bun Bun's WhatsApp number (country code, no + or spaces)
   instagram: 'https://www.instagram.com/bun.bun.bakes/?hl=en', handle: '@bun.bun.bakes',
   fssai: '22426539000444', location: null, noticeDays: 2,
   cats: [
-    { id: 'b', name: 'Brownies', photo: 'menu-c/double-choc-brownie.webp', thumb: 'menu-c/double-choc-brownie.webp', story: 'Rich, fudgy and made to be shared.', items: ['Nutella Brownie', 'Double Chocolate Brownie', 'Metro Chocolate Brownie'] },
-    { id: 'w', name: 'Waffles', photo: 'menu-c/triple-choc-waffle.webp', thumb: 'menu-c/triple-choc-waffle.webp', story: 'Warm, crisp and finished with chocolate.', items: ['White Chocolate Waffle', 'Triple Chocolate Waffle'] },
-    { id: 'd', name: 'Desserts', photo: 'menu-c/caramel-pudding.webp', thumb: 'menu-c/caramel-pudding.webp', story: 'Silky, chilled and made to be savoured.', items: ['Chocolate Mousse', 'Caramel Pudding'] },
-    { id: 'c', name: 'Cakes', photo: null, story: 'Our cake collection is being finalised. We also create bespoke cakes for birthdays, anniversaries and special occasions.', items: [] },
+    { id: 'b', name: 'Brownies', photo: 'photo/brownies.webp', thumb: 'photo/brownies.webp', story: 'Rich, fudgy and made to be shared.', items: ['Classic Brownie', 'Walnut Brownie', 'Chocolate Chip Brownie', 'Double Chocolate Brownie', 'Nutella Brownie', 'Biscoff Brownie', 'White Chocolate Brownie', 'Oreo Brownie'] },
+    { id: 'w', name: 'Waffles', photo: 'photo/waffle.webp', thumb: 'photo/waffle.webp', story: 'Warm, crisp and finished with chocolate.', items: ['White Chocolate Waffle', 'Triple Chocolate Waffle'] },
+    { id: 'd', name: 'Pudding', photo: 'menu-c/caramel-pudding.webp', thumb: 'menu-c/caramel-pudding.webp', story: 'Silky, chilled and made to be savoured.', items: ['Caramel Pudding'] },
+    { id: 'k', name: 'Cheesecakes', photo: 'photo/cheesecake.webp', story: 'Creamy, chilled and baked to order.', items: ['Mango Cheesecake', 'Strawberry Cheesecake', 'Chocolate Cheesecake', 'Nutella Cheesecake', 'Blackcurrant Cheesecake', 'Blueberry Cheesecake', 'Biscoff Cheesecake'] },
+    { id: 'c', name: 'Cakes', photo: 'photo/choc-cake.webp', story: 'Freshly baked for birthdays, anniversaries and every special occasion.', items: ['Vanilla', 'Strawberry', 'Mango', 'Blackcurrant', 'Kit Kat', 'Chocolate', 'Choco Truffle', 'Red Velvet', 'Rasa Malai', 'White Forest', 'Black Forest', 'Gulab Jamun', 'Butterscotch', 'Blueberry', 'Lemon Blueberry', 'Strawberry Custard'].map((x) => x + ' Cake') },
   ],
   /* Seasonal Editions (until 1 Jan 2027): one plum cake with a choice of type and size, and the hamper builder.
      Add, remove or rename a type here; the card, the box and the WhatsApp message follow. */
-  plum: { name: 'Christmas Plum Cake', photo: 'stock/fruit-cake.webp', sizes: ['Half kg', '1 kg'],
+  plum: { name: 'Christmas Plum Cake', photo: 'photo/plum-cake.webp', sizes: ['Half kg', '1 kg'],
     intro: 'Our festive plum cake, baked whole and made to order. Choose how you would like it.',
     types: [
       { label: 'Rum-soaked', item: 'Rum-Soaked Plum Cake', tag: 'Contains alcohol (rum). Not for under-18s.',
@@ -19,7 +20,7 @@ const BUNBUN = {
       { label: 'Non-alcoholic', item: 'Non-Alcoholic Plum Cake', tag: 'Prepared without alcohol',
         desc: 'Enjoy the traditional festive plum cake experience with our non-alcoholic version.' },
     ] },
-  hamper: { sizes: ['Petite', 'Classic', 'Grand'], items: ['Plum cake', 'Brownies', 'Caramel pudding', 'Waffles', 'Chocolate mousse'] },
+  hamper: { sizes: ['Petite', 'Classic', 'Grand'], items: ['Brownies', 'Cheesecake', 'Plum cake', 'Mousse', 'Chocolates', 'Cookies'] },
   christmas: [2026, 11, 25],                                              // month is 0-based
 };
 
@@ -82,7 +83,7 @@ const BUNBUN = {
         <div class="act"><button class="pb solid add" type="button">Add to box</button><a class="pb go" target="_blank" rel="noopener" href="#">Enquire</a></div></div></article>`;
     const pType = () => P.types[+$('#plums .seg.type [aria-pressed="true"]').dataset.t];
     const H = B.hamper;
-    $('#hamper').innerHTML = `<div><div class="hico"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="22" y="54" width="76" height="52" rx="4"/><rect x="16" y="40" width="88" height="16" rx="4"/><path d="M60 40v66"/><path d="M60 40c-8-14-26-14-26-4s14 8 26 4zM60 40c8-14 26-14 26-4s-14 8-26 4z"/></svg></div><span class="tg" style="color:var(--mute)">Made to order</span><h3>Christmas Hamper</h3><p>Choose a size and what goes inside. We confirm the final box with you on WhatsApp.</p></div>
+    $('#hamper').innerHTML = `<div><div class="hico"><img src="${IMG('photo/hamper.webp')}" alt="Christmas hamper" loading="lazy" decoding="async"></div><span class="tg" style="color:var(--mute)">Made to order</span><h3>Christmas Hamper</h3><p>Choose a size and what goes inside. We confirm the final box with you on WhatsApp.</p></div>
       <div class="hb"><div><span class="lb">Size</span><br>${seg(H.sizes)}</div><div><span class="lb">Add to your hamper</span><div class="chk" style="margin-top:8px">${H.items.map((x) => `<label><input type="checkbox" value="${esc(x)}">${esc(x)}</label>`).join('')}</div></div>
       <label><span class="lb">Card message</span><br><input class="fld" maxlength="70" placeholder="Optional" style="margin-top:8px"></label>
       <div class="act"><button class="pb solid add" type="button">Add hamper to box</button><a class="pb go" target="_blank" rel="noopener" href="#">Enquire</a></div></div>`;
