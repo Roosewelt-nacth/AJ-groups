@@ -10,5 +10,6 @@ Disallow: /ventures-showcase/
 Disallow: /bunbun-new/
 Disallow: /bunbun-box/
 Disallow: /bunbun-avatar/
+Disallow: /bunbun-table/
 
 Sitemap: https://ajgroups.co/sitemap.xml
