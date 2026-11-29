@@ -1,4 +1,4 @@
-/* Review: animates the pinned table behind the menu. Laptops: a slow breathing drift. Phones: a slow pan across the whole table. */
+/* Animates the pinned table behind the menu. Laptops: a slow breathing drift. Phones: a slow pan across the whole table. */
 (() => {
   const sec = document.getElementById('tray'), layer = sec && sec.querySelector('.tbl-in'); if (!layer) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;

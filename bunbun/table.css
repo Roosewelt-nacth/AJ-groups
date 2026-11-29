@@ -1,0 +1,17 @@
+/* Creations (menu) section: the top-down Bun Bun table is the background behind the menu cards.
+   It runs behind the heading too (no extra colour behind the words), stays pinned while the cards scroll over it,
+   and shows whole on laptops. Only transform moves. */
+.trayw{position:relative;isolation:isolate;overflow:clip}
+.tbl{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.tbl-stick{position:sticky;top:0;height:100svh;overflow:hidden}
+.tbl-in{position:absolute;inset:0;will-change:transform}
+.tbl-in img{width:100%;height:100%;object-fit:cover;display:block;filter:blur(2.5px) saturate(.9)}
+.tbl-in{inset:-12px}
+.tbl-veil{position:absolute;inset:0;background:color-mix(in srgb,var(--c) 52%,transparent)}
+/* the heading reads in full brand green on the softened table */
+.trayw .th .eyebrow,.trayw .th .lead{color:var(--g);opacity:1}.trayw .th .lead{font-weight:500}.trayw .th h2 em{color:color-mix(in srgb,var(--g) 78%,var(--c))}
+.trayw .cp{box-shadow:0 20px 44px rgba(40,34,18,.25)}
+@media (max-aspect-ratio:1727/911) and (min-width:801px){.tbl-stick{background:var(--c)}.tbl-in{inset:auto 0;top:50%;height:auto;aspect-ratio:1727/911;translate:0 -50%;
+  -webkit-mask:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(180deg,transparent,#000 12%,#000 88%,transparent)}}
+@media (max-width:800px){.tbl-in{inset:-12px auto -12px 0;width:calc(100svh * 1727 / 911)}.tbl-in img{filter:blur(3px) saturate(.9)}.tbl-veil{background:color-mix(in srgb,var(--c) 58%,transparent)}}
+@media (prefers-reduced-motion:reduce){.tbl-in{transform:none!important}}
