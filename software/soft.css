@@ -1,0 +1,67 @@
+/* AJ Software Solutions (demo): Swiss editorial on warm paper, spectral 3D spheres, a colour tunnel to finish. */
+:root{--paper:#e9ecef;--ink:#14161f;--navy:#2d3041;--mute:#5a5d69;--line:rgba(20,22,31,.16);--pad:clamp(18px,3.4vw,52px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper)}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-stopped{overflow:hidden}
+body{font:400 16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}h1,h2,h3{font-weight:400;letter-spacing:-.045em;line-height:.98;text-wrap:balance}
+h2{font-size:clamp(38px,6vw,92px)}
+:focus-visible{outline:2px solid #3a5bff;outline-offset:3px}
+.skip{position:fixed;left:12px;top:-60px;background:var(--ink);color:#fff;padding:10px 16px;z-index:20}.skip:focus{top:12px}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:0;pointer-events:none}
+main,footer{position:relative;z-index:1}
+/* folio bar */
+.folio{position:fixed;inset:0 0 auto;z-index:10;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:64px;padding:0 var(--pad);background:var(--paper)}
+.folio img{height:26px;display:block}.folio p{font-weight:600;font-size:12px;line-height:1.05;letter-spacing:-.01em;text-align:center}
+.folio nav{justify-self:end;display:flex;gap:24px;font-size:14px}.folio nav a{text-decoration:none;padding:10px 0}.folio nav a:hover{text-decoration:underline;text-underline-offset:4px}
+/* hero: colour band above, words on paper below */
+.hero{min-height:100svh;display:flex;flex-direction:column;padding-top:64px}
+.band{flex:1;min-height:46svh}
+.strip{background:var(--paper);padding:clamp(22px,3vw,40px) var(--pad) clamp(26px,3.4vw,48px);display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:clamp(18px,2.4vw,40px);align-items:start}
+.strip h1{font-size:clamp(40px,5.2vw,84px)}.strip h1 span{display:inline-block}
+.strip p{font-size:15px;line-height:1.48;max-width:34ch}.strip a{text-underline-offset:3px}
+.sheet{background:var(--paper);padding:clamp(80px,11vw,170px) var(--pad)}
+.services ol{list-style:none;margin-top:clamp(34px,5vw,72px)}
+.services li{position:relative;display:grid;grid-template-columns:1.5fr 1fr;gap:24px;align-items:center;padding:clamp(16px,1.9vw,28px) 0;border-top:1px solid var(--line);isolation:isolate}
+.services li:last-child{border-bottom:1px solid var(--line)}
+.services li::before{content:"";position:absolute;inset:0 calc(var(--pad)*-1);z-index:-1;background:linear-gradient(90deg,#2d3041,#3a5bff 30%,#6fd3ff 55%,#ffb38a 78%,#ff6a3d);clip-path:inset(0 100% 0 0);transition:clip-path .55s cubic-bezier(.2,.8,.2,1)}
+.services b{font-weight:400;font-size:clamp(26px,3.5vw,54px);letter-spacing:-.04em;line-height:1.05}.services span{color:var(--mute);max-width:44ch}
+.services b,.services span{transition:color .3s,translate .5s cubic-bezier(.2,.8,.2,1)}
+@media(hover:hover){.services li:hover::before{clip-path:inset(0)}.services li:hover b{color:#fff;translate:14px 0}.services li:hover span{color:#14161f}}
+/* AI chapter: the 3D form takes the screen */
+.ai{min-height:170vh;padding:0 var(--pad)}
+.ai h2{position:sticky;top:18vh;font-size:clamp(42px,5.4vw,88px)}
+.ai p{position:sticky;top:calc(100vh - 170px);max-width:46ch;font-size:17px;margin-top:70vh}
+/* proof */
+.proof .lead{margin-top:18px;color:var(--mute)}
+.proof dl{display:grid;grid-template-columns:repeat(3,1fr);margin-top:clamp(36px,5vw,70px);border-top:1px solid var(--ink)}
+.proof dl div{padding:22px 24px 0 0}.proof dt{font-size:15px;color:var(--mute)}
+.proof dd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:24px}.proof b{font-weight:400;font-size:clamp(60px,9.5vw,150px);letter-spacing:-.06em;line-height:.9;font-variant-numeric:tabular-nums}
+.proof s{color:var(--mute);width:100%}.proof i{font-style:normal;font-size:20px}
+/* planner */
+.plan{display:grid;grid-template-columns:1.3fr 1fr;gap:clamp(30px,5vw,90px);padding-top:0}
+.plan h2{grid-column:1/-1}
+fieldset{border:0;margin-bottom:30px}legend{font-size:15px;color:var(--mute);margin-bottom:12px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{font:inherit;color:inherit;background:none;border:1px solid rgba(20,22,31,.4);border-radius:6px;padding:12px 18px;min-height:46px;cursor:pointer;transition:background .2s,color .2s}
+.opts button:hover{background:rgba(20,22,31,.07)}.opts button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.plan aside{background:var(--navy);color:#f3f1ec;border-radius:6px;padding:clamp(22px,2.6vw,38px);align-self:start}
+.plan aside h3{font-size:28px}.plan aside ol{margin:20px 0 26px 20px;display:grid;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:6px;background:#6fd3ff;color:#0b1c28;text-decoration:none;font-weight:600}
+.btn:hover{background:#a5e5ff}
+/* colour tunnel */
+.tunnel{height:100vh;height:100svh;min-height:600px;overflow:hidden;background:#14161f;color:#fff}
+.tn,.tn i{position:absolute;inset:0}.tn i{will-change:transform}
+.ft{position:relative;height:100%;padding:clamp(80px,9vw,120px) var(--pad) 22px;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto;gap:20px}
+.ft h2{font-size:clamp(34px,4.6vw,72px)}.ft p{display:grid;gap:4px;justify-items:start;font-size:20px}.ft p a{text-decoration:none;min-height:40px;display:flex;align-items:center}.ft a:hover{text-decoration:underline;text-underline-offset:4px}
+.ft small{grid-column:1;grid-row:3;align-self:end;font-size:13px;max-width:26ch}
+.ft strong{grid-row:3;grid-column:1/-1;justify-self:end;font-weight:600;font-size:clamp(56px,11vw,190px);letter-spacing:-.07em;line-height:.78;white-space:nowrap;pointer-events:none}
+@media(max-width:860px){
+ .folio nav a:not(:last-child){display:none}
+ .strip{grid-template-columns:1fr;gap:14px}.strip p:nth-of-type(2){display:none}.strip p{max-width:none}
+ .band{min-height:40svh}
+ .services li{grid-template-columns:1fr;gap:6px}
+ .ai h2{top:14vh}.proof dl,.plan{grid-template-columns:1fr}.proof dl div{padding-bottom:26px;border-bottom:1px solid var(--line)}
+ .ft{grid-template-columns:1fr;grid-template-rows:auto auto 1fr auto}.ft p{font-size:18px}.ft small{grid-row:4;padding-bottom:0}.ft strong{grid-row:3;justify-self:start;align-self:end;font-size:16vw}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}

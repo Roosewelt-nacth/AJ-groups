@@ -1,0 +1,5 @@
+const puppeteer = require('./node_modules/puppeteer-core');
+(async () => { const b = await puppeteer.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
+  for (const w of [320, 390, 768, 1024, 1440, 1920]) { const p = await b.newPage(); await p.setViewport({ width: w, height: 800 }); await p.goto('http://localhost:5173/software/', { waitUntil: 'load' }); await new Promise((r) => setTimeout(r, 1200));
+    console.log(w, await p.evaluate(() => { const o = [...document.querySelectorAll('h1,h2,h3,p,.ft strong,.opts button,.btn')].filter((e) => !e.closest('.rail') || innerWidth < 861).filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); }).map((e) => e.textContent.slice(0, 20)); document.querySelectorAll('.opts').forEach((g) => g.children[0].click()); return JSON.stringify([o, document.querySelectorAll('#po li').length, decodeURIComponent(document.getElementById('pw').href).slice(-90)]); })); await p.close(); }
+  await b.close(); })();

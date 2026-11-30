@@ -4,6 +4,7 @@ Disallow: /clothing/
 Disallow: /fovo/draft-mac/
 Disallow: /bunbun/baker/
 Disallow: /reels/
+Disallow: /software/
 Disallow: /ventures-showcase/
 
 Sitemap: https://ajgroups.co/sitemap.xml
