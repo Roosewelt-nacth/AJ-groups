@@ -17,7 +17,6 @@
 .pg{display:flex;justify-content:flex-end;align-items:center;gap:26px;margin-top:30px;min-height:64px}
 .bar{width:min(300px,30vw);height:2px;background:var(--line)}.bar b{display:block;height:100%;background:#3a5bff;transform-origin:0 50%;transform:scaleX(0)}
 .nums{display:flex;align-items:center}.nums button{font:inherit;font-size:18px;border:0;background:none;color:var(--mute);min-width:40px;min-height:44px;cursor:pointer;transition:font-size .4s,color .3s}.nums .on{font-size:52px;letter-spacing:-.05em;color:var(--ink);line-height:1}
-.folio nav{align-items:center}.folio nav .cta{background:var(--navy);color:#fff;padding:0 18px;min-height:44px;display:inline-flex;align-items:center;border-radius:4px;white-space:nowrap}.folio nav .cta:hover{background:#3a5bff;text-decoration:none}
 @media(min-width:861px){
  .wk:not(.on) .d{opacity:0}.wk:not(.on) .m{right:auto;left:50%;top:16%;translate:-50% 0;height:100%}.wk:not(.on) .i{top:50%}
  @media(hover:hover){.wk:not(.on):hover .pic img{transform:translateY(-10px)}}
@@ -25,5 +24,5 @@
 @media(max-width:860px){
  .show{height:auto;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--pad)*-1);padding:0 var(--pad);scrollbar-width:none}.show::-webkit-scrollbar{display:none}
  .wk,.wk.on{flex:0 0 84%;height:min(120vw,520px);scroll-snap-align:center;box-shadow:none}.wk .pic::after,.wk .cap{opacity:1;visibility:visible;transform:none}.sel{display:none}
- .pg{margin-top:14px;justify-content:space-between}.folio nav .cta{padding:0 14px}
+ .pg{margin-top:14px;justify-content:space-between}
 }

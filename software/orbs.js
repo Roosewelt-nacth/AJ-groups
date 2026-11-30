@@ -1,7 +1,8 @@
 /* The 3D scene: soft spectral spheres and one living form. Drawn only while the hero or the AI chapter is on screen. */
 import * as THREE from './vendor/three.module.min.js';
+import { build } from './build.js?v=3';
 const cv = document.getElementById('gl'), RM = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = matchMedia('(max-width:860px)').matches;
-let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { cv.style.background = 'radial-gradient(circle at 70% 35%,#6fd3ff,#3a5bff 22%,transparent 42%)'; }
+let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { document.documentElement.classList.add('nogl'); }
 if (R) {
   const S = new THREE.Scene(), C = new THREE.PerspectiveCamera(32, 1, .1, 60); C.position.z = 12;
   let dpr = Math.min(devicePixelRatio, phone ? 1.5 : 1.75);
@@ -23,14 +24,15 @@ if (R) {
   const D = phone ? 22 : 40;
   // x, y, size as fractions of the visible width and height; a = hero place, b = AI chapter place
   const O = [
-    { m: mk(['#161a33', '#3a5bff', '#8fe0ff', '#ff7a4d'], 0, .05, .3, D), a: [.1, .02, .62], b: phone ? [.1, 0, .74] : [.44, -.04, .82], amp: [.05, .34], z: 0 },
-    { m: mk(['#8a1239', '#ff4a2e', '#ffb066', '#7b3cff'], 2, 0, .34, 24), a: [.36, .3, .42], b: phone ? [.72, .42, .26] : [.9, .62, .3], amp: [0, 0], z: -.6 },
-    { m: mk(['#4d86d8', '#a9d8ea', '#eef3e4', '#b79cff'], 4, 0, .34, 24), a: [-.22, .16, .34], b: phone ? [-.8, .34, .24] : [.04, -.62, .24], amp: [0, 0], z: -.4 },
-    { m: mk(['#14182b', '#2d3041', '#8fa3d8', '#3a5bff'], 6, 0, .34, 24), a: [-.4, -.16, .5], b: phone ? [.8, -.42, .24] : [.94, -.72, .36], amp: [0, 0], z: -.2 },
-    { m: mk(['#ff6a3d', '#ffd166', '#8fe0c0', '#ff9ac0'], 8, 0, .4, 20), a: [.3, -.3, .16], b: phone ? [-.5, -.36, .14] : [.1, .1, .12], amp: [0, 0], z: .4 },
+    { m: mk(['#161a33', '#3a5bff', '#8fe0ff', '#ff7a4d'], 0, .05, .3, D), a: phone ? [.16, .3, .3] : [.3, .2, .3], b: phone ? [.1, 0, .74] : [.44, -.04, .82], amp: [.05, .34], z: 0 },
+    { m: mk(['#8a1239', '#ff4a2e', '#ffb066', '#7b3cff'], 2, 0, .34, 24), a: phone ? [.4, .16, .22] : [.47, -.16, .34], b: phone ? [.72, .42, .26] : [.9, .62, .3], amp: [0, 0], z: -.6 },
+    { m: mk(['#4d86d8', '#a9d8ea', '#eef3e4', '#b79cff'], 4, 0, .34, 24), a: phone ? [-.42, .34, .2] : [.06, .33, .13], b: phone ? [-.8, .34, .24] : [.04, -.62, .24], amp: [0, 0], z: -.4 },
+    { m: mk(['#14182b', '#2d3041', '#8fa3d8', '#3a5bff'], 6, 0, .34, 24), a: phone ? [-.34, .16, .12] : [.2, -.34, .16], b: phone ? [.8, -.42, .24] : [.94, -.72, .36], amp: [0, 0], z: -.2 },
+    { m: mk(['#ff6a3d', '#ffd166', '#8fe0c0', '#ff9ac0'], 8, 0, .4, 20), a: phone ? [.3, .12, .07] : [.06, -.06, .06], b: phone ? [-.5, -.36, .14] : [.1, .1, .12], amp: [0, 0], z: .4 },
   ];
   O.sort((p, q) => p.z - q.z).forEach((o, i) => { o.m.renderOrder = i; });
-  const hero = document.querySelector('.hero'), band = document.querySelector('.band'), ai = document.querySelector('.ai');
+  const devices = build(S);
+  const hero = document.querySelector('.hero'), band = hero, ai = document.querySelector('.ai');
   let W, H, vw, vh; const size = () => { W = innerWidth; H = cv.clientHeight || innerHeight; R.setPixelRatio(dpr); R.setSize(W, H, false); C.aspect = W / H; C.updateProjectionMatrix(); vh = 2 * Math.tan(C.fov * Math.PI / 360) * C.position.z; vw = vh * C.aspect; };
   size(); addEventListener('resize', size);
   let px = 0, py = 0, x = 0, y = 0, k = 0, last = 0, slow = 0, time = 0;
@@ -46,10 +48,12 @@ if (R) {
     const br = band.getBoundingClientRect(), bh = inAi ? H : br.height, cy = inAi ? 0 : (.5 - (br.top + br.height / 2) / H) * vh, u = Math.min(vw * 1.0, vh * bh / H * 1.5);
     O.forEach((o, i) => {
       const s = inAi ? lerp(.2, 1, k) : 1, d = 1 + i * .5, A = inAi ? o.b : o.a, sc = A[2] * (inAi ? Math.min(vw * .8, vh) * .5 : u * .5) * s * (phone && !inAi ? 1.15 : 1);
-      o.m.position.set(A[0] * (inAi ? vw * .5 : phone ? vw * 1.1 : vw) + x * d * .5 + Math.sin(time * .3 + i * 2) * .14, (inAi ? A[1] * vh * .5 : cy + A[1] * vh * bh / H) - y * d * .4 + Math.cos(time * .36 + i) * .12, o.z);
+      o.m.position.set(A[0] * (inAi ? vw * .5 : phone ? vw * 1.1 : vw) + x * d * .5 + Math.sin(time * .3 + i * 2) * .14, (inAi ? A[1] * vh * .5 : cy * 1.283 + A[1] * vh * bh / H) - y * d * .4 + Math.cos(time * .36 + i) * .12, inAi ? o.z : o.z - 3.4);
       o.m.scale.setScalar(Math.max(.001, sc)); o.m.rotation.set(time * .05, time * .08 + x * .6, 0);
       const U = o.m.material.uniforms; U.t.value = time; U.amp.value = inAi ? lerp(o.amp[0], o.amp[1], k) : o.amp[0];
     });
+    const out = Math.min(1, Math.max(0, -hr.top / (H * .75)));
+    devices({ on: !inAi && hr.bottom > 0, time, px, py, cx: phone ? vw * .035 : vw * .215, cy: -hr.top >= 0 ? (phone ? vh * .235 : vh * .03) + (-hr.top / H) * vh : (phone ? vh * .235 : vh * .03), scale: phone ? Math.min(vw / 7.9, vh / 8.6) : Math.min(vw / 13.4, vh / 6.6), out });
     R.render(S, C);
   }
   requestAnimationFrame(frame); if (RM) addEventListener('scroll', () => requestAnimationFrame(frame), { passive: true });

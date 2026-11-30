@@ -6,16 +6,16 @@
   let lenis;
   if (G) G.registerPlugin(ScrollTrigger);
   if (G && !RM && window.Lenis && !matchMedia('(pointer:coarse)').matches) {
-    lenis = new Lenis({ lerp: .1 }); lenis.on('scroll', ScrollTrigger.update); G.ticker.add((t) => lenis.raf(t * 1000)); G.ticker.lagSmoothing(0);
+    lenis = window.AJlenis = new Lenis({ lerp: .1 }); lenis.on('scroll', ScrollTrigger.update); G.ticker.add((t) => lenis.raf(t * 1000)); G.ticker.lagSmoothing(0);
   }
-  $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { const t = $(a.getAttribute('href')); if (!t) return; e.preventDefault(); lenis ? lenis.scrollTo(t, { offset: -60 }) : t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); }));
+  $$('a[href^="#"]').forEach((a) => a.addEventListener('click', (e) => { const t = $(a.getAttribute('href')); if (!t) return; e.preventDefault(); lenis ? lenis.scrollTo(t, {}) : t.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); }));
   if (G && !RM) {
     $$('.services li').forEach((li) => G.from(li, { y: 46, opacity: 0, duration: .9, ease: 'power3.out', scrollTrigger: { trigger: li, start: 'top 92%' } }));
     $$('.proof b').forEach((b) => { const n = +b.dataset.n, o = { v: n ? n * 1.46 : 8 }; G.to(o, { v: n, duration: 1.6, ease: 'power3.out', onUpdate: () => { b.textContent = n % 1 ? o.v.toFixed(1) : Math.round(o.v); }, scrollTrigger: { trigger: b, start: 'top 88%' } }); });
   }
 
   /* planner: plain rules, no AI service behind it */
-  const pick = { need: '', have: '', when: '' };
+  const pick = { need: '', have: '', when: '' }; let idea = '';
   const FIRST = { 'Just an idea': 'A short call to shape the idea and agree the one thing it must do well.', 'A design': 'A review of your design, with what is ready to build and what is missing.', 'A live product': 'A measured audit of what you have today: speed, errors and code health.' };
   const BUILD = {
     'A website': ['Page plan and words, approved before design.', 'A working preview link you can open on your phone.', 'Launch with search, speed and enquiry checks.'],
@@ -28,10 +28,12 @@
     const L = []; if (pick.have) L.push(FIRST[pick.have]); if (pick.need) L.push(...BUILD[pick.need]);
     const o = $('#po'); o.replaceChildren(...(L.length ? L : ['Choose what you need and a plan appears here.']).map((x) => { const li = document.createElement('li'); li.textContent = x; return li; }));
     if (G && !RM) G.from(o.children, { y: 12, opacity: 0, stagger: .06, duration: .45 });
-    const m = ['Hi AJ Software Solutions, I would like to plan a project.', pick.need && 'I need: ' + pick.need, pick.have && 'I have: ' + pick.have, pick.when && 'Start: ' + pick.when].filter(Boolean).join('\n');
+    const m = ['Hi AJ Software Solutions, I would like to plan a project.', idea && 'My idea: ' + idea, pick.need && 'I need: ' + pick.need, pick.have && 'I have: ' + pick.have, pick.when && 'Start: ' + pick.when].filter(Boolean).join('\n');
     $('#pw').href = 'https://wa.me/918807893624?text=' + encodeURIComponent(m);
   }
   $$('.opts').forEach((g) => $$('button', g).forEach((b) => { b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => { $$('button', g).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); pick[g.dataset.k] = b.textContent; out(); }); }));
+
+  addEventListener('aj:idea', (e) => { idea = e.detail.idea; const b = $$('.opts[data-k=need] button').find((x) => x.textContent === e.detail.need); if (b) b.click(); });
 
   /* tunnel: nested frames, each nearer one shifts less, so it looks down a corridor of colour */
   const tn = $('.tn'), N = 54, stops = [[14, 16, 26], [26, 30, 58], [38, 58, 176], [72, 54, 190], [142, 34, 150], [196, 34, 92], [206, 58, 34], [120, 22, 48], [30, 12, 40]];
