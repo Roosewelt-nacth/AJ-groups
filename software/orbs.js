@@ -1,6 +1,6 @@
 /* The 3D scene: soft spectral spheres and one living form. Drawn only while the hero or the AI chapter is on screen. */
 import * as THREE from './vendor/three.module.min.js';
-import { build } from './build.js?v=3';
+import { build } from './mockup.js?v=2';
 const cv = document.getElementById('gl'), RM = matchMedia('(prefers-reduced-motion: reduce)').matches, phone = matchMedia('(max-width:860px)').matches;
 let R; try { R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { document.documentElement.classList.add('nogl'); }
 if (R) {
@@ -31,7 +31,7 @@ if (R) {
     { m: mk(['#ff6a3d', '#ffd166', '#8fe0c0', '#ff9ac0'], 8, 0, .4, 20), a: phone ? [.3, .12, .07] : [.06, -.06, .06], b: phone ? [-.5, -.36, .14] : [.1, .1, .12], amp: [0, 0], z: .4 },
   ];
   O.sort((p, q) => p.z - q.z).forEach((o, i) => { o.m.renderOrder = i; });
-  const devices = build(S);
+  const devices = build(S, R);
   const hero = document.querySelector('.hero'), band = hero, ai = document.querySelector('.ai');
   let W, H, vw, vh; const size = () => { W = innerWidth; H = cv.clientHeight || innerHeight; R.setPixelRatio(dpr); R.setSize(W, H, false); C.aspect = W / H; C.updateProjectionMatrix(); vh = 2 * Math.tan(C.fov * Math.PI / 360) * C.position.z; vw = vh * C.aspect; };
   size(); addEventListener('resize', size);
@@ -53,7 +53,7 @@ if (R) {
       const U = o.m.material.uniforms; U.t.value = time; U.amp.value = inAi ? lerp(o.amp[0], o.amp[1], k) : o.amp[0];
     });
     const out = Math.min(1, Math.max(0, -hr.top / (H * .75)));
-    devices({ on: !inAi && hr.bottom > 0, time, px, py, cx: phone ? vw * .035 : vw * .215, cy: -hr.top >= 0 ? (phone ? vh * .235 : vh * .03) + (-hr.top / H) * vh : (phone ? vh * .235 : vh * .03), scale: phone ? Math.min(vw / 7.9, vh / 8.6) : Math.min(vw / 13.4, vh / 6.6), out });
+    devices({ on: !inAi && hr.bottom > 0, time, px, py, cx: phone ? -vw * .045 : vw * .214, cy: -hr.top >= 0 ? (phone ? vh * .235 : vh * .03) + (-hr.top / H) * vh : (phone ? vh * .235 : vh * .03), scale: phone ? Math.min(vw / 6.6, vh / 8.6) : Math.min(vw / 13.4, vh / 6.6), out });
     R.render(S, C);
   }
   requestAnimationFrame(frame); if (RM) addEventListener('scroll', () => requestAnimationFrame(frame), { passive: true });
