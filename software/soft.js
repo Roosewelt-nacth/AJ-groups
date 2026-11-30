@@ -30,6 +30,7 @@
     if (G && !RM) G.from(o.children, { y: 12, opacity: 0, stagger: .06, duration: .45 });
     const m = ['Hi AJ Software Solutions, I would like to plan a project.', idea && 'My idea: ' + idea, pick.need && 'I need: ' + pick.need, pick.have && 'I have: ' + pick.have, pick.when && 'Start: ' + pick.when].filter(Boolean).join('\n');
     $('#pw').href = 'https://wa.me/918807893624?text=' + encodeURIComponent(m);
+    if (pick.need) dispatchEvent(new CustomEvent('aj:plan', { detail: $('#pw').href }));
   }
   $$('.opts').forEach((g) => $$('button', g).forEach((b) => { b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => { $$('button', g).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); pick[g.dataset.k] = b.textContent; out(); }); }));
 

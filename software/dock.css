@@ -1,0 +1,44 @@
+/* The dock: living orb, section tabs with a sliding highlight, page progress and a button that follows the visitor's plan. */
+@property --spin{syntax:'<angle>';inherits:false;initial-value:0deg}
+#bar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));translate:-50% 0;z-index:30;display:flex;align-items:center;gap:4px;padding:7px;border-radius:22px;max-width:calc(100vw - 24px);color:var(--ink);
+ background:rgba(250,251,253,.92);-webkit-backdrop-filter:blur(22px) saturate(1.5);backdrop-filter:blur(22px) saturate(1.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 0 0 1px rgba(20,24,44,.07),0 24px 60px -14px rgba(24,30,66,.45);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .3s}
+#bar.off{transform:translateY(130px);opacity:0;pointer-events:none;visibility:hidden}
+#bar button,#bar a{font:inherit;font-size:15px;color:inherit;border:0;background:none;min-height:50px;display:flex;align-items:center;cursor:pointer;text-decoration:none;white-space:nowrap;border-radius:16px}
+#bar .q{gap:12px;padding:0 16px 0 5px}
+.orb{position:relative;width:40px;height:40px;border-radius:50%;flex:none;overflow:hidden;background:#3a5bff;box-shadow:inset 0 -6px 12px rgba(14,18,60,.45),inset 0 4px 8px rgba(255,255,255,.55),0 6px 16px -4px rgba(58,91,255,.7);transition:scale .5s cubic-bezier(.2,.8,.2,1)}
+.orb::before{content:"";position:absolute;inset:-30%;background:conic-gradient(from var(--spin) at 46% 58%,#3a5bff,#8fe0ff 22%,#ffb38a 40%,#ff5a3c 52%,#7b3cff 72%,#3a5bff);filter:blur(5px);animation:spin 7s linear infinite}
+.orb::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.95),transparent 34%)}
+#bar .q:hover .orb,#bar.busy .orb{scale:1.12}#bar.busy .orb::before{animation-duration:1.4s}
+@keyframes spin{to{--spin:360deg}}
+#bar .q span{font-weight:500;min-width:13.5em;text-align:left;overflow:hidden}#bar .q span b{display:block;font-weight:500;animation:ln .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes ln{from{transform:translateY(70%);opacity:0}}
+#bar kbd{font:500 12px Inter,sans-serif;color:var(--mute);border:1px solid rgba(20,24,44,.18);border-radius:6px;padding:3px 8px}
+.tabs{position:relative;display:flex;border-radius:16px;background:rgba(20,24,44,.055);padding:3px}
+#bar .tabs a{position:relative;z-index:1;min-height:44px;padding:0 15px;color:#474b59;border-radius:13px;transition:color .3s}#bar .tabs a:hover{color:var(--ink)}#bar .tabs a[aria-current=true]{color:#fff}
+.tabs i{position:absolute;left:0;top:3px;bottom:3px;width:10px;border-radius:13px;background:var(--navy);transform-origin:0 50%;transition:transform .55s cubic-bezier(.3,1.25,.4,1),width .45s cubic-bezier(.2,.8,.2,1),opacity .3s;opacity:0}
+#bar .go{position:relative;overflow:hidden;isolation:isolate;margin-left:4px;padding:0 22px;color:#fff;font-weight:500;background:var(--navy);min-height:50px}
+#bar .go::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#3a5bff,#7b3cff 45%,#ff5a3c);opacity:0;transition:opacity .4s}#bar .go:hover::before,#bar .go.ready::before{opacity:1}
+#bar .pr{position:absolute;left:26px;right:26px;bottom:2px;height:2px;border-radius:2px;pointer-events:none;overflow:hidden}#bar .pr::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#3a5bff,#8fe0ff,#ff5a3c);transform:scaleX(var(--p,0));transform-origin:0 50%}
+/* panel */
+#cmd{inset:auto auto calc(18px + env(safe-area-inset-bottom)) 50%;border-radius:26px;width:min(780px,calc(100vw - 24px));color:var(--ink);background:rgba(250,251,253,.94);-webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 40px 100px -20px rgba(20,26,66,.55);transform-origin:50% 100%}
+#cmd::backdrop{background:rgba(220,226,238,.62);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#cmd .list{padding:22px 22px 10px}#cmd h3{color:var(--mute);padding:0 0 10px;font-size:15px}
+#cmd .gp{margin-bottom:22px}
+#cmd .gp.nav{display:flex;flex-wrap:wrap;gap:8px}#cmd .gp.nav h3,#cmd .gp.prj h3{flex:0 0 100%}
+#cmd .it{min-height:50px;padding:6px 14px;border-radius:14px}
+#cmd .it:hover{background:rgba(58,91,255,.09)}#cmd .it.on{background:rgba(58,91,255,.13);box-shadow:inset 0 0 0 1.5px #3a5bff}
+#cmd .nav .it{width:auto;min-height:44px;padding:0 16px;background:rgba(20,24,44,.06)}#cmd .nav .it:hover{background:rgba(58,91,255,.12)}
+#cmd .prj{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}#cmd .prj h3{grid-column:1/-1}
+#cmd .prj .it{position:relative;display:block;padding:0;min-height:0;aspect-ratio:.82;overflow:hidden;color:#fff;background:#161928;font-size:14px}
+#cmd .prj .it img{position:absolute;inset:0;width:100%;height:100%;border-radius:0;object-fit:cover;object-position:50% 0;transition:scale .6s cubic-bezier(.2,.8,.2,1)}#cmd .prj .it:hover img{scale:1.06}
+#cmd .prj .it em{position:absolute;inset:auto 0 0;padding:34px 12px 11px;font-style:normal;font-weight:500;background:linear-gradient(transparent,rgba(8,10,22,.92) 68%)}#cmd .prj .it.on::after{content:"";position:absolute;inset:0;border:3px solid #3a5bff;border-radius:14px}
+#cmd .an{background:rgba(20,24,44,.06);border-radius:14px;margin:4px 0 8px}
+#cmd .bld .it{color:#fff;background:linear-gradient(100deg,#3a5bff,#6a3fe0 60%,#c9402c);min-height:56px;font-weight:500}
+#cmd form{border-top:1px solid rgba(20,24,44,.1);align-items:center;padding:12px 12px 12px 14px;gap:6px}#cmd input{color:var(--ink)}#cmd input::placeholder{color:#5f6372}#cmd .x{background:rgba(20,24,44,.08);color:var(--ink);border-radius:14px}
+@media(max-width:1080px) and (min-width:861px){#bar .q span,#bar kbd{display:none}#bar .q{padding-right:5px}}
+@media(max-width:860px){
+ #bar{width:calc(100vw - 24px);border-radius:24px}#bar .q{flex:1;min-width:0}#bar .q span{min-width:0;flex:1}#bar .q span b{overflow:hidden;text-overflow:ellipsis}#bar .tabs,#bar kbd{display:none}#bar .go{padding:0 18px}
+ #cmd .list{padding:18px 16px 4px}#cmd .prj{display:flex;overflow-x:auto;margin-inline:-16px;padding-inline:16px;scrollbar-width:none;flex-wrap:nowrap;position:relative;padding-top:34px}#cmd .prj h3{position:absolute;left:16px;top:0}#cmd .prj .it{flex:0 0 118px}#cmd .gp.nav .it{padding:0 14px}
+}
+@media(max-height:500px) and (orientation:landscape){#bar{left:auto;right:12px;bottom:10px;translate:none;width:auto;border-radius:20px}#bar .q{padding-right:5px}#bar .q span,#bar .tabs,#bar kbd{display:none}#cmd{bottom:8px}}
+@media(prefers-reduced-motion:reduce){.orb::before,#bar .q span b{animation:none}}

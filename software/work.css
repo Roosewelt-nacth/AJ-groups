@@ -1,6 +1,6 @@
 /* Selected work: a row of tiles with one brought forward. */
-.work .top{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}.work .top p{color:var(--mute);max-width:34ch}
-.show{list-style:none;position:relative;display:flex;align-items:center;height:min(68vh,620px);margin-top:clamp(40px,5vw,72px)}
+.work{padding-top:clamp(64px,6vw,92px)}.work .top{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}.work .top p{color:var(--mute);max-width:34ch}
+.show{list-style:none;position:relative;display:flex;align-items:center;height:min(60vh,600px);margin-top:clamp(40px,5vw,72px)}
 .wk{position:relative;flex:1 1 0;min-width:0;height:60%;background:var(--c);transition:flex-grow .8s cubic-bezier(.2,.8,.2,1),height .8s cubic-bezier(.2,.8,.2,1),box-shadow .8s}
 .wk.on{flex-grow:2.5;height:100%;z-index:2;box-shadow:0 40px 80px -18px rgba(20,24,38,.55)}
 .pic{position:absolute;inset:0;overflow:hidden;background:radial-gradient(80% 90% at 12% 0,var(--b),transparent 64%),radial-gradient(90% 100% at 100% 60%,var(--a),transparent 66%),var(--c)}

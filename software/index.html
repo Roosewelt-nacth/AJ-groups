@@ -10,8 +10,9 @@
 <link rel="icon" href="../assets/favicon-32.png">
 <link rel="stylesheet" href="../assets/fonts.css">
 <link rel="stylesheet" href="./soft.css?v=6">
-<link rel="stylesheet" href="./work.css?v=3">
-<link rel="stylesheet" href="./land.css?v=2">
+<link rel="stylesheet" href="./work.css?v=4">
+<link rel="stylesheet" href="./land.css?v=3">
+<link rel="stylesheet" href="./dock.css?v=2">
 </head>
 <body>
 <a class="skip" href="#work">Skip to our work</a>
@@ -60,12 +61,12 @@
   <div class="pg"><i class="bar" aria-hidden="true"><b></b></i><div class="nums"></div></div>
 </section>
 
-<section class="ai" aria-label="AI first">
+<section class="ai" id="ai" aria-label="AI first">
   <h2>AI leads.<br>Engineers decide.</h2>
   <p>We use AI to explore faster and test harder. People still choose what ships, and every release is measured before it reaches your customers.</p>
 </section>
 
-<section class="sheet proof">
+<section class="sheet proof" id="proof">
   <h2>Measured, not promised</h2>
   <p class="lead">One round of tuning on the Bun Bun site, before and after.</p>
   <dl>
@@ -97,15 +98,15 @@
   </div>
 </footer>
 
-<div id="bar" role="navigation" aria-label="Main"><button type="button" class="q" aria-haspopup="dialog"><i class="mk"></i><span>What do you want to build?</span><em></em><kbd>/</kbd></button><a class="go" href="#plan">Start</a></div>
-<dialog id="cmd" aria-label="Find or build something" data-lenis-prevent><div class="list"></div><form><input id="cq" type="text" autocomplete="off" placeholder="Search, ask or describe your idea" aria-label="Search, ask or describe your idea"><button type="button" class="x">Close</button></form></dialog>
+<div id="bar" role="navigation" aria-label="Main"><button type="button" class="q" aria-haspopup="dialog" aria-label="Find, ask or build something"><i class="orb" aria-hidden="true"></i><span aria-hidden="true"><b>What do you want to build?</b></span><kbd aria-hidden="true">/</kbd></button><div class="tabs"><i aria-hidden="true"></i><a href="#services">Services</a><a href="#work">Work</a><a href="#ai">AI</a><a href="#proof">Results</a><a href="#plan">Plan</a></div><a class="go" href="#plan">Start a project</a><i class="pr" aria-hidden="true"></i></div>
+<dialog id="cmd" aria-label="Find or build something" data-lenis-prevent><div class="list"></div><form><i class="orb" aria-hidden="true"></i><input id="cq" type="text" autocomplete="off" placeholder="Search, ask or describe your idea" aria-label="Search, ask or describe your idea"><button type="button" class="x">Close</button></form></dialog>
 
 <script src="vendor/gsap.min.js"></script>
 <script src="vendor/ScrollTrigger.min.js"></script>
 <script src="vendor/lenis.min.js"></script>
-<script src="soft.js?v=4"></script>
+<script src="soft.js?v=5"></script>
 <script src="work.js?v=1"></script>
-<script src="land.js?v=3"></script>
+<script src="land.js?v=5"></script>
 <script type="module" src="orbs.js?v=12"></script>
 </body>
 </html>
