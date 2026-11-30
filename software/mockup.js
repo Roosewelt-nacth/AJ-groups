@@ -71,7 +71,7 @@ export function build(scene, renderer) {
   const pg = new THREE.PMREMGenerator(renderer); scene.environment = pg.fromScene(room, .03).texture; pg.dispose();
 
   const P = [['bunbun', 'ajgroups.co/bunbun'], null, ['carols', 'roosewelt-nacth.github.io/carols'], ['vimusement', 'roosewelt-nacth.github.io/Vimusement']];
-  const maps = P.map((x) => x ? { d: load(`shots/${x[0]}-hd.webp`), m: load(`shots/${x[0]}-hm.webp`), c: chrome(x[1]) } : { d: drawn(false), m: drawn(true), c: chrome('Spend Tap') });
+  const maps = [], get = (i) => maps[i] || (maps[i] = P[i] ? { d: load(`shots/${P[i][0]}-hd.webp`), m: load(`shots/${P[i][0]}-hm.webp`), c: chrome(P[i][1]) } : { d: drawn(false), m: drawn(true), c: chrome('Spend Tap') });   // loaded only when needed
   const all = new THREE.Group(), web = new THREE.Group(), ph = new THREE.Group(); scene.add(all); all.add(web, ph);
   // browser window: 5 wide, a thin white slab, its bar, then the page
   const W = 5, SH = W * .625, BH = .31, RAD = .13, win = slab(W + .03, SH + BH + .03, .07, RAD + .015, .02, PM({ color: 0xf6f8fa, roughness: .35, metalness: 0, clearcoat: .6 }));
@@ -89,7 +89,7 @@ export function build(scene, renderer) {
   let shown = -1, x = 0, y = 0;
   return function update(o) {                                        // o: { on, time, px, py, cx, cy, scale, out }
     all.visible = o.on; if (!o.on) return;
-    const A = window.AJ || { s: 1, p: 0 }; if (A.p !== shown && maps[A.p]) { shown = A.p; wt.material.uniforms.map.value = maps[A.p].d; pt.material.uniforms.map.value = maps[A.p].m; bar.material.uniforms.map.value = maps[A.p].c; }
+    const A = window.AJ || { s: 1, p: 0 }; if (A.p !== shown && A.p < P.length) { shown = A.p; get(shown); setTimeout(() => get((shown + 1) % P.length), 2500); wt.material.uniforms.map.value = maps[A.p].d; pt.material.uniforms.map.value = maps[A.p].m; bar.material.uniforms.map.value = maps[A.p].c; }
     const s = Math.max(0, A.s * (1 - o.out)), f = Math.min(1, Math.max(0, (s - .6) / .3));
     wt.material.uniforms.s.value = s; pt.material.uniforms.s.value = Math.max(0, Math.min(1, s * 1.12 - .12));
     frames.forEach((m) => { m.material.opacity = f; m.material.depthWrite = f > .98; m.visible = f > .01; });

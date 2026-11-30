@@ -4,10 +4,10 @@
   const RM = matchMedia('(prefers-reduced-motion: reduce)').matches, G = window.gsap, go = (t) => { const e = $(t); if (!e) return; if (window.AJlenis) window.AJlenis.scrollTo(e); else e.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); };
   const A = window.AJ = { s: RM || !G ? 1 : 0, p: 0 };
   const IDEAS = [
-    { p: 0, t: 'I run a bakery. I want orders on WhatsApp.', r: 'Built: Bun Bun Cafe, a guided order chat that ends in one message.' },
-    { p: 1, t: 'I want an app that tracks spending in two taps.', r: 'Built: Spend Tap, native on Android and iOS.' },
-    { p: 2, t: 'Our team plans visits across the whole city.', r: 'Built: Carols planner, with maps, roles and a live database.' },
-    { p: 3, t: 'Our yearly event needs a site we can reuse.', r: 'Built: Vimusement, updated by editing one file.' }];
+    { p: 0, m: 'Bakery orders on WhatsApp', t: 'I run a bakery. I want orders on WhatsApp.', r: 'Built: Bun Bun Cafe, a guided order chat that ends in one message.' },
+    { p: 1, m: 'Track spending in two taps', t: 'I want an app that tracks spending in two taps.', r: 'Built: Spend Tap, native on Android and iOS.' },
+    { p: 2, m: 'Plan our team’s visits', t: 'Our team plans visits across the whole city.', r: 'Built: Carols planner, with maps, roles and a live database.' },
+    { p: 3, m: 'A site for our yearly event', t: 'Our yearly event needs a site we can reuse.', r: 'Built: Vimusement, updated by editing one file.' }];
   const RULES = [
     [/\b(ai|automat\w*|chat ?bots?|assistants?|repl(y|ies))\b/i, 0, 'AI or automation', 'an assistant for the questions you answer most, with a person able to step in'],
     [/\b(slow|speed|fast(er)?|performance|optimi\w*|crash\w*)\b/i, 2, 'My app made faster', 'a measured audit on real devices, then fixes in order of impact'],
@@ -15,6 +15,7 @@
     [/\b(app|apps|android|ios|iphone|track\w*|finance|money|fitness|gym)\b/i, 1, 'A mobile app', 'tappable screens first, then test builds on your own phone'],
     [/\b(book\w*|schedul\w*|clinic|doctor|hospital|school|college|team|staff|dashboard|platform|crm|inventory|deliver\w*|portal|church|saas)\b/i, 2, 'A web platform', 'sign-in, roles and the one journey your users repeat most'],
     [/\b(event|wedding|fest\w*|conference|fund\w*|charity|ngo)\b/i, 3, 'A website', 'an event site your team can reuse each year']];
+  if (matchMedia('(max-width:860px)').matches) IDEAS.forEach((d) => { d.t = d.m; });
   const match = (t) => { const r = RULES.find((x) => x[0].test(t)); return r ? { p: r[1], need: r[2], why: r[3] } : { p: 0, need: 'A website', why: 'a fast site that turns visits into enquiries or orders on WhatsApp' }; };
 
   /* ---------- the sequence ---------- */
@@ -67,7 +68,10 @@
     });
   }
   function run(it) { if (it[0] === 'Quick answers') { at = shown.indexOf(it); draw(it); return; } shut(); if (it[0] === 'Projects') open(it[3], '_blank', 'noopener'); else it[3](); }
-  const up = () => { if (cmd.open) return; q.value = ''; at = 0; draw(); cmd.showModal(); window.AJlenis && window.AJlenis.stop(); q.focus(); };
+  const up = () => { if (cmd.open) return; q.value = ''; at = 0; draw(); cmd.showModal(); window.AJlenis && window.AJlenis.stop(); if (matchMedia('(pointer:coarse)').matches) $('#cmd .x').focus({ preventScroll: true }); else q.focus(); fit(); };
+  /* keep the panel above the phone keyboard */
+  const vv = window.visualViewport, fit = () => { if (!vv || !cmd.open) return; const gap = Math.max(0, innerHeight - vv.height - vv.offsetTop); cmd.style.bottom = gap > 60 ? gap + 8 + 'px' : ''; cmd.style.maxHeight = gap > 60 ? vv.height - 16 + 'px' : ''; };
+  if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit); }
   const shut = () => { if (cmd.open) cmd.close(); };
   cmd.addEventListener('close', () => window.AJlenis && window.AJlenis.start());
   $('#bar .q').onclick = up; $('#bar .go').onclick = (e) => { e.preventDefault(); go('#plan'); }; $('#cmd .x').onclick = shut;
