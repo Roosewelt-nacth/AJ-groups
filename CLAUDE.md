@@ -2,7 +2,7 @@
 
 Read this first. It records where the project stands, how it is built, the decisions already made, and what is still open, so a new Claude Code session (or a new account) can carry on without the old conversation.
 
-Last updated: 22 Nov 2026.
+Last updated: 1 Dec 2026.
 
 ## What this is
 The websites for **AJ GROUPS**, founded and led by **Allwyn**. A group of small businesses, each with its own site, all in one repo.
@@ -300,3 +300,12 @@ UPI deep link (`upi://pay?...` with the order number in the note) or a payment l
 - **Ask Monisha** (`bunbun/chat.js`, `chat.css`): the Bun Bun mark bottom right opens a tap-to-choose order chat (occasion, treats, flavours, size, date with 2-day notice, note) that ends in one WhatsApp message. No server. An illustrated avatar was rejected as childish; a real short video of Monisha or a line portrait were offered as later options (need her consent). `/bunbun-avatar/` is the testing-only review copy.
 - Rebrand film (`reels/`, testing only): end card in brand fonts with "by AJ GROUPS", mockups re-shot from the current site, bottom text kept above the Instagram caption area. The version with the song is never committed.
 - **29 Nov, later:** the menu (Creations) section on `/bunbun/` has the top-down dessert table as a softened, pinned background (`bunbun/table.css`, `table.js`, photo `assets/bunbun/photo/table.webp`); no colour patches behind text by the owner's request, readability comes from a light blur and an even cream wash over the whole photo. All Bun Bun review copies (`bunbun-box`, `-avatar`, `-table`, `-new`, `-premium`, `-atmos`) were deleted on request; `/bunbun/` is the one link. The 6 pm IST opening was tested with a faked clock (`reels/rec/timecheck.cjs`).
+
+## Titles and venture credits, 1 Dec 2026 (live pages, both repos)
+- **Owner's wording, used as given** (replaces the older "Founder and Certified Baker" and "Founder & Entrepreneur" wording above):
+  - **Bun Bun:** Monisha Janet, **Co-Founder & Certified Baker**, "A venture by AJ Groups" (`bunbun/index.html` About row, "Meet our co-founder"; footer line "A venture by AJ Groups"; the style is `.who .venture` at the end of `bunbun/box.css`, now `?v=92`).
+  - **Alven Studio:** Leena, **Co-Founder**, "A venture by AJ Groups" (new "Behind Alven" credit under the contact details in `alven/index.html`, style `.by`; footer line "A venture by AJ Groups").
+  - **AJ GROUPS:** Allwyn Jerold, **Founder & Group Director** (home founder chapter, the side card, and the page's structured data `jobTitle`).
+- Still says "founded and led by Allwyn Jerold" in `privacy/index.html`; that wording was left as it is. The old legacy `bunbun/site.js` footer string was updated too (that file is no longer loaded by the live page).
+- **`/software/` (AJ Software Solutions first draft, 30 Nov):** exists on the test repo only (`noindex`, disallowed in `robots.txt`, returns 404 on the official site). Notes on it are not written up here yet.
+- Pushing to the official repo means a commit on top of `official/main` with only the live site files (never reels, review pages or `/software/`).

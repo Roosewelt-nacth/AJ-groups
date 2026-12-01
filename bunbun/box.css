@@ -734,3 +734,6 @@ html.season .c-c,.c-c{grid-column:7/13}
 @media (max-width:800px){#sheet .chk label{padding:8px 13px;font-size:13.5px}}
 /* footer links: comfortable tap size on touch screens (29 Nov) */
 @media (pointer:coarse),(max-width:900px){.fg ul{gap:0}.fg a,.ft .base a{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;margin:0 -4px}}
+
+/* "A venture by AJ Groups" credit under the co-founder's role */
+.who .venture{margin:6px 0 0;font-size:12.5px;line-height:1.5;color:var(--mute);letter-spacing:.02em}

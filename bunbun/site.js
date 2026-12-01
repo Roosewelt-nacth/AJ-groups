@@ -64,7 +64,7 @@ const BUNBUN = {
       <li><a href="${wa('Hi Bun Bun Cafe, I would like to place an order.')}" target="_blank" rel="noopener">WhatsApp</a></li>
       <li>${ig ? `<a href="${ig}" target="_blank" rel="noopener">Instagram</a>` : '<span>Instagram (link coming soon)</span>'}</li>
       <li><span>FSSAI licence: ${B.fssai ? esc(B.fssai) : 'to be added'}</span></li></ul></div>
-    <div class="base"><span>© 2026 Bun Bun Cafe · by AJ GROUPS. All rights reserved.</span><span><a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a></span></div></div>`;
+    <div class="base"><span>© 2026 Bun Bun Cafe · A venture by AJ Groups. All rights reserved.</span><span><a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a></span></div></div>`;
   body.append(ft);
 
   /* alternating colours down the page, numbered chapters */

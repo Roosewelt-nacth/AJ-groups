@@ -21,6 +21,7 @@ a{color:inherit}
 #c{position:fixed;inset:0;width:100vw;height:100vh;height:100svh;z-index:0;display:block}
 main,footer{position:relative;z-index:2}
 .lab{font-size:12px;letter-spacing:.06em;color:var(--acc);text-transform:uppercase;display:inline-flex;gap:8px}.lab::before{content:"["}.lab::after{content:"]"}
+.by{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);display:grid;gap:3px;justify-items:start}.by b{font-weight:400;font-size:clamp(20px,1.8vw,26px);letter-spacing:-.02em;margin-top:8px}.by small{font-size:12.5px;line-height:1.5;color:var(--mute)}
 /* header */
 .top{position:fixed;z-index:20;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px var(--pad)}
 .top{transition:background .4s,border-color .4s;border-bottom:1px solid transparent}.top.sc{background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-color:var(--line)}
@@ -214,7 +215,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offse
 
   <section class="s" id="contact">
     <div class="ct">
-      <div class="rv"><span class="lab">Contact</span><h2 class="big2">Let’s <em>talk</em></h2><p class="note">Tell us what you want people to see. We reply within a working day.<br><br><a href="mailto:ajgroups.official2026@gmail.com">ajgroups.official2026@gmail.com</a></p></div>
+      <div class="rv"><span class="lab">Contact</span><h2 class="big2">Let’s <em>talk</em></h2><p class="note">Tell us what you want people to see. We reply within a working day.<br><br><a href="mailto:ajgroups.official2026@gmail.com">ajgroups.official2026@gmail.com</a></p>
+        <div class="by"><span class="lab">Behind Alven</span><b>Leena</b><small>Co-Founder</small><small>A venture by AJ Groups</small></div></div>
       <form class="rv" id="form" onsubmit="return false" novalidate>
         <div class="f"><label for="nm">Name</label><input id="nm" placeholder="Your name" autocomplete="name"></div>
         <div class="f"><label for="em">E-mail</label><input id="em" type="email" placeholder="you@company.com" autocomplete="email"></div>
@@ -226,7 +228,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offse
     </div>
   </section>
 </main>
-<footer><span>© 2026 Alven Studio · part of AJ GROUPS. All rights reserved.</span><span><a href="../">← Back to AJ GROUPS</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a></span></footer>
+<footer><span>© 2026 Alven Studio · A venture by AJ Groups. All rights reserved.</span><span><a href="../">← Back to AJ GROUPS</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a></span></footer>
 <script src="../assets/send.js?v=1"></script>
 <script type="module" src="main.js?v=5"></script>
 <script>window.MOTION={accent:'#5fe0cd',par:'.hero .ht,.hero .tag',reveal:'.mo-none',press:'.btn,button,a.enter,.cue',mag:'.btn,.cue',titles:{hero:'Alven Studio',idea:'The idea',services:'Services',process:'Process',contact:'Contact'},dock:[{"l": "Home", "h": "#hero", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 11l8-7 8 7v9H4z\"/></svg>"}, {"l": "Idea", "h": "#idea", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"11\" r=\"5\"/><path d=\"M9 19h6M10 22h4\"/></svg>"}, {"l": "Services", "h": "#services", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>"}, {"l": "Process", "h": "#process", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>"}, {"l": "Contact", "h": "#contact", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 6h16v12H4z\"/><path d=\"M4 7l8 6 8-6\"/></svg>"}]};</script>
