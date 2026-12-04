@@ -2,10 +2,11 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<script>/* Alven Studio opens Sun 6 Dec 2026, 6:00 pm IST (12:30 UTC). Until then the page shows a countdown and hides the logo; ?preview skips it. */(function(){var OPEN=Date.UTC(2026,11,6,12,30);window.ALVEN_OPEN=OPEN;if(Date.now()<OPEN&&!/[?&]preview(=|&|$)/.test(location.search)){document.documentElement.classList.add('gated');document.addEventListener('DOMContentLoaded',function(){document.querySelectorAll('link[rel~="icon"],link[rel="apple-touch-icon"]').forEach(function(l){l.href='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#050a0a"/><circle cx="16" cy="16" r="6" fill="#5fe0cd"/></svg>');});});}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alven Studio | Digital marketing that gets seen</title>
 <link rel="icon" href="../assets/alven/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../assets/alven/apple-touch-icon.png">
-<meta property="og:type" content="website"><meta property="og:title" content="Alven Studio | Digital marketing that gets seen"><meta property="og:description" content="Brand strategy, social campaigns, performance ads, content and websites. A venture by AJ Groups."><meta property="og:image" content="https://ajgroups.co/assets/alven/og-alven.jpg"><meta property="og:url" content="https://ajgroups.co/alven/"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:type" content="website"><meta property="og:title" content="Alven Studio · Coming soon, 06.12 · 6 PM IST"><meta property="og:description" content="Brand strategy, social campaigns, performance ads, content and websites. A venture by AJ Groups."><meta property="og:image" content="https://ajgroups.co/assets/alven/og-alven-teaser.jpg"><meta property="og:url" content="https://ajgroups.co/alven/"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Alven Studio is a digital marketing studio: brand strategy, social campaigns, performance ads, content and websites that make your brand easy to find.">
 <meta name="theme-color" content="#050a0a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -148,6 +149,26 @@ body.pvon{overflow:hidden}body.pvon .mo-dock,body.pvon .top{visibility:hidden}
  .pv .gal{grid-row:2;flex-direction:column;overflow:visible;padding:22px 20px 60px;scroll-snap-type:none}.pv .gal figure{height:auto;width:100%}.pv .gal img{width:100%;height:auto}.pv .gal figcaption{position:static;margin-top:8px}
 }
 @media (prefers-reduced-motion:reduce){.fold,.tab,.im,.rule,.spine .ttl,.info,.pv .gal figure{transition:none!important}.fold{transform:none!important;opacity:1!important}.tab{transform:none}.im{clip-path:none}.spine .ttl{clip-path:none}}
+/* pre-launch gate: everything else is hidden until 6 Dec, 6 pm IST */
+#gate{display:none}
+html.gated body{overflow:hidden}html.gated body>*:not(#gate){display:none!important}
+html.gated #gate{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));background:radial-gradient(60% 45% at 78% 12%,rgba(95,224,205,.16),transparent 70%),radial-gradient(50% 40% at 15% 90%,rgba(255,122,69,.08),transparent 70%),#050a0a;color:#eef6f3;overflow:hidden;font-family:Inter,system-ui,sans-serif}
+#gate::before{content:"";position:absolute;inset:0;opacity:.07;background-image:linear-gradient(#eef6f3 1px,transparent 1px),linear-gradient(90deg,#eef6f3 1px,transparent 1px);background-size:54px 54px;pointer-events:none}
+#gate .gi{position:relative;width:min(100%,760px);display:grid;gap:clamp(14px,2.4vh,26px);justify-items:center;text-align:center}
+#gate .gl{font:400 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2em;color:#ff7a45;text-transform:uppercase}
+#gate .gbox{position:relative;width:min(70vw,360px);height:min(26vw,120px);border:1.5px dashed rgba(238,246,243,.55);display:grid;place-items:center}
+#gate .gbox i{position:absolute;width:12px;height:12px;background:#eef6f3;outline:2px solid #ff7a45}#gate .gbox i:first-child{left:-7px;top:-7px}#gate .gbox i:last-child{right:-7px;bottom:-7px}
+#gate .gorb{width:min(18vw,74px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 30%,rgba(255,235,248,.95) 0 7%,transparent 19%),radial-gradient(circle at 68% 76%,rgba(95,224,205,.55),transparent 55%),radial-gradient(circle at 40% 36%,#5a4580,#271a44 48%,#0a0816);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.28),0 0 40px rgba(95,224,205,.22);animation:gbob 4s ease-in-out infinite}
+@keyframes gbob{50%{transform:translateY(-8px)}}
+#gate h1{margin:0;font-weight:600;letter-spacing:-.04em;line-height:.95;font-size:clamp(52px,12vw,124px)}
+#gate .gs{margin:0;font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:clamp(22px,4vw,34px);color:#5fe0cd}
+#gate .gd{font-family:'Instrument Serif',Georgia,serif;font-style:italic;color:#5fe0cd;font-size:clamp(70px,16vw,150px);line-height:.9;text-shadow:0 0 30px rgba(95,224,205,.35)}
+#gate .gt{display:flex;gap:clamp(10px,3vw,26px);font:300 clamp(28px,7vw,56px)/1 ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+#gate .gt div{display:grid;gap:6px;justify-items:center}#gate .gt small{font:400 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.2em;color:rgba(238,246,243,.55)}
+#gate .gw{font:400 12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.22em;text-transform:uppercase;color:rgba(238,246,243,.8)}
+#gate .gf{font-size:13px;color:rgba(238,246,243,.6)}#gate .gf a{color:#eef6f3}
+#gate .gc{position:absolute;width:30px;height:30px;border:0 solid rgba(238,246,243,.45)}#gate .gc.a{left:18px;top:18px;border-width:1.5px 0 0 1.5px}#gate .gc.b{right:18px;top:18px;border-width:1.5px 1.5px 0 0}#gate .gc.c{left:18px;bottom:18px;border-width:0 0 1.5px 1.5px}#gate .gc.d{right:18px;bottom:18px;border-width:0 1.5px 1.5px 0}
+@media (prefers-reduced-motion:reduce){#gate .gorb{animation:none}}
 /* services */
 .cards{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .card{position:relative;min-height:clamp(300px,29vw,370px);padding:20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;overflow:hidden;background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -230,6 +251,20 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offse
 <link rel="stylesheet" href="../assets/menu.css?v=3"><script src="../assets/menu.js?v=1" defer></script>
 </head>
 <body>
+<div id="gate" role="region" aria-label="Alven Studio launches on 6 December at 6 PM IST">
+  <i class="gc a"></i><i class="gc b"></i><i class="gc c"></i><i class="gc d"></i>
+  <div class="gi">
+    <span class="gl">[ Alven Studio ]</span>
+    <div class="gbox" aria-hidden="true"><i></i><span class="gorb"></span><i></i></div>
+    <p class="gs">something is being drawn.</p>
+    <h1>COMING SOON</h1>
+    <div class="gd">06.12</div>
+    <div class="gw">Sunday · 6 PM IST</div>
+    <div class="gt" aria-live="off"><div><b id="gD">00</b><small>DAYS</small></div><div><b id="gH">00</b><small>HRS</small></div><div><b id="gM">00</b><small>MIN</small></div><div><b id="gS">00</b><small>SEC</small></div></div>
+    <p class="gf">A venture by AJ Groups · <a href="../">AJ GROUPS ↗</a></p>
+  </div>
+</div>
+<script>(function(){if(!document.documentElement.classList.contains('gated'))return;var p=function(n){return(n<10?'0':'')+n};function t(){var r=window.ALVEN_OPEN-Date.now();if(r<=0){location.reload();return}var s=Math.floor(r/1000);document.getElementById('gD').textContent=p(Math.floor(s/86400));document.getElementById('gH').textContent=p(Math.floor(s%86400/3600));document.getElementById('gM').textContent=p(Math.floor(s%3600/60));document.getElementById('gS').textContent=p(s%60)}t();setInterval(t,1000)})();</script>
 <canvas id="c" aria-hidden="true"></canvas>
 <header class="top" id="top">
   <a class="logo" href="#hero" aria-label="Alven Studio, back to the top"><i class="lm" aria-hidden="true"></i><i class="lw" aria-hidden="true"></i></a>

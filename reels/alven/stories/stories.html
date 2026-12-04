@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Alven Studio · pre-launch stories</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:'Inter';font-weight:200 600;src:url(../../../assets/fonts/inter-variable.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;src:url(../../../assets/fonts/instrumentserif-italic-400.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-weight:400;src:url(../teaser/fonts/DMMono-Regular.ttf) format('truetype')}
+@font-face{font-family:'DM Mono';font-weight:300;src:url(../teaser/fonts/DMMono-Light.ttf) format('truetype')}
+html,body{margin:0;background:#000}
+canvas{display:block;width:1080px;height:1920px}
+</style>
+</head>
+<body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<script>
+/* Pre-launch Story frames for Alven Studio, in the teaser's look. Open with ?k=<name>:
+   frag1 frag2 frag3 (guess the mark: cropped fragments only), remind (room for the countdown sticker),
+   h6 h3 h1 m10 (hours and minutes to go), sunday (end card of the 7 s micro-reel). The full mark is never shown. */
+'use strict';
+const W = 1080, H = 1920, C = { bg: '#050a0a', ink: '#eef6f3', teal: '#5fe0cd', orange: '#ff7a45' };
+const x = document.getElementById('cv').getContext('2d'), K = new URLSearchParams(location.search).get('k') || 'frag1';
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const font = (sz, w = 400, fam = 'Inter', it = false) => `${it ? 'italic ' : ''}${w} ${sz}px "${fam}"`;
+function txt(s, px, py, { size = 30, weight = 400, fam = 'Inter', it = false, col = C.ink, a = 1, align = 'left', ls = 0, glow = 0 } = {}) {
+  x.save(); x.font = font(size, weight, fam, it); x.letterSpacing = ls + 'px'; x.textAlign = align; x.globalAlpha = a; x.fillStyle = col; if (glow) { x.shadowColor = col; x.shadowBlur = glow; } x.fillText(s, px, py); x.restore(); }
+function tw(s, size, weight = 400, fam = 'Inter', it = false, ls = 0) { x.save(); x.font = font(size, weight, fam, it); x.letterSpacing = ls + 'px'; const m = x.measureText(s).width; x.restore(); return m; }
+function handle(px, py, sz = 16) { x.save(); x.fillStyle = C.ink; x.fillRect(px - sz / 2, py - sz / 2, sz, sz); x.strokeStyle = C.orange; x.lineWidth = 3; x.strokeRect(px - sz / 2, py - sz / 2, sz, sz); x.restore(); }
+function grid(col = C.ink, a = .06, step = 54) { x.save(); x.globalAlpha = a; x.strokeStyle = col; x.lineWidth = 1; x.beginPath(); for (let i = step; i < W; i += step) { x.moveTo(i, 0); x.lineTo(i, H); } for (let j = step; j < H; j += step) { x.moveTo(0, j); x.lineTo(W, j); } x.stroke(); x.restore(); }
+function frame(col = C.ink, label = 'SIGNAL · 0612') {
+  x.save(); x.globalAlpha = .55; x.strokeStyle = col; x.lineWidth = 2;
+  for (const [px, py, sx, sy] of [[50, 80, 1, 1], [1030, 80, -1, 1], [50, 1840, 1, -1], [1030, 1840, -1, -1]]) { x.beginPath(); x.moveTo(px + sx * 34, py); x.lineTo(px, py); x.lineTo(px, py + sy * 34); x.stroke(); } x.restore();
+  txt('ALVEN STUDIO · 06.12', 70, 1812, { size: 24, fam: 'DM Mono', col, a: .65, ls: 2 });
+  x.save(); x.translate(1004, 130); x.rotate(Math.PI / 2); txt(label, 0, 0, { size: 22, fam: 'DM Mono', col, a: .6, ls: 4 }); x.restore();
+}
+function grain(a = .05) { const c = document.createElement('canvas'); c.width = 540; c.height = 960; const g = c.getContext('2d'), d = g.createImageData(540, 960); for (let i = 0; i < d.data.length; i += 4) { const v = hash(i * .37) * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); x.save(); x.globalAlpha = a; x.drawImage(c, 0, 0, W, H); x.restore(); }
+function vignette() { const g = x.createRadialGradient(540, 960, 420, 540, 960, 1240); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.45)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+function bg(col = C.bg) { x.fillStyle = col; x.fillRect(0, 0, W, H); }
+function glass(g, y0, y1) { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, '#a58ad8'); gr.addColorStop(.35, '#6a4fa8'); gr.addColorStop(.7, '#2f2466'); gr.addColorStop(1, '#1d6a62'); return gr; }
+
+/* ---------- 1. guess the mark: a cropped piece of the mark seen through a viewfinder ---------- */
+let MARK = null;
+const FR = {
+  frag1: { n: '01', cx: 360, cy: 318, win: 150, rot: .35, hint: 'a point', tl: 'Every mark starts somewhere.' },
+  frag2: { n: '02', cx: 300, cy: 70, win: 300, rot: -.5, hint: 'a curve', tl: 'Then it finds its shape.' },
+  frag3: { n: '03', cx: 840, cy: 250, win: 300, rot: 2.3, hint: 'a wave', tl: 'And a little movement.' } };
+function sFrag(f) {
+  bg(); grid();
+  const vx = 540, vy = 820, R = 400, s = (R * 2) / f.win;
+  /* the viewfinder: a round window with crosshair ticks */
+  x.save(); x.beginPath(); x.arc(vx, vy, R, 0, 7); x.clip();
+  x.fillStyle = '#0b1212'; x.fillRect(vx - R, vy - R, R * 2, R * 2);
+  x.translate(vx, vy); x.rotate(f.rot); x.scale(s, s); x.translate(-f.cx, -f.cy);
+  x.fillStyle = glass(x, f.cy - f.win / 2, f.cy + f.win / 2); x.shadowColor = 'rgba(95,224,205,.45)'; x.shadowBlur = 40 / s; x.fill(MARK, 'evenodd');
+  x.restore();
+  x.save(); x.strokeStyle = 'rgba(238,246,243,.6)'; x.lineWidth = 2; x.beginPath(); x.arc(vx, vy, R, 0, 7); x.stroke();
+  x.setLineDash([10, 10]); x.strokeStyle = 'rgba(238,246,243,.25)'; x.beginPath(); x.arc(vx, vy, R + 34, 0, 7); x.stroke(); x.setLineDash([]);
+  x.strokeStyle = C.orange; x.lineWidth = 2; for (const a of [0, Math.PI / 2, Math.PI, Math.PI * 1.5]) { x.beginPath(); x.moveTo(vx + Math.cos(a) * (R - 26), vy + Math.sin(a) * (R - 26)); x.lineTo(vx + Math.cos(a) * (R + 26), vy + Math.sin(a) * (R + 26)); x.stroke(); }
+  x.restore(); handle(vx - R, vy - R); handle(vx + R, vy + R);
+  txt(`FRAGMENT ${f.n} / 03`, 70, 236, { size: 30, fam: 'DM Mono', col: C.orange, ls: 3 });
+  txt(`zoom ${(s * 100 | 0)}%   ·   ${f.hint}`, 1010, 236, { size: 24, fam: 'DM Mono', a: .6, align: 'right', ls: 2 });
+  txt('WHAT IS IT?', 540, 1370, { size: 128, weight: 600, align: 'center', ls: -3 });
+  txt(f.tl, 540, 1446, { size: 44, fam: 'Instrument Serif', it: true, col: C.teal, align: 'center', glow: 18 });
+  /* room for the poll / question sticker */
+  x.save(); x.setLineDash([12, 10]); x.strokeStyle = 'rgba(238,246,243,.3)'; x.lineWidth = 2; x.beginPath(); x.roundRect(170, 1520, 740, 200, 30); x.stroke(); x.restore();
+  txt('your guess ↓  (poll or question sticker here)', 540, 1628, { size: 24, fam: 'DM Mono', a: .35, align: 'center' });
+  frame(); vignette(); grain();
+}
+/* ---------- 2. the countdown sticker story ---------- */
+function sRemind() {
+  bg(); grid();
+  txt('[ SET A REMINDER ]', 70, 236, { size: 30, fam: 'DM Mono', col: C.orange, ls: 3 });
+  txt('something is', 540, 540, { size: 60, weight: 300, align: 'center', ls: 2 });
+  txt('being drawn.', 540, 620, { size: 60, weight: 300, align: 'center', ls: 2 });
+  txt('06.12', 540, 900, { size: 300, fam: 'Instrument Serif', it: true, col: C.teal, align: 'center', glow: 40 });
+  txt('SUNDAY  ·  6 PM IST', 540, 1000, { size: 40, fam: 'DM Mono', align: 'center', ls: 8 });
+  x.save(); x.setLineDash([12, 10]); x.strokeStyle = 'rgba(238,246,243,.35)'; x.lineWidth = 2; x.beginPath(); x.roundRect(170, 1130, 740, 300, 34); x.stroke(); x.restore();
+  txt('countdown sticker here', 540, 1290, { size: 26, fam: 'DM Mono', a: .35, align: 'center' });
+  txt('tap  “Remind me”  ↑', 540, 1530, { size: 46, weight: 400, col: C.teal, align: 'center' });
+  txt('Alven Studio · a venture by AJ Groups', 540, 1640, { size: 30, weight: 300, a: .75, align: 'center', ls: 2 });
+  frame(); vignette(); grain();
+}
+/* ---------- 7. hours to go: one number per Story, each in a countdown treatment from the teaser ---------- */
+function bigNum(s, mode) {
+  const y = 1180, ls = mode === 'line' ? -20 : -30, SZ = Math.min(900, 900 * 920 / tw(s, 900, mode === 'line' ? 300 : 600, 'Inter', false, ls));
+  if (mode === 'solid') { txt(s, 540, y, { size: SZ, weight: 600, col: C.bg, align: 'center', ls: -30 }); }
+  else if (mode === 'line') { x.save(); x.font = font(SZ, 300); x.textAlign = 'center'; x.letterSpacing = '-20px'; x.lineWidth = 3; x.strokeStyle = C.ink; x.strokeText(s, 540, y); x.restore();
+    x.save(); x.strokeStyle = C.orange; x.lineWidth = 1.5; x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.moveTo(0, y - 650); x.lineTo(W, y - 650); x.stroke(); x.restore(); handle(120, y); handle(960, y - 650); }
+  else if (mode === 'glass') { x.save(); x.font = font(SZ, 600); x.textAlign = 'center'; x.letterSpacing = '-30px'; x.fillStyle = glass(x, y - 680, y); x.shadowColor = 'rgba(95,224,205,.55)'; x.shadowBlur = 80; x.fillText(s, 540, y);
+    const g = x.createLinearGradient(0, y - 520, 0, y - 300); g.addColorStop(0, 'rgba(255,240,250,0)'); g.addColorStop(.5, 'rgba(255,240,250,.6)'); g.addColorStop(1, 'rgba(255,240,250,0)'); x.shadowBlur = 0; x.globalCompositeOperation = 'lighter'; x.fillStyle = g; x.fillText(s, 540, y); x.restore(); }
+  else if (mode === 'pixel') { const c = document.createElement('canvas'); c.width = 44; c.height = 30; const g = c.getContext('2d'); g.font = '600 34px Inter'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.letterSpacing = '-1px'; g.fillText(s, 22, 16); const d = g.getImageData(0, 0, 44, 30).data, cs = 23, ox = 540 - 22 * cs, oy = 900 - 15 * cs;
+    for (let j = 0; j < 30; j++) for (let i = 0; i < 44; i++) if (d[(j * 44 + i) * 4 + 3] > 110) { x.fillStyle = hash(i * 7 + j * 13) < .08 ? C.orange : C.bg; x.fillRect(ox + i * cs + 1, oy + j * cs + 1, cs - 2, cs - 2); } }
+}
+const HRS = { h6: ['06', 'HOURS TO GO', 'solid', C.teal], h3: ['03', 'HOURS TO GO', 'line', C.bg], h1: ['01', 'HOUR TO GO', 'glass', C.bg], m10: ['10', 'MINUTES TO GO', 'pixel', C.ink] };
+function sHours(k) {
+  const [n, lab, mode, bgc] = HRS[k], dark = bgc === C.bg, ink = dark ? C.ink : C.bg;
+  bg(bgc); grid(ink, .08);
+  txt(`T-${n}${k === 'm10' ? 'M' : 'H'}`, 70, 236, { size: 30, fam: 'DM Mono', col: dark ? C.orange : ink, ls: 3 });
+  txt('LAUNCH 06.12 · 6 PM IST', 1010, 236, { size: 24, fam: 'DM Mono', col: ink, a: .7, align: 'right', ls: 2 });
+  bigNum(n, mode);
+  txt(lab, 540, 1360, { size: 64, weight: 600, col: ink, align: 'center', ls: 10 });
+  txt('Alven Studio is drawing something new.', 540, 1450, { size: 44, fam: 'Instrument Serif', it: true, col: dark ? C.teal : ink, align: 'center' });
+  txt('a venture by AJ Groups', 540, 1530, { size: 28, fam: 'DM Mono', col: ink, a: .65, align: 'center', ls: 2 });
+  frame(ink); if (dark) vignette(); grain(dark ? .05 : .035);
+}
+/* ---------- the micro-reel's end card ---------- */
+function sSunday() {
+  bg('#000'); grid(C.ink, .05);
+  txt('see you', 540, 820, { size: 70, weight: 300, align: 'center', ls: 6 });
+  txt('Sunday.', 540, 1040, { size: 250, fam: 'Instrument Serif', it: true, col: C.teal, align: 'center', glow: 40 });
+  txt('06.12  ·  6 PM IST', 540, 1170, { size: 44, fam: 'DM Mono', align: 'center', ls: 8 });
+  txt('ALVEN STUDIO', 540, 1330, { size: 34, weight: 400, align: 'center', ls: 18, a: .85 });
+  frame(); vignette(); grain();
+}
+
+(async () => {
+  await Promise.all(['300 40px Inter', '400 40px Inter', '600 40px Inter', 'italic 400 40px "Instrument Serif"', '400 40px "DM Mono"'].map(f => document.fonts.load(f)));
+  const svg = await (await fetch('../img/mark.svg')).text(); MARK = new Path2D(svg.match(/ d="([^"]+)"/)[1]);
+  if (K === 'og') { const cv = document.getElementById('cv'); cv.width = 1200; cv.height = 630; cv.style.width = '1200px'; cv.style.height = '630px';
+    x.fillStyle = '#050a0a'; x.fillRect(0, 0, 1200, 630); x.save(); x.globalAlpha = .07; x.strokeStyle = C.ink; x.beginPath(); for (let i = 50; i < 1200; i += 50) { x.moveTo(i, 0); x.lineTo(i, 630); } for (let j = 50; j < 630; j += 50) { x.moveTo(0, j); x.lineTo(1200, j); } x.stroke(); x.restore();
+    let g = x.createRadialGradient(900, 140, 0, 900, 140, 520); g.addColorStop(0, 'rgba(95,224,205,.22)'); g.addColorStop(1, 'rgba(95,224,205,0)'); x.fillStyle = g; x.fillRect(0, 0, 1200, 630);
+    txt('[ ALVEN STUDIO ]', 70, 110, { size: 26, fam: 'DM Mono', col: C.orange, ls: 3 });
+    txt('COMING SOON', 70, 290, { size: 120, weight: 600, ls: -3 });
+    txt('06.12', 70, 440, { size: 150, fam: 'Instrument Serif', it: true, col: C.teal, glow: 26 });
+    txt('SUNDAY  ·  6 PM IST', 420, 430, { size: 34, fam: 'DM Mono', ls: 6 });
+    txt('something is being drawn.  ·  a venture by AJ Groups', 70, 560, { size: 26, fam: 'DM Mono', a: .7, ls: 1 });
+    x.save(); x.setLineDash([9, 8]); x.strokeStyle = 'rgba(238,246,243,.55)'; x.lineWidth = 2; x.strokeRect(880, 70, 250, 100); x.restore(); handle(880, 70, 14); handle(1130, 170, 14);
+    window.__done = true; return; }
+  if (FR[K]) sFrag(FR[K]); else if (K === 'remind') sRemind(); else if (HRS[K]) sHours(K); else if (K === 'sunday') sSunday();
+  window.__done = true;
+})();
+</script>
+</body>
+</html>
