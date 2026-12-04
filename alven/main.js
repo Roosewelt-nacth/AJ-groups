@@ -102,11 +102,11 @@ fit(); addEventListener('resize', fit);
 /* ---------- adaptive colour: a palette per section, blended as you scroll; a grade for the visitor's time of day; hue turns near the pointer ---------- */
 const PAL = [
   [[.03, .30, .30], [.24, .93, .80], [1., .46, .16], [.04, .12, .22]],      /* hero: teal and amber */
-  [[.02, .10, .24], [.30, .80, 1.], [.85, .88, 1.], [.02, .05, .14]],      /* the idea: night blue and cool light */
+  [[.02, .10, .24], [.30, .80, 1.], [.85, .88, 1.], [.02, .05, .14]],      /* selected work: night blue and cool light */
   [[.05, .12, .38], [.28, .62, 1.], [.62, .30, 1.], [.03, .05, .20]],      /* services: blue and violet */
   [[.30, .05, .25], [1., .35, .62], [1., .55, .28], [.12, .03, .14]],      /* process: magenta and coral */
   [[.05, .25, .12], [.55, .95, .35], [1., .78, .25], [.03, .12, .08]]];    /* contact: green and gold */
-const secEls = ['hero', 'idea', 'services', 'process', 'contact'].map(id => $(id)), mixv = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), sst = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const secEls = ['hero', 'work', 'services', 'process', 'contact'].map(id => $(id)), mixv = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), sst = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const TOD = [[0, [.84, .92, 1.14]], [5, [.88, .95, 1.1]], [9, [.95, 1.0, 1.06]], [12, [1, 1, 1]], [16, [1.02, 1, .97]], [18.5, [1.12, .97, .82]], [21, [.92, .92, 1.08]], [24, [.84, .92, 1.14]]];
 const hourNow = () => { const o = parseFloat(q.get('hour')); if (!isNaN(o)) return o; const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
 const grade = hr => { for (let i = 0; i < TOD.length - 1; i++) if (hr >= TOD[i][0] && hr <= TOD[i + 1][0]) return mixv(TOD[i][1], TOD[i + 1][1], (hr - TOD[i][0]) / (TOD[i + 1][0] - TOD[i][0])); return [1, 1, 1]; };
@@ -162,27 +162,6 @@ $('form').addEventListener('submit', e => { e.preventDefault(); const f = e.targ
     .then(() => { f.reset(); say('Thank you. Your brief has been sent, and we reply within a working day.', true); }, () => say('Sorry, that did not send. Please email ajgroups.official2026@gmail.com instead.', false))
     .then(() => { if (btn) btn.disabled = false; }); });
 
-/* ---------- the idea: a field of people, lit by the lens ---------- */
-const audEl = $('aud'), actx = audEl.getContext('2d'), ideaEl = $('idea'); let dots = [], seenN = 0, audVis = false, audW = 0, audH = 0, audDpr = 1, audShown = 0;
-const PEOPLE = 6;   /* each dot stands for six people */
-function audInit() { const r = ideaEl.getBoundingClientRect(); audDpr = Math.min(devicePixelRatio, 2); audW = r.width; audH = r.height; audEl.width = Math.round(audW * audDpr); audEl.height = Math.round(audH * audDpr);
-  const gap = MOBILE ? 25 : 28, tr = ideaEl.querySelector('.idea-in').getBoundingClientRect(), bx = { l: tr.left - r.left - 34, r: tr.right - r.left + 34, t: tr.top - r.top - 30, b: tr.bottom - r.top + 30 }; dots = []; seenN = 0; audShown = 0; for (let y = gap / 2; y < audH; y += gap) for (let x = gap / 2; x < audW; x += gap) if (!(x > bx.l && x < bx.r && y > bx.t && y < bx.b)) dots.push({ x: x + (Math.random() - .5) * gap * .55, y: y + (Math.random() - .5) * gap * .55, b: 0, s: 0, ph: Math.random() * 6.28 });
-  $('seen').textContent = '0'; $('seenBar').style.transform = 'scaleX(0)'; $('audDone').classList.remove('on'); }
-new ResizeObserver(() => { if (Math.abs(ideaEl.offsetWidth - audW) > 2 || Math.abs(ideaEl.offsetHeight - audH) > 2) audInit(); }).observe(ideaEl);
-new IntersectionObserver(es => { audVis = es[0].isIntersecting; }, { threshold: 0 }).observe(ideaEl);
-$('audReset').addEventListener('click', audInit);
-function drawAud(T, ptrX, ptrY, light, rgb) {
-  const r = ideaEl.getBoundingClientRect(), px = ptrX - r.left, py = ptrY - r.top, R = MOBILE ? 70 : 100, c = actx; c.setTransform(audDpr, 0, 0, audDpr, 0, 0); c.clearRect(0, 0, audW, audH);
-  const base = light ? '10,22,18' : '238,246,243', lit = rgb.join(',');
-  for (let i = 0; i < dots.length; i++) { const d = dots[i], dist = Math.hypot(d.x - px, d.y - py);
-    if (dist < R) { const k = 1 - dist / R; if (k * 1.3 > d.b) d.b = Math.min(1, k * 1.3); if (!d.s) { d.s = 1; seenN++; } }
-    d.b *= .965; const a = d.s ? .5 + d.b * .5 : .16 + .06 * Math.sin(T * .8 + d.ph), rad = 1.5 + d.b * 3.6 + (d.s ? .5 : 0);
-    c.fillStyle = d.s ? `rgba(${lit},${a.toFixed(3)})` : `rgba(${base},${a.toFixed(3)})`; c.beginPath(); c.arc(d.x, d.y, rad, 0, 6.2832); c.fill(); }
-  audShown += (seenN - audShown) * .12; $('seen').textContent = Math.round(audShown * PEOPLE).toLocaleString('en-IN'); const frac = dots.length ? seenN / dots.length : 0; $('seenBar').style.transform = `scaleX(${frac.toFixed(3)})`;
-  $('audDone').classList.toggle('on', frac > .8);
-}
-audInit(); (document.fonts && document.fonts.ready || Promise.resolve()).then(audInit); setTimeout(audInit, 600);
-
 /* ---------- pointer, lens and frame loop ---------- */
 const ptr = { x: innerWidth * .62, y: innerHeight * .46, tx: innerWidth * .62, ty: innerHeight * .46, last: 0, touch: MOBILE };
 addEventListener('pointermove', e => { ptr.tx = e.clientX; ptr.ty = e.clientY; ptr.last = performance.now(); if (e.pointerType === 'touch') ptr.touch = true; else ptr.touch = false; }, { passive: true });
@@ -193,7 +172,7 @@ function frame() {
   if (renderer && !first) { fa += dt; fn++; if (fn >= 40) { const av = fa / fn; const FLOOR = Math.min(PRMAX, MOBILE ? 1 : .6); if (av > .027 && PR > FLOOR) { PR = Math.max(FLOOR, PR * .82); renderer.setPixelRatio(PR); fit(); } else if (av > .027 && U.uOct.value > 2) U.uOct.value--; else if (av < .019 && PR < PRMAX) { PR = Math.min(PRMAX, PR * 1.1); renderer.setPixelRatio(PR); fit(); } fa = 0; fn = 0; } }
   /* on a phone the lens drifts on its own until a finger moves it */
   const idle = now - ptr.last > 2600;
-  if (ptr.touch && idle) { if (now > wan.next) { wan.next = now + 2400 + Math.random() * 2400; const ir = audVis ? document.querySelector('.idea-in').getBoundingClientRect() : null;
+  if (ptr.touch && idle) { if (now > wan.next) { wan.next = now + 2400 + Math.random() * 2400; const ir = null;
       for (let k = 0; k < 8; k++) { const x = innerWidth * (.12 + .76 * Math.random()), y = innerHeight * (.2 + .62 * Math.random()); wan.x = x; wan.y = y; if (!ir || !(x > ir.left - 70 && x < ir.right + 70 && y > ir.top - 70 && y < ir.bottom + 70)) break; } }
     ptr.tx = wan.x; ptr.ty = wan.y; }
   let dockRect = null; { let hc0 = hoverCard; if (touchOnly) { const oi = [...document.querySelectorAll('#cards .card')].findIndex(c => c.classList.contains('open')); if (oi >= 0) hc0 = oi; }
@@ -217,7 +196,6 @@ function frame() {
   const hr = ht.getBoundingClientRect(), vis = hr.bottom > 0 && hr.top < H, ar = alt.getBoundingClientRect(), br = base.getBoundingClientRect(), RR = (R * .985 * U.uSph.value).toFixed(1);
   { const m = vis && R * U.uSph.value > 8 ? `radial-gradient(circle ${RR}px at ${(ptr.x - br.left).toFixed(1)}px ${(ptr.y - br.top).toFixed(1)}px, transparent ${(R * .97 * U.uSph.value).toFixed(1)}px, #000 ${RR}px)` : 'none'; base.style.webkitMaskImage = m; base.style.maskImage = m; }
   alt.style.clipPath = vis && R * U.uSph.value > 8 ? `circle(${RR}px at ${(ptr.x - ar.left).toFixed(1)}px ${(ptr.y - ar.top).toFixed(1)}px)` : 'circle(0 at 0 0)';
-  if (audVis) drawAud(T, ptr.x, ptr.y, lightNow > .5, curPal[1].map(v => Math.round(clamp(v * (lightNow > .5 ? .55 : 1)) * 255)));
   topEl.classList.toggle('sc', scrollY > 40);
   /* the nav shows where you are */
   let on = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < H * .5) on = i; }); links.forEach((a, i) => a.classList.toggle('on', i === on));

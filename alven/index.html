@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alven Studio | Digital marketing that gets seen</title>
-<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="../assets/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="icon" href="../assets/alven/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../assets/alven/apple-touch-icon.png">
+<meta property="og:type" content="website"><meta property="og:title" content="Alven Studio | Digital marketing that gets seen"><meta property="og:description" content="Brand strategy, social campaigns, performance ads, content and websites. A venture by AJ Groups."><meta property="og:image" content="https://ajgroups.co/assets/alven/og-alven.jpg"><meta property="og:url" content="https://ajgroups.co/alven/"><meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Alven Studio is a digital marketing studio: brand strategy, social campaigns, performance ads, content and websites that make your brand easy to find.">
 <meta name="theme-color" content="#050a0a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -26,7 +27,9 @@ main,footer{position:relative;z-index:2}
 .top{position:fixed;z-index:20;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px var(--pad)}
 .top{transition:background .4s,border-color .4s;border-bottom:1px solid transparent}.top.sc{background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-color:var(--line)}
 .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:400;font-size:17px;letter-spacing:-.02em;justify-self:start}
-.logo i{width:22px;height:22px;border:1.5px solid currentColor;border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:9px;font-weight:500;letter-spacing:0}
+.logo{gap:14px;color:var(--ink)}.logo i{display:block;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.logo .lm{--m:url(../assets/alven/mark.svg);width:52px;height:19.5px}.logo .lw{--m:url(../assets/alven/wordmark.png);width:178px;height:7.3px;opacity:.92}
+@media (max-width:560px){.logo{gap:11px}.logo .lm{width:44px;height:16.5px}.logo .lw{width:138px;height:5.6px}}
 .pill{display:flex;gap:2px;padding:5px;border:1px solid var(--line);border-radius:999px;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
 .pill a{font-size:12px;color:var(--mute);text-decoration:none;padding:8px 16px;border-radius:999px;transition:background .3s,color .3s}.pill a:hover,.pill a.on{background:var(--line);color:var(--ink)}
 .right{justify-self:end;display:flex;gap:8px;align-items:center}
@@ -65,16 +68,86 @@ section.s{padding:clamp(80px,14vh,160px) var(--pad)}
 .w>span{display:inline-block;transform:translateY(112%);transition:transform 1s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--k) * 70ms)}
 .in .w>span,.w.in>span{transform:none}
 .rv{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform 1s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
-/* the idea: a field of people that you light up */
-.idea{position:relative;min-height:100vh;min-height:100svh;display:flex;align-items:center;overflow:hidden;touch-action:pan-y}
-#aud{position:absolute;inset:0;width:100%;height:100%;display:block}
-.idea-in{position:relative;z-index:1;max-width:520px;pointer-events:none}
-.idea-in .h2{max-width:11ch}.idea-in p{margin:20px 0 0;font-size:clamp(14px,1.15vw,17px);line-height:1.6;color:var(--mute);max-width:42ch}
-.meter{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;margin-top:34px;pointer-events:auto;max-width:460px}
-.meter div b{display:block;font-weight:300;font-size:clamp(34px,4vw,56px);letter-spacing:-.05em;line-height:1;font-variant-numeric:tabular-nums}.meter div span{font-size:12px;color:var(--mute)}
-.meter i{display:block;height:1px;background:var(--line);position:relative}.meter u{position:absolute;left:0;top:-1px;height:3px;width:100%;background:var(--teal);transform-origin:left;transform:scaleX(0);text-decoration:none}
 .lnk{font:inherit;font-size:12px;color:var(--ink);background:none;border:0;border-bottom:1px solid var(--line);padding:4px 0;cursor:pointer}.lnk:hover{border-color:var(--ink)}
-.done{opacity:0;transform:translateY(8px);transition:opacity .6s,transform .6s;color:var(--teal)!important}.done.on{opacity:1;transform:none}
+/* selected work: an archive of five folders (after a file-tab reference), hairline rulers, a project viewer */
+.work{--board:#060a0a;--paper:#b9c1be;--pink:#0b1211;--pmut:rgba(11,18,17,.55);--hair:rgba(238,246,243,.2)}
+:root[data-theme="light"] .work{--board:#e2eae7;--paper:#212b29;--pink:#e9f0ed;--pmut:rgba(233,240,237,.55);--hair:rgba(10,22,18,.22)}
+.arch{position:relative;display:flex;height:clamp(560px,80vh,860px);padding:46px 0;background:var(--board);border:1px solid var(--line);border-radius:6px;overflow:hidden;isolation:isolate}
+.arch::before{content:"";position:absolute;inset:0;z-index:-1;opacity:.5;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+/* hairline rulers along the top and bottom edge, crop marks in the corners, a live readout */
+.rule{position:absolute;left:0;right:0;height:14px;pointer-events:none;background:repeating-linear-gradient(90deg,var(--hair) 0 1px,transparent 1px 12px) bottom/100% 6px no-repeat,repeating-linear-gradient(90deg,var(--hair) 0 1px,transparent 1px 60px) bottom/100% 14px no-repeat;transform:scaleX(0);transform-origin:left;transition:transform 1.4s cubic-bezier(.16,1,.3,1)}
+.rule.t{top:14px}.rule.b{bottom:14px;transform:scaleX(0) scaleY(-1);transform-origin:right}
+.arch .cm{position:absolute;width:18px;height:18px;border:0 solid var(--hair);opacity:0;transition:opacity .6s .9s}.cm.a{left:10px;top:10px;border-width:1px 0 0 1px}.cm.b{right:10px;top:10px;border-width:1px 1px 0 0}.cm.c{left:10px;bottom:10px;border-width:0 0 1px 1px}.cm.d{right:10px;bottom:10px;border-width:0 1px 1px 0}
+.read{position:absolute;right:34px;top:30px;font:400 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;color:var(--mute);text-transform:uppercase;z-index:3;opacity:0;transition:opacity .6s 1s}
+.read b{font-weight:400;color:var(--ink)}
+/* the spine, like the black cover in the reference */
+.spine{position:relative;flex:0 0 clamp(118px,13%,190px);display:flex;justify-content:space-between;padding:0 clamp(14px,1.4vw,24px);color:var(--ink)}
+.spine .v{writing-mode:vertical-rl;transform:rotate(180deg);margin:0}
+.spine .ttl{font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:clamp(48px,5.2vw,96px);letter-spacing:-.02em;line-height:.9;align-self:flex-start;clip-path:inset(0 0 100% 0);transition:clip-path 1.3s cubic-bezier(.16,1,.3,1) .2s}
+.spine .sub{font-size:12px;letter-spacing:.02em;color:var(--mute);align-self:flex-start;margin-right:2px}.spine .sub em{font-size:1.15em;color:var(--ink)}
+.spine .foot{position:absolute;left:clamp(14px,1.4vw,24px);bottom:0;display:flex;align-items:flex-end;gap:12px}
+.spine .foot small{font:400 9.5px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);writing-mode:vertical-rl;transform:rotate(180deg)}
+.spine .slash{width:34px;height:13px;background:var(--ink);-webkit-mask:url(../assets/alven/mark.svg) center/contain no-repeat;mask:url(../assets/alven/mark.svg) center/contain no-repeat;opacity:.85;margin-bottom:2px}
+/* the folders */
+.folds{flex:1;display:flex;min-width:0;padding-right:clamp(8px,1vw,18px)}
+.fold{all:unset;box-sizing:border-box;position:relative;flex:1 1 0;min-width:0;height:100%;cursor:pointer;transition:flex-grow .9s cubic-bezier(.16,1,.3,1);transform:translateY(105%);--d:calc(var(--i) * 95ms)}
+.fold:focus-visible{outline:none}.fold:focus-visible .pp{outline:2px solid var(--teal);outline-offset:3px}
+.pp{position:absolute;inset:0 26px 0 0;background:var(--paper);border-radius:3px;box-shadow:-18px 0 34px rgba(0,0,0,.42),inset 0 0 0 1px rgba(255,255,255,.08)}
+.pp::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.6;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .4 0 0 0 0 .4 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E")}
+.tab{position:absolute;right:0;top:var(--ty);width:27px;height:clamp(112px,16%,150px);background:var(--paper);clip-path:polygon(0 0,38% 0,100% 13%,100% 87%,38% 100%,0 100%);display:grid;place-items:center;transform:translateX(-100%);transition:transform .8s cubic-bezier(.16,1,.3,1) calc(var(--d) + .55s)}
+.tab b{writing-mode:vertical-rl;transform:rotate(180deg);font:500 13px/1 Inter,system-ui,sans-serif;letter-spacing:.04em;color:var(--pink)}
+.fold .nm{position:absolute;left:5px;bottom:24px;writing-mode:vertical-rl;transform:rotate(180deg);font:400 9px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--pmut);white-space:nowrap;z-index:2}
+.im{position:absolute;inset:18px 16px 18px 18px;overflow:hidden;border-radius:2px;background:#0d1312;clip-path:inset(100% 0 0 0);transition:clip-path 1.1s cubic-bezier(.16,1,.3,1) calc(var(--d) + .35s)}
+.im img{position:absolute;inset:-4%;width:108%;height:108%;object-fit:cover;object-position:var(--fp,50% 50%);filter:saturate(.72) brightness(.9);transform:translate3d(var(--px,0),0,0) scale(1.06);transition:filter .8s,transform 1.2s cubic-bezier(.16,1,.3,1)}
+.im::after{content:"";position:absolute;inset:7px;border:1px solid rgba(255,255,255,.55);clip-path:inset(0 100% 100% 0);transition:clip-path .9s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.info{position:absolute;left:0;right:0;bottom:0;padding:clamp(16px,1.8vw,28px);background:linear-gradient(to top,rgba(4,8,8,.9),rgba(4,8,8,.55) 55%,transparent);color:#eef6f3;opacity:0;transform:translateY(14px);transition:opacity .45s,transform .6s cubic-bezier(.16,1,.3,1);pointer-events:none;min-width:280px}
+.info .k{font:400 10.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:#5fe0cd}
+.info h3{margin:10px 0 8px;font-weight:300;font-size:clamp(26px,2.6vw,42px);letter-spacing:-.04em;line-height:1}
+.info p{margin:0 0 12px;font-size:13.5px;line-height:1.55;color:rgba(238,246,243,.78);max-width:40ch}
+.info .go{display:inline-flex;gap:10px;align-items:center;font-size:12px;border-bottom:1px solid rgba(238,246,243,.4);padding-bottom:3px}
+.fold.on{flex-grow:3.6}.fold.on .im img{filter:none;transform:translate3d(var(--px,0),0,0) scale(1.02)}.fold.on .im::after{clip-path:inset(0 0 0 0)}
+.fold.on .info{opacity:1;transform:none;transition-delay:.28s}
+.arch.in .fold{transform:none;transition:flex-grow .9s cubic-bezier(.16,1,.3,1),transform 1.15s cubic-bezier(.16,1,.3,1) var(--d)}
+.arch.in .tab{transform:none}.arch.in .im{clip-path:inset(0 0 0 0)}.arch.in .rule{transform:scaleX(1)}.arch.in .rule.b{transform:scaleX(1) scaleY(-1)}.arch.in .cm,.arch.in .read{opacity:1}.arch.in .spine .ttl{clip-path:inset(-10% -10% -10% -10%)}
+.fold:not(.on):hover .im img{filter:saturate(.95)}
+/* the project viewer */
+.pv{position:fixed;inset:0;z-index:40;display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,30vw,460px);background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
+.pv.on{opacity:1;visibility:visible;transition:opacity .45s}
+.pv .gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:90px clamp(18px,3vw,48px) 40px;align-items:center;scrollbar-width:thin}
+.pv .gal figure{margin:0;flex:none;height:min(72vh,760px);scroll-snap-align:center;position:relative;opacity:0;transform:translateY(40px);transition:opacity .7s,transform .9s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--j) * 70ms + .1s)}
+.pv.on .gal figure{opacity:1;transform:none}
+.pv .gal img{height:100%;width:auto;display:block;border-radius:3px;background:#0d1312}
+.pv .gal figcaption{position:absolute;left:0;bottom:-24px;font:400 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;color:var(--mute)}
+.pv .txt{border-left:1px solid var(--line);padding:90px clamp(20px,2.6vw,40px) 34px;display:flex;flex-direction:column;overflow-y:auto}
+.pv .txt .k{font:400 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.pv .txt h3{margin:14px 0 6px;font-weight:300;font-size:clamp(34px,3.6vw,60px);letter-spacing:-.045em;line-height:.95}
+.pv .txt .tg{font-size:12px;color:var(--mute);margin:0 0 22px}
+.pv .txt p{margin:0 0 26px;font-size:clamp(14px,1.1vw,16px);line-height:1.65;color:var(--mute)}
+.pv .txt ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.pv .txt li{padding:11px 0;border-bottom:1px solid var(--line);font-size:14px;display:flex;justify-content:space-between}.pv .txt li i{font-style:normal;color:var(--mute);font-size:11px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.pv .txt small{display:block;margin-top:14px;font-size:12px;color:var(--mute)}
+.pv .nav{margin-top:auto;padding-top:26px;display:flex;gap:8px}
+.pv .x{position:absolute;right:clamp(16px,2vw,30px);top:22px;z-index:2}
+.pv .cnt{position:absolute;left:clamp(18px,3vw,48px);top:34px;font:400 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;color:var(--mute)}
+body.pvon{overflow:hidden}body.pvon .mo-dock,body.pvon .top{visibility:hidden}
+@media (max-width:900px){.arch{height:clamp(520px,72vh,720px)}.spine{flex-basis:96px}.fold.on{flex-grow:3}.info p{display:none}}
+@media (max-width:760px){
+ .arch{flex-direction:column;height:auto;padding:16px 12px 26px}
+ .spine{flex:none;flex-direction:column;padding:28px 6px 18px}.spine .v{writing-mode:horizontal-tb;transform:none}.spine .ttl{font-size:clamp(46px,14vw,70px)}.spine .sub{margin:8px 0 0}.spine .foot{position:static;margin-top:16px;align-items:center}.spine .foot small{writing-mode:horizontal-tb;transform:none}
+ .folds{flex-direction:column;padding:0;gap:0}
+ .fold{flex:none;height:118px;width:100%;transition:height .8s cubic-bezier(.16,1,.3,1),transform 1.1s cubic-bezier(.16,1,.3,1) var(--d);transform:translateY(60px);opacity:0}
+ .arch.in .fold{transform:none;opacity:1;transition:height .8s cubic-bezier(.16,1,.3,1),transform 1.1s cubic-bezier(.16,1,.3,1) var(--d),opacity .6s var(--d)}
+ .fold.on{height:min(118vw,540px)}
+ .pp{inset:22px 0 0 0;box-shadow:0 -12px 26px rgba(0,0,0,.38),inset 0 0 0 1px rgba(255,255,255,.08)}
+ .tab{top:0;right:auto;left:var(--tx);width:clamp(96px,30%,130px);height:23px;clip-path:polygon(0 100%,10% 0,90% 0,100% 100%);transform:translateY(100%)}
+ .tab b{writing-mode:horizontal-tb;transform:none;font-size:12px}
+ .fold .nm{writing-mode:horizontal-tb;transform:none;left:16px;bottom:auto;top:31px}
+ .im{inset:46px 14px 14px 14px}
+ .info{min-width:0}.info p{display:block}
+ .rule,.read{display:none}
+ .pv{grid-template-columns:1fr;grid-template-rows:auto 1fr;overflow-y:auto}.pv .txt{border-left:0;border-bottom:1px solid var(--line);padding:76px 20px 22px;overflow:visible;grid-row:1}.pv .nav{margin-top:18px}
+ .pv .gal{grid-row:2;flex-direction:column;overflow:visible;padding:22px 20px 60px;scroll-snap-type:none}.pv .gal figure{height:auto;width:100%}.pv .gal img{width:100%;height:auto}.pv .gal figcaption{position:static;margin-top:8px}
+}
+@media (prefers-reduced-motion:reduce){.fold,.tab,.im,.rule,.spine .ttl,.info,.pv .gal figure{transition:none!important}.fold{transform:none!important;opacity:1!important}.tab{transform:none}.im{clip-path:none}.spine .ttl{clip-path:none}}
 /* services */
 .cards{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
 .card{position:relative;min-height:clamp(300px,29vw,370px);padding:20px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;text-decoration:none;overflow:hidden;background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
@@ -127,7 +200,6 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offse
  .hero{padding-top:130px}.tag{top:78px}
 }
 @media (max-width:560px){
- .idea-in{align-self:flex-start;margin-top:12vh}.meter{grid-template-columns:auto 1fr}.meter .lnk{grid-column:1/-1;justify-self:start}
  .cards{grid-template-columns:1fr}.card{min-height:310px}.big{font-size:clamp(46px,17.5vw,90px);flex-direction:column;align-items:center;row-gap:0}.cols{font-size:11px;gap:10px}.cue{width:70px;height:70px;bottom:92px}
  .steps{flex-direction:row;overflow-x:auto;border-top:0;gap:8px;padding-bottom:4px}.steps button{grid-template-columns:auto;padding:10px 16px;border:1px solid var(--line);border-radius:999px;white-space:nowrap;flex:none}.steps button span{display:none}.steps button b{color:inherit;font-size:13px}.steps button.on{background:var(--ink);color:var(--bg)}.steps button i{display:none}
  .plus{display:none}
@@ -160,13 +232,13 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offse
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
 <header class="top" id="top">
-  <a class="logo" href="#hero"><i>AS</i>Alven Studio</a>
-  <nav class="pill" aria-label="Main"><a href="#idea">Idea</a><a href="#services">Services</a><a href="#process">Process</a><a href="#contact">Contact</a></nav>
+  <a class="logo" href="#hero" aria-label="Alven Studio, back to the top"><i class="lm" aria-hidden="true"></i><i class="lw" aria-hidden="true"></i></a>
+  <nav class="pill" aria-label="Main"><a href="#work">Work</a><a href="#services">Services</a><a href="#process">Process</a><a href="#contact">Contact</a></nav>
   <div class="right"><a class="btn aj" href="../">AJ GROUPS ↗</a>
     <button class="btn theme" id="theme" type="button" aria-label="Switch between light and dark theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z"/></svg></button>
     <button class="btn menubtn" id="menubtn" type="button" aria-expanded="false">Menu</button></div>
 </header>
-<div class="menu" id="menu"><a href="#idea">The <em>idea</em></a><a href="#services">Our <em>services</em></a><a href="#process">Process</a><a href="#contact">Contact</a><a href="../">AJ GROUPS ↗</a></div>
+<div class="menu" id="menu"><a href="#work">Selected <em>work</em></a><a href="#services">Our <em>services</em></a><a href="#process">Process</a><a href="#contact">Contact</a><a href="../">AJ GROUPS ↗</a></div>
 <main>
   <section class="hero" id="hero">
     <p class="tag">Marketing that does not miss a beat</p>
@@ -180,14 +252,15 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offse
   </section>
   <div class="mq" aria-hidden="true"><div><span>Strategy</span><i>○</i><span>Social</span><i>○</i><span>Performance ads</span><i>○</i><span>Content</span><i>○</i><span>Websites</span><i>○</i><span>Strategy</span><i>○</i><span>Social</span><i>○</i><span>Performance ads</span><i>○</i><span>Content</span><i>○</i><span>Websites</span><i>○</i></div></div>
 
-  <section class="s idea" id="idea">
-    <canvas id="aud" aria-hidden="true"></canvas>
-    <div class="idea-in">
-      <span class="lab">The idea</span>
-      <h2 class="h2">Most brands go <em>unseen</em></h2>
-      <p class="rv">Every dot is a person. Move across the field and light up the ones who notice you. That is the whole job: putting your brand in front of the people who matter.</p>
-      <div class="meter rv"><div><b id="seen">0</b><span>people seen</span></div><i><u id="seenBar"></u></i><button class="lnk" id="audReset" type="button">Start again</button></div>
-      <p class="done" id="audDone">That is what we do for a brand. Every light is a customer.</p>
+  <section class="s work" id="work">
+    <div class="intro"><div class="rv"><span class="lab">Selected work</span><h2 class="h2">Five projects, <em>one standard</em></h2></div>
+      <p class="rv">Distinctive, thoughtful and cohesive brand identities, from the first sketch of a mark to the last label on the shelf. Open a folder to see the work.</p></div>
+    <div class="arch" id="arch">
+      <i class="rule t"></i><i class="rule b"></i><i class="cm a"></i><i class="cm b"></i><i class="cm c"></i><i class="cm d"></i>
+      <span class="read" aria-hidden="true">Folder <b id="rdN">00</b> / 05</span>
+      <div class="spine"><p class="v ttl">Portfolio</p><p class="v sub">From <em>sketch</em> to shelf</p>
+        <div class="foot"><i class="slash"></i><small>Alven Studio<br>©2026 archive<br>Brand identity · Packaging<br>Print · Digital</small></div></div>
+      <div class="folds" id="folds"><button class="fold" type="button" data-p="0" style="--i:0;--ty:34%;--tx:6%" aria-label="Full House, Brand identity · Stationery. Open the project"><span class="pp"><span class="nm">Full House · Brand identity · Stationery</span><span class="im" style="--fp:46% 60%"><img src="../assets/alven/work/fullhouse-1.webp" alt="" loading="lazy" decoding="async"><span class="info"><span class="k">01 · Client work</span><h3>Full House</h3><p>A bold FH monogram in a high-contrast serif, carried across stationery, staff ID and digital touchpoints in a confident black-and-yellow system.</p><span class="go">View project <span aria-hidden="true">→</span></span></span></span></span><span class="tab" aria-hidden="true"><b>01</b></span></button><button class="fold" type="button" data-p="1" style="--i:1;--ty:16%;--tx:24%" aria-label="Glavik Living, Brand identity · Digital. Open the project"><span class="pp"><span class="nm">Glavik Living · Brand identity · Digital</span><span class="im" style="--fp:50% 50%"><img src="../assets/alven/work/glavik-1.webp" alt="" loading="lazy" decoding="async"><span class="info"><span class="k">02 · Client work</span><h3>Glavik Living</h3><p>A monogram that folds the G and L of Glavik Living into the silhouette of a chair: calm, warm and crafted, like the furniture it signs.</p><span class="go">View project <span aria-hidden="true">→</span></span></span></span></span><span class="tab" aria-hidden="true"><b>02</b></span></button><button class="fold" type="button" data-p="2" style="--i:2;--ty:46%;--tx:44%" aria-label="Bun Bun Bakes, Brand identity · Print. Open the project"><span class="pp"><span class="nm">Bun Bun Bakes · Brand identity · Print</span><span class="im" style="--fp:32% 50%"><img src="../assets/alven/work/bunbun-1.webp" alt="" loading="lazy" decoding="async"><span class="info"><span class="k">03 · Client work</span><h3>Bun Bun Bakes</h3><p>A fine-line monogram for a bakery, paired with an elegant serif and a cream-and-cocoa palette that feels as soft as the bakes.</p><span class="go">View project <span aria-hidden="true">→</span></span></span></span></span><span class="tab" aria-hidden="true"><b>03</b></span></button><button class="fold" type="button" data-p="3" style="--i:3;--ty:26%;--tx:56%" aria-label="Lay’s · Five Elements, Packaging concept. Open the project"><span class="pp"><span class="nm">Lay's · Five Elements · Packaging concept</span><span class="im" style="--fp:58% 50%"><img src="../assets/alven/work/lays-3.webp" alt="" loading="lazy" decoding="async"><span class="info"><span class="k">04 · Self-initiated concept</span><h3>Lay’s · Five Elements</h3><p>Five elements of nature, Air, Fire, Space, Earth and Water, stand for five Lay’s flavours, then unite in one assorted pack.</p><span class="go">View project <span aria-hidden="true">→</span></span></span></span></span><span class="tab" aria-hidden="true"><b>04</b></span></button><button class="fold" type="button" data-p="4" style="--i:4;--ty:9%;--tx:66%" aria-label="ALVEN Studio, Monogram · Wordmark · Digital. Open the project"><span class="pp"><span class="nm">ALVEN Studio · Monogram · Wordmark · Digital</span><span class="im" style="--fp:40% 50%"><img src="../assets/alven/work/alven-1.webp" alt="" loading="lazy" decoding="async"><span class="info"><span class="k">05 · In-house identity</span><h3>ALVEN Studio</h3><p>Our own mark: a connected letterform built as one continuous shape, with a wide, calm wordmark that leaves room to breathe.</p><span class="go">View project <span aria-hidden="true">→</span></span></span></span></span><span class="tab" aria-hidden="true"><b>05</b></span></button></div>
     </div>
   </section>
 
@@ -228,10 +301,18 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offse
     </div>
   </section>
 </main>
+<div class="pv" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvT">
+  <span class="cnt" id="pvC"></span><button class="btn x" id="pvX" type="button">Close ✕</button>
+  <div class="gal" id="pvG"></div>
+  <div class="txt"><span class="k" id="pvK"></span><h3 id="pvT"></h3><p class="tg" id="pvTg"></p><p id="pvL"></p><ul id="pvD"></ul><small id="pvN"></small>
+    <div class="nav"><button class="btn" id="pvP" type="button">← Previous</button><button class="btn" id="pvF" type="button">Next project →</button></div></div>
+</div>
+
 <footer><span>© 2026 Alven Studio · A venture by AJ Groups. All rights reserved.</span><span><a href="../">← Back to AJ GROUPS</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a></span></footer>
 <script src="../assets/send.js?v=1"></script>
-<script type="module" src="main.js?v=5"></script>
-<script>window.MOTION={accent:'#5fe0cd',par:'.hero .ht,.hero .tag',reveal:'.mo-none',press:'.btn,button,a.enter,.cue',mag:'.btn,.cue',titles:{hero:'Alven Studio',idea:'The idea',services:'Services',process:'Process',contact:'Contact'},dock:[{"l": "Home", "h": "#hero", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 11l8-7 8 7v9H4z\"/></svg>"}, {"l": "Idea", "h": "#idea", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"11\" r=\"5\"/><path d=\"M9 19h6M10 22h4\"/></svg>"}, {"l": "Services", "h": "#services", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>"}, {"l": "Process", "h": "#process", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>"}, {"l": "Contact", "h": "#contact", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 6h16v12H4z\"/><path d=\"M4 7l8 6 8-6\"/></svg>"}]};</script>
+<script type="module" src="main.js?v=6"></script>
+<script src="work.js?v=1" defer></script>
+<script>window.MOTION={accent:'#5fe0cd',par:'.hero .ht,.hero .tag',reveal:'.mo-none',press:'.btn,button,a.enter,.cue',mag:'.btn,.cue',titles:{hero:'Alven Studio',work:'Selected work',services:'Services',process:'Process',contact:'Contact'},dock:[{"l": "Home", "h": "#hero", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 11l8-7 8 7v9H4z\"/></svg>"}, {"l": "Work", "h": "#work", "i": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z\"/><path d=\"M3.5 10.5h17\"/></svg>"}, {"l": "Services", "h": "#services", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>"}, {"l": "Process", "h": "#process", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>"}, {"l": "Contact", "h": "#contact", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 6h16v12H4z\"/><path d=\"M4 7l8 6 8-6\"/></svg>"}]};</script>
 <script src="../assets/motion.js?v=8"></script>
 </body>
 </html>
