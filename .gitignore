@@ -15,3 +15,12 @@ reels/audio/*.png
 reels/rec/*.png
 reels/rec/*.jpg
 reels/rec/*.mp4
+
+# Alven reels: commercial song and review copies stay local; render scratch
+reels/alven/teaser/song/
+reels/alven/teaser/out/
+reels/alven/out/
+reels/alven/chk/
+reels/alven/teaser/*.jpg
+reels/alven/teaser/*.log
+*REVIEW-with-song*

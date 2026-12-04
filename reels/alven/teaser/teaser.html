@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Alven Studio · teaser</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:'Inter';font-weight:200 600;src:url(../../../assets/fonts/inter-variable.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;src:url(../../../assets/fonts/instrumentserif-italic-400.woff2) format('woff2')}
+html,body{margin:0;background:#000;overflow:hidden}
+#st{position:relative;width:1080px;height:1920px;overflow:hidden;background:#020404;transform-origin:0 0;perspective:1600px;perspective-origin:50% 45%;font-family:Inter,sans-serif}
+.lay{position:absolute;left:50%;top:50%;transform-style:preserve-3d;will-change:transform,filter,opacity}
+canvas.kb{position:absolute;left:0;top:0;display:block}
+#scr{width:1600px;height:1000px;border-radius:18px;overflow:hidden;background:#0d1111;box-shadow:0 0 0 2px #1d2424,0 40px 120px rgba(0,0,0,.8)}
+#scr .bar{height:64px;background:#141a1a;display:flex;align-items:center;gap:12px;padding:0 22px;border-bottom:1px solid #1f2727}
+#scr .dot{width:14px;height:14px;border-radius:50%;background:#2a3333}
+#scr .tab{height:40px;padding:0 22px;border-radius:12px 12px 0 0;background:#0d1111;color:#9fb1ac;font-size:17px;display:flex;align-items:center;margin-top:24px;margin-left:12px}
+#scr .addr{height:80px;display:flex;align-items:center;padding:0 22px;background:#0d1111;border-bottom:1px solid #182020}
+#scr .addr div{flex:1;height:46px;border-radius:23px;background:#182121;color:#7e918c;font-size:19px;display:flex;align-items:center;padding:0 22px;gap:12px}
+#scr .pg{position:absolute;left:0;right:0;top:144px;bottom:0}
+#srch{position:absolute;left:50%;top:300px;transform:translateX(-50%);width:880px}
+#srch .q{height:84px;border-radius:42px;background:#1a2323;box-shadow:inset 0 0 0 1px #263232;display:flex;align-items:center;gap:20px;padding:0 34px;color:#e8f2ee;font-size:32px;font-weight:300}
+#srch .q svg{width:28px;height:28px;stroke:#7e918c;fill:none;stroke-width:2.2}
+#caret{display:inline-block;width:2px;height:36px;background:#5fe0cd;margin-left:2px;vertical-align:middle}
+#sugg{margin-top:10px;border-radius:24px;background:#151d1d;box-shadow:inset 0 0 0 1px #223030;overflow:hidden}
+#sugg div{display:flex;align-items:center;gap:18px;padding:22px 34px;font-size:26px;color:#cfe0db;font-weight:300}
+#sugg div b{font-weight:500;color:#fff}#sugg div small{margin-left:auto;font-size:19px;color:#5fe0cd}
+#sugg div.on{background:#1f2b2b}
+#load{position:absolute;inset:0;background:#050a0a;display:grid;place-items:center;opacity:0}
+#load .bgimg,#hero{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#load .bgimg{filter:blur(40px) brightness(.35);transform:scale(1.15)}
+#ring{position:absolute;left:50%;top:46%;width:340px;height:340px;margin:-170px 0 0 -170px}
+#orb{position:absolute;left:50%;top:46%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle at 34% 30%,rgba(255,235,248,.95) 0 6%,transparent 18%),radial-gradient(circle at 68% 76%,rgba(95,224,205,.5),transparent 55%),radial-gradient(circle at 40% 36%,#5a4580,#271a44 48%,#0a0816);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25),0 0 60px rgba(95,224,205,.18)}
+#lbox{position:absolute;left:50%;top:70%;width:420px;height:90px;margin-left:-210px;border:1.5px dashed rgba(238,246,243,.6)}
+#lbox i{position:absolute;width:12px;height:12px;background:#eef6f3;outline:2px solid #ff7a45}
+#lpct{position:absolute;left:50%;top:79%;transform:translateX(-50%);color:#9fb1ac;font:400 22px/1 ui-monospace,Menlo,monospace;letter-spacing:.3em}
+#hero{opacity:0}
+.sh{position:absolute;left:50%;top:50%;width:2160px;height:1350px;margin:-675px 0 0 -1080px;border-radius:26px;overflow:hidden;box-shadow:0 0 0 3px #0e1414,0 60px 140px rgba(0,0,0,.85);opacity:0;will-change:transform,filter,opacity}
+.sh img{width:100%;height:100%;display:block}
+#ov{position:absolute;left:0;top:0;width:1080px;height:1920px;pointer-events:none}
+#ui{position:fixed;left:8px;bottom:8px;font:12px system-ui;color:#9aa;z-index:9}#ui input{width:300px;vertical-align:middle}
+body.rec #ui{display:none}
+</style>
+</head>
+<body>
+<div id="st">
+  <div class="lay" id="kbA"><canvas class="kb" id="kbB" width="1560" height="620"></canvas><canvas class="kb" id="kbS" width="1560" height="620"></canvas></div>
+  <div class="lay" id="kbD"><canvas class="kb" id="kbD2" width="1560" height="620"></canvas></div>
+  <div class="lay" id="scrW"><div id="scr">
+    <div class="bar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="tab">New tab</span></div>
+    <div class="addr"><div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7e918c" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="addr">Search or type a web address</span></div></div>
+    <div class="pg">
+      <div id="srch"><div class="q"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="qt"></span><i id="caret"></i></div>
+        <div id="sugg"><div class="on"><b id="s1">alven studio</b><small>ajgroups.co/alven</small></div><div>alven studio <span style="opacity:.6">&nbsp;digital marketing</span></div><div>alven studio <span style="opacity:.6">&nbsp;brand identity</span></div></div></div>
+      <div id="load"><img class="bgimg" id="lbg" alt=""><svg id="ring" viewBox="0 0 340 340"><circle cx="170" cy="170" r="160" fill="none" stroke="rgba(238,246,243,.12)" stroke-width="2"/><circle id="arc" cx="170" cy="170" r="160" fill="none" stroke="#5fe0cd" stroke-width="3" stroke-linecap="round" stroke-dasharray="1005" stroke-dashoffset="1005" transform="rotate(-90 170 170)"/></svg><div id="orb"></div><div id="lbox"><i style="left:-7px;top:-7px"></i><i style="right:-7px;bottom:-7px"></i></div><div id="lpct">000</div><img id="hero" alt=""></div>
+    </div>
+  </div></div>
+  <div class="sh" id="sh0"><img alt=""></div><div class="sh" id="sh1"><img alt=""></div>
+  <canvas id="ov" width="1080" height="1920"></canvas>
+</div>
+<div id="ui"><button id="pp">pause</button> <input id="sc" type="range" min="0" max="20" step=".01"> <span id="tt"></span></div>
+<script>
+/* Alven Studio teaser, "Coming soon". 1080x1920, 18 s at 120 bpm. Everything is set by render(t), so it can be recorded frame by frame.
+   The logo is never shown: the site captures have the mark replaced by an empty dashed box. */
+'use strict';
+const W = 1080, H = 1920, DUR = 20, $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search), REC = Q.has('rec'); if (REC) document.body.classList.add('rec');
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, seg = (t, a, b) => cl((t - a) / (b - a));
+const E = { o3: v => 1 - (1 - v) ** 3, o5: v => 1 - (1 - v) ** 5, i3: v => v * v * v, io3: v => v < .5 ? 4 * v * v * v : 1 - (-2 * v + 2) ** 3 / 2, iE: v => v <= 0 ? 0 : 2 ** (10 * v - 10), oE: v => v >= 1 ? 1 : 1 - 2 ** (-10 * v) };
+const C = { bg: '#050a0a', ink: '#eef6f3', teal: '#5fe0cd', orange: '#ff7a45' };
+const ov = $('ov'), x = ov.getContext('2d');
+function txt(s, px, py, { size = 30, weight = 400, fam = 'Inter', it = false, col = C.ink, a = 1, align = 'left', ls = 0, base = 'alphabetic' } = {}) { if (a <= 0) return; x.save(); x.font = `${it ? 'italic ' : ''}${weight} ${size}px "${fam}"`; x.letterSpacing = ls + 'px'; x.textAlign = align; x.textBaseline = base; x.globalAlpha *= a; x.fillStyle = col; x.fillText(s, px, py); x.restore(); }
+function tw(s, size, weight = 400, ls = 0, fam = 'Inter', it = false) { x.save(); x.font = `${it ? 'italic ' : ''}${weight} ${size}px "${fam}"`; x.letterSpacing = ls + 'px'; const m = x.measureText(s).width; x.restore(); return m; }
+const sty = (el, o) => { for (const k in o) el.style[k] = o[k]; };
+
+/* ---------------- the keyboard: drawn once per frame, keys light and press as letters are typed ---------------- */
+const ROWS = [['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', ['⌫', 1.6]], [['tab', 1.5], 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', ['\\', 1.1]], [['caps', 1.8], 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", ['enter', 1.8]], [['shift', 2.3], 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', ['shift', 2.3]], [['fn', 1], ['ctrl', 1], ['alt', 1.2], ['', 6.6], ['alt', 1.2], ['ctrl', 1], ['◂', 1], ['▸', 1]]];
+const KU = 104, KG = 10, KEYS = [];
+ROWS.forEach((r, ri) => { let xx = 30; r.forEach(k => { const [lab, w] = Array.isArray(k) ? k : [k, 1]; const ww = KU * w + KG * (w - 1); KEYS.push({ lab, x: xx, y: 30 + ri * (KU + KG), w: ww, h: KU }); xx += ww + KG; }); });
+const keyOf = ch => KEYS.find(k => k.lab.toLowerCase() === (ch === ' ' ? '' : ch.toLowerCase()) || (ch === ' ' && k.lab === '') || (ch === '\n' && k.lab === 'enter'));
+/* letters typed on the keyboard (shot 1) and in the search bar (shot 2) */
+const TYPE1 = [...'alven'].map((c, i) => [c, .55 + i * .27]);
+const QUERY = 'alven studio', TYPE2 = [...QUERY].map((c, i) => [c, 2.72 + i * .115]);
+const kbOff = document.createElement('canvas'); kbOff.width = 1560; kbOff.height = 620; const kx = kbOff.getContext('2d');
+function drawKeys(t, presses) {
+  kx.clearRect(0, 0, 1560, 620); kx.fillStyle = '#060909'; kx.beginPath(); kx.roundRect(0, 0, 1560, 620, 30); kx.fill();
+  for (const k of KEYS) {
+    let pr = 0; for (const [c, tt] of presses) { const kk = keyOf(c); if (kk === k) { const d = t - tt; if (d >= 0 && d < .45) pr = Math.max(pr, d < .06 ? d / .06 : 1 - (d - .06) / .39); } }
+    const dy = pr * 4;
+    kx.save(); kx.shadowColor = `rgba(95,224,205,${.3 + pr * .5})`; kx.shadowBlur = 16 + pr * 26; kx.fillStyle = '#0d1212'; kx.beginPath(); kx.roundRect(k.x, k.y + dy, k.w, k.h, 14); kx.fill(); kx.restore();
+    const g = kx.createLinearGradient(0, k.y, 0, k.y + k.h); g.addColorStop(0, `rgba(255,255,255,${.07 + pr * .05})`); g.addColorStop(1, 'rgba(255,255,255,0)'); kx.fillStyle = g; kx.beginPath(); kx.roundRect(k.x + 2, k.y + 2 + dy, k.w - 4, k.h - 4, 12); kx.fill();
+    if (k.lab) { kx.save(); kx.font = `${k.lab.length > 1 ? 400 : 500} ${k.lab.length > 1 ? 22 : 34}px Inter`; kx.textAlign = k.lab.length > 1 ? 'left' : 'center'; kx.textBaseline = 'middle';
+      kx.shadowColor = 'rgba(160,255,235,.9)'; kx.shadowBlur = 10 + pr * 18; kx.fillStyle = pr > .05 ? `rgba(220,255,248,${.75 + pr * .25})` : 'rgba(210,244,236,.88)';
+      kx.fillText(k.lab.toUpperCase() === k.lab || k.lab.length > 1 ? k.lab : k.lab, k.lab.length > 1 ? k.x + 16 : k.x + k.w / 2, k.y + (k.lab.length > 1 ? k.h - 22 : k.h / 2) + dy); kx.restore(); }
+  }
+}
+function blit(id) { const c = $(id), g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.drawImage(kbOff, 0, 0); }
+
+/* ---------------- site captures for the fly-through ---------------- */
+const SH = [ // [image, start, end, label, pan from (y fraction), pan to]
+  ['t-hero', 8.5, 9.2, 'HOME', .1, -.1], ['t-marquee', 9.2, 9.85, 'SERVICES', .12, -.08], ['t-folders', 9.85, 10.55, 'WORK', -.1, .1],
+  ['t-folder-open', 10.55, 11.2, 'WORK', .1, -.12], ['t-folder-open2', 11.2, 11.85, 'WORK', -.08, .12], ['t-services', 11.85, 12.55, 'SERVICES', .12, -.1],
+  ['t-process', 12.55, 13.25, 'PROCESS', -.1, .1], ['t-contact', 13.25, 14.0, 'CONTACT', .12, -.08]];
+const IMG = {};
+
+/* ---------------- overlays ---------------- */
+function rotatePrompt(t) {
+  const a = seg(t, 6.95, 7.15) * (1 - seg(t, 8.42, 8.5)); if (a <= 0) return;
+  const r = E.io3(seg(t, 7.75, 8.25)) * -Math.PI / 2, cx = 540, cy = 960;
+  x.save(); x.globalAlpha = a; x.translate(cx, cy); x.rotate(r);
+  x.strokeStyle = C.ink; x.lineWidth = 3; x.beginPath(); x.roundRect(-150, -60, 64, 118, 12); x.stroke();
+  x.beginPath(); x.moveTo(-128, 44); x.lineTo(-108, 44); x.stroke();
+  x.globalAlpha = a * .5; x.beginPath(); x.moveTo(-54, -72); x.lineTo(-54, 72); x.stroke(); x.globalAlpha = a;
+  txt('PLEASE', -26, -26, { size: 30, weight: 500, ls: 4 }); txt('ROTATE', -26, 12, { size: 30, weight: 500, ls: 4 }); txt('YOUR PHONE', -26, 50, { size: 30, weight: 500, ls: 4 });
+  x.restore();
+}
+function label(n, s, a) { if (a <= 0) return; txt(`[ ${n} ]`, 70, 150, { size: 26, weight: 500, col: C.orange, a, ls: 2 }); txt(s, 70 + tw(`[ ${n} ]`, 26, 500, 2) + 18, 150, { size: 26, weight: 400, a: a * .75, ls: 5 }); }
+function hud(t) {
+  // a thin camera frame: corner marks and a running counter, on through the whole teaser
+  const a = .55 * seg(t, .2, .8);
+  x.save(); x.globalAlpha = a; x.strokeStyle = C.ink; x.lineWidth = 2;
+  for (const [px, py, sx, sy] of [[50, 80, 1, 1], [1030, 80, -1, 1], [50, 1840, 1, -1], [1030, 1840, -1, -1]]) { x.beginPath(); x.moveTo(px, py + sy * 34); x.lineTo(px, py); x.lineTo(px + sx * 34, py); x.stroke(); }
+  x.restore();
+  const s = Math.floor(t), f = Math.floor((t % 1) * 60);
+  txt(`00:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`, 1010, 1810, { size: 22, weight: 400, a, align: 'right', ls: 3 });
+  if ((t * 2 | 0) % 2 === 0) { x.save(); x.globalAlpha = a; x.fillStyle = C.orange; x.beginPath(); x.arc(76, 1802, 7, 0, 7); x.fill(); x.restore(); }
+  txt('ALVEN STUDIO  ·  06.12', 94, 1810, { size: 22, weight: 400, a, ls: 3 });
+  x.save(); x.translate(1004, 130); x.rotate(Math.PI / 2); txt('ALVEN STUDIO', 0, 0, { size: 22, weight: 400, a: a * .9, ls: 6 }); x.restore();
+}
+/* COMING SOON with letters hidden behind blocks that flicker on the beat, then the date */
+const W1 = 'COMING', W2 = 'SOON';
+const MASKS = [[[2], [1, 2]], [[4], [2]], [[1, 4], [0]], [[3], [1, 3]], [[0, 5], [2]], [[2], [1]], [[], []]];
+function comingSoon(t) {
+  t -= 1.5;   /* the countdown now sits before this block */
+  const a = seg(t, 14.0, 14.12); if (a <= 0) return;
+  const beat = cl(Math.floor((t - 14.0) / .5), 0, MASKS.length - 1), m = t > 17.0 ? [[], []] : MASKS[beat];
+  const out = E.io3(seg(t, 16.0, 16.5));
+  const sz = 196, y1 = 900, y2 = y1 + sz * .98;
+  [[W1, y1, 0], [W2, y2, 1]].forEach(([w, y, li]) => {
+    const tot = tw(w, sz, 600, -4); let px = 540 - tot / 2;
+    for (let i = 0; i < w.length; i++) {
+      const ch = w[i], cw = tw(ch, sz, 600, -4), hid = m[li].includes(i);
+      const ry = y - lerp(0, 360, out) * (li ? -1 : 1);
+      if (hid) { x.save(); x.globalAlpha = a * (1 - out); x.fillStyle = (beat + i) % 3 === 0 ? C.teal : C.ink; x.beginPath(); x.roundRect(px + 6, ry - sz * .7, cw - 12, sz * .7, 18); x.fill(); x.restore(); }
+      else txt(ch, px, ry, { size: sz, weight: 600, ls: -4, a: a * (1 - out) });
+      px += cw;
+    }
+  });
+  // the date resolves between the two words as they part
+  const d = E.o3(seg(t, 16.2, 16.8));
+  if (d > 0) {
+    txt('06 . 12', 540, 1010 + (1 - d) * 30, { size: 210, fam: 'Instrument Serif', it: true, col: C.teal, a: d, align: 'center' });
+    txt('SUNDAY  ·  6 PM IST', 540, 1112, { size: 34, weight: 400, a: d * .9, align: 'center', ls: 8 });
+    const e = seg(t, 16.7, 17.2);
+    txt('Alven Studio', 540, 790, { size: 44, weight: 300, a: e, align: 'center', ls: 2 });
+    x.save(); x.globalAlpha = e * .5; x.strokeStyle = C.ink; x.lineWidth = 1.5; x.beginPath(); x.moveTo(540 - 160 * e, 822); x.lineTo(540 + 160 * e, 822); x.stroke(); x.restore();
+    txt('A venture by AJ Groups', 540, 1250, { size: 30, weight: 300, a: e * .8, align: 'center', ls: 3 });
+    txt('ajgroups.co/alven', 540, 1330, { size: 30, weight: 400, col: C.teal, a: e * .9, align: 'center', ls: 2 });
+  }
+}
+
+
+/* the countdown (14 to 15.5 s): giant digits on their side, one accent colour, after the "Redlight" reference.
+   00:00:03, 02, 01 on the beat; the last pair rolls; square colons. */
+function countdown(t) {
+  if (t < 14.0 || t >= 15.5) return;
+  const b = Math.min(2, Math.floor((t - 14.0) / .5)), lt = (t - 14.0) - b * .5, roll = E.o5(seg(lt, 0, .16));
+  const inA = E.o5(seg(t, 14.0, 14.12)), out = E.iE(seg(t, 15.3, 15.5));
+  const SZ = 470, col = C.orange;
+  x.save(); x.translate(540, 960); x.rotate(Math.PI / 2); x.scale(1 + out * .35, 1 + out * .35); x.globalAlpha = inA * (1 - out);
+  x.font = `300 ${SZ}px Inter`; x.letterSpacing = '-10px'; x.textBaseline = 'middle'; x.fillStyle = col;
+  const pw = x.measureText('00').width, gap = 150, tot = pw * 3 + gap * 2, x0 = -tot / 2 + (1 - inA) * 120;
+  x.fillText('00', x0, 0); x.fillText('00', x0 + pw + gap, 0);
+  for (const cx of [x0 + pw + gap / 2, x0 + pw * 2 + gap * 1.5]) for (const cy of [-95, 95]) x.fillRect(cx - 26, cy - 26, 52, 52);
+  /* the last pair: the old number leaves upward, the new one arrives */
+  const lx = x0 + (pw + gap) * 2, now = '0' + (3 - b), prev = '0' + (4 - b);
+  x.save(); x.beginPath(); x.rect(lx - 20, -SZ * .62, pw + 40, SZ * 1.24); x.clip();
+  if (b > 0 && roll < 1) x.fillText(prev, lx, -roll * SZ * 1.1);
+  x.fillText(now, lx, (1 - (b > 0 ? roll : 1)) * SZ * 1.1);
+  x.restore(); x.restore();
+  /* the reference's small furniture: a label up the side, a second one lower down */
+  const a = inA * (1 - out);
+  x.save(); x.translate(152, 1220); x.rotate(Math.PI / 2); txt('ALVEN STUDIO', 0, 0, { size: 28, weight: 400, col, a, ls: 6 }); x.restore();
+  txt('Alven Studio', 120, 96, { size: 24, weight: 400, col, a: a * .9 });
+}
+
+/* ---------------- frame ---------------- */
+function render(t) {
+  t = cl(t, 0, DUR - 1e-4);
+  /* shot 1 (0 to 2.5 s): keyboard close-up, slow drift, shallow focus; letters of the name light up */
+  const s1 = t < 2.62;
+  const whip1 = E.iE(seg(t, 2.38, 2.6));
+  drawKeys(t, t < 2.7 ? TYPE1 : TYPE2.concat([['\n', 4.72]]));
+  if (s1) {
+    blit('kbB'); blit('kbS');
+    const dr = seg(t, 0, 2.6), sc = lerp(2.25, 2.55, dr);
+    sty($('kbA'), { display: 'block', opacity: seg(t, 0, .5), transform: `translate(-50%,-50%) translate(${lerp(260, -40, dr) - whip1 * 900}px,${lerp(140, 40, dr) + whip1 * 400}px) rotateX(50deg) rotateZ(-24deg) scale(${sc})`, width: '1560px', height: '620px', filter: whip1 > .02 ? `blur(${(whip1 * 26).toFixed(1)}px)` : 'none' });
+    sty($('kbB'), { filter: 'blur(7px)' });
+    sty($('kbS'), { WebkitMaskImage: 'linear-gradient(170deg,transparent 18%,#000 38%,#000 52%,transparent 72%)', maskImage: 'linear-gradient(170deg,transparent 18%,#000 38%,#000 52%,transparent 72%)' });
+  } else $('kbA').style.display = 'none';
+  /* shot 2 (2.6 to 7 s): the screen, tilted, with the keyboard soft below it; typing, enter, the site loads */
+  const s2 = t >= 2.5 && t < 7.0;
+  if (s2) {
+    blit('kbD2');
+    const p = seg(t, 2.5, 7.0), whip = 1 - E.oE(seg(t, 2.5, 2.8)), out = E.iE(seg(t, 6.75, 7.0));
+    sty($('scrW'), { display: 'block', width: '1600px', height: '1000px', opacity: 1 - out * .4, transform: `translate(-50%,-50%) translate(${whip * 700 + lerp(-55, -125, p)}px,${-90 - whip * 300 - out * 200}px) rotateY(${lerp(-24, -16, E.io3(p))}deg) rotateX(${lerp(9, 5, p)}deg) rotateZ(-5deg) scale(${lerp(1.3, 1.55, E.io3(p)) + out * .8})`, filter: whip > .02 || out > .02 ? `blur(${((whip + out) * 22).toFixed(1)}px)` : 'none' });
+    sty($('kbD'), { display: 'block', width: '1560px', height: '620px', transform: `translate(-50%,-50%) translate(${whip * 700 + lerp(-40, -120, p)}px,${720 - whip * 300 + out * 300}px) rotateX(62deg) rotateZ(-8deg) scale(${lerp(1.05, 1.25, p)})`, filter: `blur(${(9 + (whip + out) * 16).toFixed(1)}px) brightness(.8)`, opacity: 1 - out });
+    // typing in the search bar
+    const n = TYPE2.filter(([, tt]) => t >= tt).length; $('qt').textContent = QUERY.slice(0, n);
+    $('caret').style.opacity = ((t * 2.4 | 0) % 2 === 0 || (n > 0 && n < QUERY.length)) ? 1 : 0;
+    $('sugg').style.opacity = seg(t, 3.9, 4.15); $('sugg').style.transform = `translateY(${(1 - seg(t, 3.9, 4.15)) * -10}px)`;
+    $('s1').parentElement.style.background = t > 4.55 ? '#27403d' : '#1f2b2b';
+    $('addr').textContent = t >= 4.75 ? 'ajgroups.co/alven' : 'Search or type a web address';
+    // the page loads: blurred field, hairline ring, the orb, an empty box where the logo will be
+    const ld = seg(t, 4.78, 4.95); $('load').style.opacity = ld; $('srch').style.opacity = 1 - ld;
+    const pc = E.io3(seg(t, 4.95, 6.5)); $('arc').setAttribute('stroke-dashoffset', (1005 * (1 - pc)).toFixed(1)); $('lpct').textContent = String(Math.round(pc * 100)).padStart(3, '0') + ' %';
+    $('ring').style.transform = `rotate(${t * 40}deg)`; $('orb').style.transform = `translateY(${Math.sin(t * 3) * 6}px)`;
+    $('hero').style.opacity = seg(t, 6.45, 6.7);
+  } else { $('scrW').style.display = 'none'; $('kbD').style.display = 'none'; }
+  /* shot 3 (7 to 8.5 s): "please rotate your phone" over keyboard bokeh */
+  if (t >= 6.9 && t < 8.6) { blit('kbD2'); sty($('kbD'), { display: 'block', opacity: .55 * seg(t, 6.95, 7.2) * (1 - seg(t, 8.4, 8.5)), transform: `translate(-50%,-50%) translateY(${lerp(120, 40, seg(t, 7, 8.5))}px) rotateX(58deg) rotateZ(-20deg) scale(2.1)`, filter: 'blur(22px)' }); }
+  /* shot 4 (8.5 to 14 s): the real site, landscape, flown past on the beat; shot 5 (14 to 18 s) the blurred work behind COMING SOON */
+  const shots = [$('sh0'), $('sh1')]; shots.forEach(s => { s.style.opacity = 0; });
+  let k = SH.findIndex(s => t >= s[1] && t < s[2]);
+  if (k >= 0) {
+    const [im, a, b, , y0, y1] = SH[k], el = shots[k % 2], p = seg(t, a, b), win = 1 - E.oE(seg(t, a, a + .16));
+    if (el.dataset.im !== im) { el.firstChild.src = IMG[im].src; el.dataset.im = im; }
+    const dir = k % 2 ? -1 : 1;
+    sty(el, { opacity: 1, transform: `rotate(-90deg) translate(${(lerp(y0, y1, p) * 1350) + win * dir * 900}px,${dir * 30}px) rotateX(${dir * 10}deg) rotateY(${-dir * 8}deg) scale(${lerp(.92, .98, p)})`, filter: win > .02 ? `blur(${(win * 20).toFixed(1)}px) brightness(${1 + win * .4})` : 'none' });
+  }
+  if (t >= 15.5) {
+    const el = shots[0]; if (el.dataset.im !== 't-folders') { el.firstChild.src = IMG['t-folders'].src; el.dataset.im = 't-folders'; }
+    const p = seg(t, 15.5, 20), inn = 1 - E.oE(seg(t, 15.5, 15.75));
+    sty(el, { opacity: 1, transform: `rotate(-90deg) translate(${lerp(.1, -.1, p) * 1350}px,0) rotateX(8deg) rotateY(-6deg) scale(${lerp(1.02, 1.1, p)})`, filter: `blur(${(16 + inn * 20).toFixed(1)}px) brightness(${.4 - seg(t, 17.5, 18.1) * .08}) saturate(.22)` });
+  }
+  /* overlay */
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
+  // a flash on the cut into the site
+  const fl = 1 - seg(t, 8.5, 8.75); if (t >= 8.5 && fl > 0) { x.save(); x.globalAlpha = fl * .55; x.fillStyle = C.ink; x.fillRect(0, 0, W, H); x.restore(); }
+  rotatePrompt(t);
+  if (k >= 0) label(String(k + 1).padStart(2, '0'), SH[k][3], seg(t, SH[k][1] + .05, SH[k][1] + .15));
+  countdown(t); comingSoon(t); hud(t);
+  // vignette
+  const g = x.createRadialGradient(540, 960, 500, 540, 960, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.55)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+}
+
+/* ---------------- boot ---------------- */
+const load = s => new Promise((res, rej) => { const i = new Image(); i.onload = () => i.decode().then(() => res(i), () => res(i)); i.onerror = rej; i.src = s; });
+(async () => {
+  const names = SH.map(s => s[0]);
+  const ims = await Promise.all(names.map(n => load('img/' + n + '.jpg'))); names.forEach((n, i) => { IMG[n] = ims[i]; });
+  $('lbg').src = IMG['t-hero'].src; $('hero').src = IMG['t-hero'].src;
+  await Promise.all(['300 40px Inter', '400 40px Inter', '500 40px Inter', '600 40px Inter', 'italic 400 40px "Instrument Serif"'].map(f => document.fonts.load(f)));
+  window.__render = render; window.__dur = DUR; window.__built = true;
+  if (REC) { render(0); return; }
+  const st = $('st'), fit = () => { const s = Math.min(innerWidth / W, (innerHeight - 40) / H); st.style.transform = `scale(${s})`; }; fit(); addEventListener('resize', fit);
+  const sc = $('sc'), tt = $('tt'), pp = $('pp'); let T0 = performance.now() - (parseFloat(Q.get('t')) || 0) * 1000, playing = !Q.has('t');
+  pp.onclick = () => { playing = !playing; pp.textContent = playing ? 'pause' : 'play'; T0 = performance.now() - sc.value * 1000; };
+  sc.oninput = () => { T0 = performance.now() - sc.value * 1000; if (!playing) { render(+sc.value); tt.textContent = (+sc.value).toFixed(2); } };
+  const loop = () => { if (playing) { const t = ((performance.now() - T0) / 1000) % DUR; render(t); sc.value = t; tt.textContent = t.toFixed(2); } requestAnimationFrame(loop); };
+  if (!playing) { render(+Q.get('t')); sc.value = Q.get('t'); pp.textContent = 'play'; }
+  loop();
+})().catch(e => { console.error('boot failed', e); });
+</script>
+</body>
+</html>

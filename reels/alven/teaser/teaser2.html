@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Alven Studio · teaser v2</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:'Inter';font-weight:200 600;src:url(../../../assets/fonts/inter-variable.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;src:url(../../../assets/fonts/instrumentserif-italic-400.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;src:url(../../../assets/fonts/instrumentserif-normal-400.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-weight:400;src:url(fonts/DMMono-Regular.ttf) format('truetype')}
+@font-face{font-family:'DM Mono';font-weight:300;src:url(fonts/DMMono-Light.ttf) format('truetype')}
+html,body{margin:0;background:#000;overflow:hidden}
+#st{position:relative;width:1080px;height:1920px;overflow:hidden;background:#000;transform-origin:0 0}
+#gl,#ov{position:absolute;left:0;top:0;width:1080px;height:1920px;display:block}
+#ui{position:fixed;left:8px;bottom:8px;font:12px system-ui;color:#9aa;z-index:9}#ui input{width:300px;vertical-align:middle}
+body.rec #ui{display:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="st"><canvas id="gl" width="1080" height="1920"></canvas><canvas id="ov" width="1080" height="1920"></canvas></div>
+<div id="ui"><button id="pp">pause</button> <input id="sc" type="range" min="0" max="20" step=".01"> <span id="tt"></span></div>
+<script type="module">
+/* Alven Studio teaser v2. 1080x1920, 20 s at 120 bpm. No website content and no logo.
+   0-3 s a 3D backlit keyboard (three.js: rounded keycaps, metal deck, light bleeding under the keys, lens blur, bloom),
+   then type on black: a typewriter line, hairline strikes around "Ready to be seen?", a white flash, the name,
+   words built on the beat over drifting dust, the orb in an empty logo box with three construction lines, a typewriter ending.
+   Everything is set from render(t), so it can be recorded frame by frame. */
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+const W = 1080, H = 1920, DUR = 20, $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search), REC = Q.has('rec'); if (REC) document.body.classList.add('rec');
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, seg = (t, a, b) => cl((t - a) / (b - a));
+const E = { o2: v => 1 - (1 - v) ** 2, o3: v => 1 - (1 - v) ** 3, o5: v => 1 - (1 - v) ** 5, i3: v => v * v * v, io3: v => v < .5 ? 4 * v * v * v : 1 - (-2 * v + 2) ** 3 / 2, iE: v => v <= 0 ? 0 : 2 ** (10 * v - 10), oE: v => v >= 1 ? 1 : 1 - 2 ** (-10 * v) };
+const C = { ink: '#eef6f3', teal: '#5fe0cd', orange: '#ff7a45' };
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+/* ============================== the keyboard (three.js) ============================== */
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95; renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020303);
+const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .22;
+const cam = new THREE.PerspectiveCamera(34, W / H, .05, 100);
+
+/* layout in key units (1 = one keycap) */
+const ROWS = [['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', ['delete', 1.55]], [['tab', 1.55], 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', ['\\', 1]], [['caps', 1.85], 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", ['return', 1.7]], [['shift', 2.35], 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', ['shift', 2.35]], [['fn', 1], ['control', 1.1], ['option', 1.1], ['cmd', 1.35], ['', 5.3], ['cmd', 1.35], ['option', 1.1], ['◂', 1], ['▾', 1], ['▸', 1]]];
+const G = .14, KEYS = [];
+ROWS.forEach((r, ri) => { let x = 0; r.forEach(k => { const [lab, w] = Array.isArray(k) ? k : [k, 1]; KEYS.push({ lab, w, x: x + w / 2, z: ri * (1 + G) }); x += w + G; }); });
+const KW = Math.max(...KEYS.map(k => k.x + k.w / 2)), KD = 5 * (1 + G) - G;
+KEYS.forEach(k => { k.x -= KW / 2; k.z -= KD / 2; });
+
+const deckMat = new THREE.MeshPhysicalMaterial({ color: 0x1a1e20, metalness: .9, roughness: .38, clearcoat: .15, clearcoatRoughness: .5 });
+const deck = new THREE.Mesh(new RoundedBoxGeometry(KW + 1.2, .5, KD + 1.2, 6, .22), deckMat); deck.position.y = -.25; scene.add(deck);
+/* each key sits in a dark well; light leaks from the well around the cap */
+const wellMat = new THREE.MeshStandardMaterial({ color: 0x050707, roughness: .9 });
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const r = g.createRadialGradient(64, 64, 10, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.55, 'rgba(255,255,255,.55)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(c); })();
+const capGeo = {}, capMat = new THREE.MeshPhysicalMaterial({ color: 0x08090a, roughness: .62, metalness: 0, clearcoat: .12, clearcoatRoughness: .7 });
+function legendTex(lab) {
+  const c = document.createElement('canvas'), wide = lab.length > 1; c.width = 256; c.height = 256; const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.textBaseline = 'middle';
+  if (!lab) return null;
+  if (wide) { g.font = '500 40px Inter'; g.textAlign = 'left'; g.fillText(lab, 30, 196); }
+  else { g.font = '500 92px Inter'; g.textAlign = 'center'; g.fillText(lab, 128, 128); }
+  const t = new THREE.CanvasTexture(c); t.anisotropy = 8; t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const keyObjs = [];
+function buildKeys() {
+  for (const k of KEYS) {
+    const w = k.w - .02, key = `${w.toFixed(2)}`;
+    capGeo[key] = capGeo[key] || new RoundedBoxGeometry(w * .94, .42, .94, 5, .11);
+    const grp = new THREE.Group(); grp.position.set(k.x, 0, k.z); scene.add(grp);
+    const well = new THREE.Mesh(new THREE.PlaneGeometry(w + .1, 1.1), wellMat); well.rotation.x = -Math.PI / 2; well.position.y = .002; grp.add(well);
+    const glowM = new THREE.MeshBasicMaterial({ map: glowTex, color: new THREE.Color(0x5fe0cd), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: .1 });
+    const glow = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.02 + .16, 1.16), glowM); glow.rotation.x = -Math.PI / 2; glow.position.y = .01; grp.add(glow);
+    const cap = new THREE.Mesh(capGeo[key], capMat); cap.position.y = .27; grp.add(cap);
+    const tex = legendTex(k.lab); let leg = null;
+    if (tex) { leg = new THREE.Mesh(new THREE.PlaneGeometry(w * .94 * (k.lab.length > 1 ? 1 : 1) * (k.w > 1 ? 1 : 1), .94 * (k.w > 1 ? .94 / (w * .94) * w * .94 / .94 : 1)), new THREE.MeshBasicMaterial({ map: tex, transparent: true, color: new THREE.Color(0xc8fff2).multiplyScalar(1.4), toneMapped: false, depthWrite: false })); leg.rotation.x = -Math.PI / 2; leg.position.y = .482; if (k.w > 1) { leg.scale.set(1, 1, 1); leg.geometry = new THREE.PlaneGeometry(.94, .94); leg.position.x = -(w * .94 - .94) / 2; } cap.add(leg); leg.position.y = .211; }
+    keyObjs.push({ k, grp, cap, glow, leg });
+  }
+}
+/* the light: a dim cool key light from above, a faint rim from behind, the keyboard's own glow does the rest */
+scene.add(new THREE.AmbientLight(0x0a1414, .5));
+const key = new THREE.DirectionalLight(0xbfe9ff, .55); key.position.set(-4, 7, 5); scene.add(key);
+const rim = new THREE.DirectionalLight(0xd8e6f0, .4); rim.position.set(6, 2, -8); scene.add(rim);
+const under = new THREE.PointLight(0x5fe0cd, .35, 5, 2); under.position.set(0, .4, 0); scene.add(under);
+
+const composer = new EffectComposer(renderer); composer.setPixelRatio(1); composer.setSize(W, H);
+composer.addPass(new RenderPass(scene, cam));
+const bokeh = new BokehPass(scene, cam, { focus: 6, aperture: .006, maxblur: .012 }); composer.addPass(bokeh);
+const bloom = new UnrealBloomPass(new THREE.Vector2(W / 2, H / 2), .85, .55, .72); composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+/* typing: A L V E N, one key per beat-ish, each key dips and glows */
+const PRESS = [['A', .55], ['L', 1.0], ['V', 1.45], ['E', 1.9], ['N', 2.35]];
+const kOf = l => keyObjs.find(o => o.k.lab === l);
+const camPath = t => { /* a slow oblique glide across the board, low and close */
+  const p = E.io3(seg(t, 0, 3.0));
+  const pos = new THREE.Vector3(lerp(-7.4, -4.6, p), lerp(5.6, 5.0, p), lerp(5.4, 4.9, p));
+  const tgt = new THREE.Vector3(lerp(-1.6, 1.4, p), -.1, lerp(-.6, -.2, p));
+  return { pos, tgt };
+};
+function render3D(t) {
+  for (const o of keyObjs) {
+    let pr = 0; for (const [l, tt] of PRESS) if (o.k.lab === l) { const d = t - tt; if (d >= 0 && d < .55) pr = Math.max(pr, d < .07 ? d / .07 : Math.max(0, 1 - (d - .07) / .48)); }
+    o.cap.position.y = .27 - pr * .1; o.glow.material.opacity = .1 + pr * .45; if (o.leg) o.leg.material.color.setRGB(.78 + pr * .9, 1 + pr * .9, .95 + pr * .9).multiplyScalar(1.25);
+  }
+  const { pos, tgt } = camPath(t); cam.position.copy(pos); cam.lookAt(tgt); cam.rotateZ(-.2);
+  /* rack focus: follows the key being pressed */
+  let fk = PRESS[0]; for (const pk of PRESS) if (t >= pk[1] - .25) fk = pk;
+  const fo = kOf(fk[0]); const fd = fo ? cam.position.distanceTo(new THREE.Vector3(fo.k.x, .3, fo.k.z)) : 5;
+  bokeh.uniforms.focus.value = lerp(bokeh.uniforms.focus.value || fd, fd, .18) ; bokeh.uniforms.focus.value = fd; bokeh.uniforms.aperture.value = .0042;
+  renderer.toneMappingExposure = lerp(0, .95, E.o3(seg(t, 0, .6))) * (1 - E.iE(seg(t, 2.8, 3.0)));
+  composer.render();
+}
+
+/* ============================== the type (2D overlay) ============================== */
+const ov = $('ov'), x = ov.getContext('2d');
+function txt(s, px, py, { size = 30, weight = 400, fam = 'Inter', it = false, col = C.ink, a = 1, align = 'left', ls = 0, glow = 0, blur = 0 } = {}) {
+  if (a <= 0 || !s) return; x.save(); x.font = `${it ? 'italic ' : ''}${weight} ${size}px "${fam}"`; x.letterSpacing = ls + 'px'; x.textAlign = align; x.textBaseline = 'alphabetic';
+  x.globalAlpha *= a; x.fillStyle = col; if (blur > .3) x.filter = `blur(${blur.toFixed(1)}px)`; if (glow) { x.shadowColor = col; x.shadowBlur = glow; x.fillText(s, px, py); x.shadowBlur = glow * .4; } x.fillText(s, px, py); x.restore();
+}
+function tw(s, size, weight = 400, fam = 'Inter', it = false, ls = 0) { x.save(); x.font = `${it ? 'italic ' : ''}${weight} ${size}px "${fam}"`; x.letterSpacing = ls + 'px'; const m = x.measureText(s).width; x.restore(); return m; }
+/* a word arriving: blurred, slightly low and wide, then sharp */
+function word(s, px, py, t0, o) { const p = E.o3(seg(T, t0, t0 + .5)); if (p <= 0) return; txt(s, px, py + (1 - p) * 26, { ...o, a: (o.a ?? 1) * p, blur: (1 - p) * 14, ls: (o.ls ?? 0) + (1 - p) * 8 }); }
+let T = 0;
+
+/* drifting dust (our embers): teal and ivory motes, a few big soft ones out of focus */
+const DUST = Array.from({ length: 150 }, (_, i) => ({ x: hash(i) * W, y: hash(i + 300) * H, z: hash(i + 600), s: hash(i + 900), c: hash(i + 1200) < .35 }));
+function dust(t, a) {
+  if (a <= 0) return;
+  for (const d of DUST) {
+    const sp = 30 + d.z * 70, px = (d.x + Math.sin(t * .4 + d.s * 9) * 40 * d.z + t * 8 * (d.s - .5)) % W, py = ((d.y - t * sp) % H + H) % H;
+    const r = d.z > .9 ? 14 + d.s * 16 : 1.2 + d.z * 3.2, al = (d.z > .9 ? .07 : .25 + d.z * .5) * a * (.6 + .4 * Math.sin(t * 2 + d.s * 20));
+    const g = x.createRadialGradient(px, py, 0, px, py, r); const c = d.c ? '95,224,205' : '238,246,243';
+    g.addColorStop(0, `rgba(${c},${al})`); g.addColorStop(1, `rgba(${c},0)`); x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
+  }
+}
+/* soft haze, like the reference's smoke */
+function haze(t, a) {
+  if (a <= 0) return;
+  for (let i = 0; i < 5; i++) { const px = 540 + Math.sin(t * .15 + i * 2.1) * 420, py = 960 + Math.cos(t * .12 + i * 1.7) * 620, r = 520 + i * 70;
+    const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, `rgba(${i % 2 ? '40,70,68' : '30,40,44'},${.22 * a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+}
+/* the glass orb (as on the website), painted */
+function orb(px, py, r, a = 1) {
+  if (a <= 0) return; x.save(); x.globalAlpha = a;
+  let g = x.createRadialGradient(px - r * .3, py - r * .35, r * .05, px, py, r * 1.05); g.addColorStop(0, '#5a4580'); g.addColorStop(.45, '#271a44'); g.addColorStop(1, '#0a0816'); x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
+  g = x.createRadialGradient(px + r * .35, py + r * .5, 0, px + r * .35, py + r * .5, r * .9); g.addColorStop(0, 'rgba(95,224,205,.45)'); g.addColorStop(1, 'rgba(95,224,205,0)'); x.fillStyle = g; x.fill();
+  x.strokeStyle = 'rgba(255,255,255,.3)'; x.lineWidth = 2; x.stroke();
+  x.translate(px - r * .36, py - r * .4); x.rotate(-.6); x.scale(1, .62); g = x.createRadialGradient(0, 0, 0, 0, 0, r * .32); g.addColorStop(0, 'rgba(255,240,250,.95)'); g.addColorStop(1, 'rgba(255,190,225,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, r * .32, 0, 7); x.fill(); x.restore();
+}
+function handle(px, py, a, sz = 12) { if (a <= 0) return; x.save(); x.globalAlpha = a; x.fillStyle = C.ink; x.fillRect(px - sz / 2, py - sz / 2, sz, sz); x.strokeStyle = C.orange; x.lineWidth = 2.5; x.strokeRect(px - sz / 2, py - sz / 2, sz, sz); x.restore(); }
+/* a hairline that draws itself from a to b, with handles at its ends (the chalk strikes, in our blueprint language) */
+function strike(ax, ay, bx, by, p, a) { if (p <= 0 || a <= 0) return; const ex = lerp(ax, bx, p), ey = lerp(ay, by, p);
+  x.save(); x.globalAlpha = a; x.strokeStyle = 'rgba(238,246,243,.75)'; x.lineWidth = 2; x.beginPath(); x.moveTo(ax, ay); x.lineTo(ex, ey); x.stroke(); x.restore(); handle(ax, ay, a * .9, 10); if (p > .98) handle(bx, by, a * .9, 10); }
+/* the typewriter, with a block cursor */
+function typed(s, px, py, t0, cps, t, { size = 34, col = C.ink, a = 1, align = 'left', until = 1e9 } = {}) {
+  const n = Math.floor(cl((t - t0) * cps, 0, s.length)), str = s.slice(0, n); if (a <= 0 || t < t0 - .4) return;
+  const full = tw(s, size, 400, 'DM Mono'), x0 = align === 'center' ? px - full / 2 : px;
+  txt(str, x0, py, { size, fam: 'DM Mono', col, a });
+  if (t < until && (((t * 2.2) | 0) % 2 === 0 || (n > 0 && n < s.length))) { x.save(); x.globalAlpha = a; x.fillStyle = C.teal; x.fillRect(x0 + tw(str, size, 400, 'DM Mono') + 4, py - size * .78, size * .55, size * .95); x.restore(); }
+}
+function hud(t, a) {
+  if (a <= 0) return; x.save(); x.globalAlpha = a * .5; x.strokeStyle = C.ink; x.lineWidth = 1.6;
+  for (const [px, py, sx, sy] of [[50, 80, 1, 1], [1030, 80, -1, 1], [50, 1840, 1, -1], [1030, 1840, -1, -1]]) { x.beginPath(); x.moveTo(px - sx * 0 - 0, py); x.lineTo(px + sx * 30, py); x.moveTo(px, py); x.lineTo(px, py + sy * 30); x.stroke(); }
+  x.restore();
+  const s = Math.floor(t), f = Math.floor((t % 1) * 60);
+  txt(`00:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`, 1010, 1812, { size: 20, fam: 'DM Mono', a: a * .5, align: 'right', ls: 2 });
+  txt('ALVEN STUDIO · 06.12', 70, 1812, { size: 20, fam: 'DM Mono', a: a * .5, ls: 2 });
+}
+
+/* ============================== frame ============================== */
+function render(t) {
+  t = cl(t, 0, DUR - 1e-4); T = t;
+  const kb = t < 3.0; $('gl').style.visibility = kb ? 'visible' : 'hidden'; if (kb) render3D(t);
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.filter = 'none'; x.globalAlpha = 1;
+  if (!kb) { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); }
+
+  /* 3 to 5 s: a typewriter line on black */
+  if (t >= 3.0 && t < 5.1) typed('> something is being drawn', 90, 980, 3.25, 18, t, { size: 46, a: 1 - seg(t, 4.85, 5.05) });
+
+  /* 5 to 6.5 s: hairline strikes slash in around "Ready to be seen?" */
+  if (t >= 5.0 && t < 6.75) {
+    const a = 1 - seg(t, 6.45, 6.7);
+    haze(t, .5 * a);
+    const S = [[90, 640, 1000, 560, 5.0], [140, 700, 960, 820, 5.08], [60, 1300, 980, 1210, 5.16], [180, 1360, 1040, 1420, 5.24], [300, 520, 210, 860, 5.32], [800, 1180, 910, 1460, 5.4]];
+    for (const [ax, ay, bx, by, d] of S) strike(ax, ay, bx, by, E.o5(seg(t, d, d + .22)), a);
+    word('Ready to be', 540, 940, 5.2, { size: 74, weight: 300, align: 'center', a: a, glow: 18 });
+    word('seen?', 540, 1110, 5.45, { size: 190, fam: 'Instrument Serif', it: true, col: C.teal, align: 'center', a: a, glow: 40 });
+  }
+  /* 6.45 to 6.8 s: a soft white wipe */
+  if (t >= 6.4 && t < 6.95) { const p = seg(t, 6.4, 6.95), cx = lerp(-700, 1800, E.io3(p)); const g = x.createLinearGradient(cx - 700, 0, cx + 700, 0);
+    g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(.5, `rgba(255,255,255,${.95 * Math.sin(p * Math.PI)})`); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+
+  /* 6.7 to 8.4 s: the name, glowing, slow push in */
+  if (t >= 6.6 && t < 8.5) {
+    const a = 1 - seg(t, 8.1, 8.4), s = lerp(1, 1.08, seg(t, 6.6, 8.4));
+    haze(t, .7 * a); dust(t, .6 * a * seg(t, 6.7, 7.3));
+    x.save(); x.translate(540, 960); x.scale(s, s); x.translate(-540, -960);
+    word('Alven Studio', 540, 1000, 6.72, { size: 132, weight: 300, align: 'center', a, glow: 34, ls: -2 });
+    x.restore();
+  }
+  /* 8.5 to 14 s: the line built word by word on the beat */
+  if (t >= 8.45 && t < 14.0) {
+    const a = 1 - seg(t, 13.6, 13.95), dr = seg(t, 8.5, 14) * 30;
+    haze(t, .8 * a); dust(t, a);
+    x.save(); x.translate(0, -dr);
+    word('is', 214, 800, 8.5, { size: 48, weight: 300, a, glow: 10 });
+    word('drawing', 196, 990, 9.0, { size: 230, fam: 'Instrument Serif', a, glow: 26 });
+    word('something', 222, 1066, 10.0, { size: 48, weight: 300, a, glow: 10 });
+    word('worth', 884, 1230, 11.0, { size: 200, fam: 'Instrument Serif', it: true, col: C.teal, align: 'right', a, glow: 34 });
+    word('seeing', 884, 1410, 11.5, { size: 200, fam: 'Instrument Serif', it: true, col: C.teal, align: 'right', a, glow: 34 });
+    x.restore();
+  }
+  /* 14 to 15.5 s: the orb in an empty logo box; one construction line per beat; 03 02 01 */
+  if (t >= 13.95 && t < 15.55) {
+    const a = seg(t, 13.95, 14.1) * (1 - seg(t, 15.35, 15.55)), bx = 200, by = 800, bw = 680, bh = 290;
+    dust(t, .5 * a);
+    x.save(); x.globalAlpha = a; x.setLineDash([10, 9]); x.strokeStyle = 'rgba(238,246,243,.6)'; x.lineWidth = 2; x.strokeRect(bx, by, bw, bh); x.restore();
+    handle(bx, by, a); handle(bx + bw, by + bh, a);
+    orb(bx + 230, by + 210, 50 + Math.sin(t * 3) * 2, a);
+    const L = [[0, by + 210, W, by + 210, 14.0], [bx - 80, by + bh + 120, bx + bw + 60, by - 120, 14.5]];
+    x.save(); x.globalAlpha = a; x.strokeStyle = 'rgba(95,224,205,.8)'; x.lineWidth = 1.6;
+    for (const [ax, ay, cx2, cy2, d] of L) { const p = E.o5(seg(t, d, d + .3)); if (p > 0) { x.beginPath(); x.moveTo(ax, ay); x.lineTo(lerp(ax, cx2, p), lerp(ay, cy2, p)); x.stroke(); } }
+    const pc = E.o5(seg(t, 15.0, 15.35)); if (pc > 0) { x.beginPath(); x.arc(bx + 230, by + 210, 130, -Math.PI / 2, -Math.PI / 2 + pc * Math.PI * 2); x.stroke(); }
+    x.restore();
+    const n = t < 14.5 ? '03' : t < 15.0 ? '02' : '01';
+    txt(n, bx + bw, by - 30, { size: 48, fam: 'DM Mono', col: C.orange, a, align: 'right' });
+    txt('drawing', bx, by - 30, { size: 28, fam: 'DM Mono', a: a * .6, ls: 3 });
+  }
+  /* 15.5 to 20 s: the typewriter ending, then the date */
+  if (t >= 15.5) {
+    dust(t, .35 * seg(t, 17.2, 18));
+    typed('Alven Studio is drawing', 540, 850, 15.65, 22, t, { size: 46, align: 'center', a: 1, until: 16.8 });
+    if (t > 16.75) typed('something new.', 540, 920, 16.8, 20, t, { size: 46, align: 'center', col: C.teal });
+    const d = E.o3(seg(t, 17.7, 18.3));
+    word('COMING SOON', 540, 700, 17.55, { size: 92, weight: 300, align: 'center', ls: 16, glow: 24 });
+    word('06 . 12', 540, 1130, 17.7, { size: 200, fam: 'Instrument Serif', it: true, col: C.teal, align: 'center', glow: 30 });
+    txt('SUNDAY  ·  6 PM IST', 540, 1214, { size: 30, fam: 'DM Mono', a: d * .9, align: 'center', ls: 6 });
+    const e = seg(t, 18.4, 18.9);
+    txt('A venture by AJ Groups', 540, 1330, { size: 30, weight: 300, a: e * .8, align: 'center', ls: 3 });
+    txt('ajgroups.co/alven', 540, 1390, { size: 30, fam: 'DM Mono', col: C.teal, a: e * .9, align: 'center', ls: 1 });
+  }
+  hud(t, seg(t, 3.0, 3.4));
+  /* film grain and a vignette over everything */
+  const vg = x.createRadialGradient(540, 960, 380, 540, 960, 1220); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.6)'); x.fillStyle = vg; x.fillRect(0, 0, W, H);
+  x.save(); x.globalAlpha = .035; x.drawImage(GRAIN[(t * 24 | 0) % GRAIN.length], 0, 0, W, H); x.restore();
+}
+const GRAIN = Array.from({ length: 6 }, (_, k) => { const c = document.createElement('canvas'); c.width = 540; c.height = 960; const g = c.getContext('2d'), d = g.createImageData(540, 960); for (let i = 0; i < d.data.length; i += 4) { const v = hash(i * .37 + k * 9.1) * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return c; });
+
+/* ============================== boot ============================== */
+(async () => {
+  await Promise.all(['300 40px Inter', '400 40px Inter', '500 40px Inter', 'italic 400 40px "Instrument Serif"', '400 40px "Instrument Serif"', '400 40px "DM Mono"'].map(f => document.fonts.load(f)));
+  buildKeys();
+  window.__render = render; window.__dur = DUR; window.__built = true;
+  if (REC) { render(0); return; }
+  const st = $('st'), fit = () => { const s = Math.min(innerWidth / W, (innerHeight - 40) / H); st.style.transform = `scale(${s})`; }; fit(); addEventListener('resize', fit);
+  const sc = $('sc'), tt = $('tt'), pp = $('pp'); let T0 = performance.now() - (parseFloat(Q.get('t')) || 0) * 1000, playing = !Q.has('t');
+  pp.onclick = () => { playing = !playing; pp.textContent = playing ? 'pause' : 'play'; T0 = performance.now() - sc.value * 1000; };
+  sc.oninput = () => { T0 = performance.now() - sc.value * 1000; if (!playing) { render(+sc.value); tt.textContent = (+sc.value).toFixed(2); } };
+  const loop = () => { if (playing) { const t = ((performance.now() - T0) / 1000) % DUR; render(t); sc.value = t; tt.textContent = t.toFixed(2); } requestAnimationFrame(loop); };
+  if (!playing) { render(+Q.get('t')); sc.value = Q.get('t'); pp.textContent = 'play'; }
+  loop();
+})().catch(e => console.error('boot failed', e));
+</script>
+</body>
+</html>
