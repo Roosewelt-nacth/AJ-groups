@@ -1,5 +1,5 @@
 /* Alven Studio, selected work: the work stream (after a portfolio-site reference video) and a project viewer.
-   1. Hold: when the section comes near, the stage holds on screen and loads the five cover images, with a counter.
+   1. Hold: when the section comes near, the stage holds on screen and loads the cover images, with a counter.
    2. Rise: once they are in, the covers rise from one stack straight into the stream (the opening collage in work-open.js plays the burst).
    3. Stream: scrolling carries each project up through the stage on its own coloured plate: it rises lying back,
       stands upright in the middle, then tips away; the giant outlined name, counter and details follow.
@@ -20,11 +20,7 @@
       line: 'A fine-line monogram for a bakery, paired with an elegant serif and a cream-and-cocoa palette that feels as soft as the bakes.',
       del: ['Logo & wordmark', 'Colour palette', 'Business cards', 'Seal', 'Tags'], note: '',
       g: [['bunbun-1', 1600, 1196, 'Logo'], ['bunbun-2', 1600, 1125, 'Business cards'], ['bunbun-3', 1492, 1188, 'Palette'], ['bunbun-4', 1600, 977, 'Seal'], ['bunbun-5', 1486, 1048, 'Tags']] },
-    { n: '04', kind: 'Self-initiated concept', name: 'Lay’s · Five Elements', tags: 'Packaging concept', pc: '#d42a22', cover: 'lays-3', fp: '55% 50%',
-      line: 'Five elements of nature, Air, Fire, Space, Earth and Water, stand for five Lay’s flavours, then unite in one assorted pack. Illustration and texture speak to children and teens.',
-      del: ['Air · Fire · Space', 'Earth · Water', 'Assorted pack'], note: 'Unofficial concept, not affiliated with Lay’s.',
-      g: [['lays-1', 1600, 1036, 'The range'], ['lays-2', 1054, 674, 'Air'], ['lays-3', 906, 676, 'Fire'], ['lays-4', 1056, 652, 'Water'], ['lays-5', 1038, 676, 'Space'], ['lays-6', 1054, 638, 'Earth'], ['lays-7', 1038, 676, 'Assorted']] },
-    { n: '05', kind: 'In-house identity', name: 'ALVEN Studio', tags: 'Monogram · Wordmark · Digital', pc: '#5fe0cd', cover: 'alven-1', fp: '40% 50%',
+    { n: '04', kind: 'In-house identity', name: 'ALVEN Studio', tags: 'Monogram · Wordmark · Digital', pc: '#5fe0cd', cover: 'alven-1', fp: '40% 50%',
       line: 'Our own mark: a connected letterform built as one continuous shape, with a wide, calm wordmark that leaves room to breathe.',
       del: ['Monogram', 'Wordmark', 'App icon', 'Digital applications'], note: '',
       g: [['alven-1', 1340, 860, 'Monogram in glass'], ['alven-2', 778, 860, 'Laptop'], ['alven-3', 688, 908, 'App icon']] }
@@ -41,7 +37,7 @@
     return '<button class="wc" type="button" data-p="' + i + '" style="--pc:' + w.pc + ';--fp:' + w.fp + '" aria-label="' + esc(w.name + ', ' + w.tags + '. Open the project') + '">' +
       '<span class="pl"></span><span class="ph"><img data-src="' + IMG + 'sm/' + w.cover + '.webp" alt="" decoding="async"></span></button>';
   }).join('');
-  big.innerHTML = WORK.map(function (w) { return '<span>' + esc(w.name.replace(' · Five Elements', '')) + '</span>'; }).join('');
+  big.innerHTML = WORK.map(function (w) { return '<span>' + esc(w.name) + '</span>'; }).join('');
   names.innerHTML = WORK.map(function (w) { return '<h3>' + esc(w.name) + '</h3>'; }).join('');
   ticks.innerHTML = WORK.map(function () { return '<i></i>'; }).join('');
   var cards = [].slice.call(deck.children), bigs = [].slice.call(big.children), hs = [].slice.call(names.children), tk = [].slice.call(ticks.children);
@@ -49,7 +45,7 @@
   /* ---------- 1. hold and load ---------- */
   var loaded = 0, ready = false, intro = -1, ldT = $('wsLdT'), ldB = ws.querySelector('.ws-ld i b');
   function loadAll() {
-    var done = 0, finish = function () { done++; loaded = done; ldT.textContent = 'Loading the work · ' + String(done).padStart(2, '0') + ' / ' + String(N).padStart(2, '0'); ldB.style.setProperty('--lp', done / N); if (done === N) setTimeout(go, 280); };
+    var done = 0, finish = function () { done++; loaded = done; ldB.style.setProperty('--lp', done / N); if (done === N) setTimeout(go, 280); };
     cards.forEach(function (c) {
       var im = c.querySelector('img'); im.src = im.getAttribute('data-src');
       (im.decode ? im.decode() : Promise.resolve()).then(finish, finish);
@@ -82,7 +78,7 @@
     bigs.forEach(function (b, k) { b.className = k === i ? 'on' : (k < i ? 'up' : ''); });
     hs.forEach(function (h, k) { h.className = k === i ? 'on' : (k < i ? 'up' : ''); });
     tk.forEach(function (t, k) { t.className = k === i ? 'on' : ''; });
-    $('wsN').textContent = w.n; $('wsK').textContent = w.kind + ' · ' + w.tags; $('wsL').textContent = w.line;
+    $('wsK').textContent = w.kind + ' · ' + w.tags; $('wsL').textContent = w.line;
     st.style.setProperty('--pc', w.pc);
   }
   function frame(now) {
@@ -118,8 +114,7 @@
   /* open a project: the card in the middle, or the button */
   cards.forEach(function (c, i) {
     c.addEventListener('click', function () {
-      if (!RM && i !== cur) { scrollToProject(i); return; }   /* a card above or below first comes to the middle */
-      view(i, c);
+      view(i, c);   /* every frame opens its project */
     });
   });
   $('wsGo').addEventListener('click', function () { view(Math.max(0, cur), this); });
@@ -133,9 +128,9 @@
   var pv = $('pv'), vcur = 0, back = null;
   function fill(i) {
     var w = WORK[i]; vcur = i;
-    $('pvK').textContent = w.n + ' · ' + w.kind; $('pvT').textContent = w.name; $('pvTg').textContent = w.tags; $('pvL').textContent = w.line;
+    $('pvK').textContent = w.kind; $('pvT').textContent = w.name; $('pvTg').textContent = w.tags; $('pvL').textContent = w.line;
     $('pvD').innerHTML = '<li><span>Deliverables</span><i>' + String(w.del.length).padStart(2, '0') + '</i></li>' + w.del.map(function (d, k) { return '<li><span>' + d + '</span><i>' + String(k + 1).padStart(2, '0') + '</i></li>'; }).join('');
-    $('pvN').textContent = w.note; $('pvC').textContent = 'PROJECT ' + w.n + ' / 05';
+    $('pvN').textContent = w.note; $('pvC').textContent = 'SELECTED WORK';
     var g = $('pvG'); g.innerHTML = w.g.map(function (im, k) {
       return '<figure style="--j:' + k + '"><img src="' + IMG + im[0] + '.webp" width="' + im[1] + '" height="' + im[2] + '" alt="' + w.name + ': ' + im[3] + '" decoding="async"' + (k > 1 ? ' loading="lazy"' : '') + '><figcaption>' + String(k + 1).padStart(2, '0') + ' · ' + im[3] + '</figcaption></figure>';
     }).join('');
@@ -146,6 +141,12 @@
     pv.classList.remove('on'); void pv.offsetWidth; pv.classList.add('on'); document.body.classList.add('pvon');
     setTimeout(function () { $('pvX').focus({ preventScroll: true }); }, 60);
   }
+  window.AlvenWork = { open: function (cover, from) { for (var k = 0; k < N; k++) if (cover.indexOf(WORK[k].cover.split('-')[0]) === 0) { view(k, from); return; } } };
+  /* the three studio cards open a project too */
+  [].forEach.call(document.querySelectorAll('.wb-c[data-k]'), function (c) {
+    c.addEventListener('click', function () { window.AlvenWork.open(c.getAttribute('data-k'), c); });
+    c.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); window.AlvenWork.open(c.getAttribute('data-k'), c); } });
+  });
   function close() { pv.classList.remove('on'); document.body.classList.remove('pvon'); if (back && back.focus) back.focus({ preventScroll: true }); }
   function step(d) { var i = (vcur + d + WORK.length) % WORK.length; pv.classList.remove('on'); void pv.offsetWidth; fill(i); pv.classList.add('on'); }
   $('pvX').addEventListener('click', close);

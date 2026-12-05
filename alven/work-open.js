@@ -24,20 +24,20 @@
     var SL = [
       [0, 0, 1.05, 1.2, 40, 'fullhouse-1', '46% 55%'],
       [-.86, -.05, .62, .7, -60, 'glavik-1', '50% 45%'],
-      [.08, -.76, .64, .36, -120, 'lays-1', '50% 50%'],
+      [.08, -.76, .64, .36, -120, 'bunbun-2', '50% 50%'],
       [.8, -.46, .6, .46, -90, 'bunbun-1', '32% 50%'],
       [.72, .2, .72, .72, 90, 'glavik-4', '50% 50%'],
       [-.52, .66, .74, .58, 110, 'alven-1', '40% 50%'],
-      [.3, .76, .42, .36, 140, 'lays-3', '55% 50%'],
+      [.3, .76, .42, .36, 140, 'glavik-3', '50% 30%'],
       [-.7, -.7, .38, .38, -150, 'fullhouse-3', '50% 50%'],
       [1.16, .64, .46, .34, -40, 'bunbun-4', '50% 50%']
     ];
     var N = SL.length;
     box.innerHTML = SL.map(function (s) {
-      return '<figure class="wo-c" style="--w:' + s[2] + ';--h:' + s[3] + '"><img data-src="' + IMG + 'sm/' + s[5] + '.webp" alt="" decoding="async" style="object-position:' + s[6] + '"></figure>';
+      return '<figure class="wo-c" tabindex="0" role="button" data-k="' + s[5] + '" aria-label="Open the project" style="--w:' + s[2] + ';--h:' + s[3] + '"><img data-src="' + IMG + 'sm/' + s[5] + '.webp" alt="" decoding="async" style="object-position:' + s[6] + '"></figure>';
     }).join('');
     var cards = [].slice.call(box.children), hero = $('woHero'), ru = $('woRu'), hint = $('woHint');
-    hint.textContent = matchMedia('(hover: hover)').matches ? 'Click the deck to shuffle' : 'Tap the deck to shuffle';
+    hint.textContent = matchMedia('(hover: hover)').matches ? 'Click a frame for the details' : 'Tap a frame for the details';
 
     var offDone = false, S = 1, lead = 0, ready = false, t0 = -1, seq = null, mx = 0, my = 0, tmx = 0, tmy = 0, raf = 0;
     if (RM) {   /* still: the collage laid out flat, the title under it */
@@ -116,8 +116,10 @@
       seq = FOLD.slice(); var fold = FOLD[0][2] + FOLD[0][3] * (N - 1) + FOLD[1][2] + FOLD[1][3] * (N - 1);
       t0 = now; kick(); setTimeout(function () { lead = (lead + 1) % N; }, fold - 80);
     }
-    box.addEventListener('click', shuffle);
-    box.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); shuffle(); } });
+    /* a click on a frame opens that project; a click between frames shuffles the deck */
+    var openFrame = function (f) { if (f && window.AlvenWork) window.AlvenWork.open(f.getAttribute('data-k'), f); };
+    box.addEventListener('click', function (e) { var f = e.target.closest('.wo-c'); if (f) openFrame(f); else shuffle(); });
+    box.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { var f = e.target.closest('.wo-c'); if (f) { e.preventDefault(); openFrame(f); } } });
     wo.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; mx = (e.clientX / innerWidth - .5) * 2; my = (e.clientY / innerHeight - .5) * 2; kick(); }, { passive: true });
     addEventListener('scroll', kick, { passive: true });
     addEventListener('resize', function () { measure(); kick(); });
@@ -147,7 +149,7 @@
     }
     rib.innerHTML = html;
     var ph = $('wbPh');
-    ph.addEventListener('click', function () { ph.classList.toggle('clear'); });
+    ph.addEventListener('pointerenter', function () { ph.classList.add('clear'); }); ph.addEventListener('pointerleave', function () { ph.classList.remove('clear'); });
   }
 
   /* the viewfinder over the mark */

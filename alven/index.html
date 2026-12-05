@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alven Studio | Digital marketing that gets seen</title>
 <link rel="icon" href="../assets/alven/favicon-32.png" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="../assets/alven/apple-touch-icon.png">
-<meta property="og:type" content="website"><meta property="og:title" content="Alven Studio · Coming soon, 06.12 · 6 PM IST"><meta property="og:description" content="Brand strategy, social campaigns, performance ads, content and branding. A venture by AJ Groups."><meta property="og:image" content="https://ajgroups.co/assets/alven/og-alven-teaser.jpg"><meta property="og:url" content="https://ajgroups.co/alven/"><meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Alven Studio is a digital marketing studio: brand strategy, social campaigns, performance ads, content and branding that make your brand easy to find.">
+<meta property="og:type" content="website"><meta property="og:title" content="Alven Studio · Coming soon, 06.12 · 6 PM IST"><meta property="og:description" content="Branding, social media management, digital marketing, content creation, product shoots and videography. A venture by AJ Groups."><meta property="og:image" content="https://ajgroups.co/assets/alven/og-alven-teaser.jpg"><meta property="og:url" content="https://ajgroups.co/alven/"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Alven Studio is a branding and digital marketing studio: branding, social media management, digital marketing, content creation, product shoots and videography that make your brand easy to find.">
 <meta name="theme-color" content="#050a0a">
 <link rel="preload" href="../assets/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/instrumentserif-italic-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -76,7 +76,7 @@ section.s{padding:clamp(80px,14vh,160px) var(--pad)}
 :root[data-theme="light"] .work{--board:#e2eae7;--paper:#212b29;--pink:#e9f0ed;--pmut:rgba(233,240,237,.55);--hair:rgba(10,22,18,.22)}
 /* the work stream (after a portfolio-site reference): the section holds on screen while the covers load,
    fans them out in 3D, then streams each project past on a coloured plate as you scroll; the giant name behind follows */
-.ws{position:relative;height:calc(var(--n,5) * 78vh + 100vh);margin-top:clamp(10px,2vw,30px)}
+.ws{position:relative;height:calc(var(--n,4) * 58vh + 100vh);margin-top:clamp(10px,2vw,30px)}
 .ws-st{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:1500px;perspective-origin:58% 46%;border-top:1px solid var(--line);border-bottom:1px solid var(--line);isolation:isolate}
 .ws-st::before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(60% 55% at 58% 50%,color-mix(in srgb,var(--pc,#5fe0cd) 18%,transparent),transparent 72%);transition:background .9s}
 .ws-big{position:absolute;inset:0;z-index:-1;display:grid;place-items:center;pointer-events:none;overflow:hidden}
@@ -108,7 +108,7 @@ section.s{padding:clamp(80px,14vh,160px) var(--pad)}
 .ws.ready .ws-ld{opacity:0;pointer-events:none}
 .ws-meta,.ws-ticks,.ws-hd{opacity:0;transition:opacity .8s .3s}.ws.live .ws-meta,.ws.live .ws-ticks,.ws.live .ws-hd{opacity:1}
 @media (max-width:900px){
- .ws{height:calc(var(--n,5) * 70vh + 100vh)}.ws-st{perspective-origin:50% 40%}
+ .ws{height:calc(var(--n,4) * 54vh + 100vh)}.ws-st{perspective-origin:50% 40%}
  .wc{left:50%;top:40%;--cw:min(80vw,460px)}
  .ws-meta{left:var(--pad);right:var(--pad);width:auto;bottom:calc(90px + env(safe-area-inset-bottom))}.ws-meta p{display:none}.ws-meta .k{margin:8px 0 12px}
  .ws-ticks{right:auto;left:50%;top:auto;bottom:calc(34px + env(safe-area-inset-bottom));transform:translateX(-50%);flex-direction:row}.ws-ticks i{width:2px;height:16px}.ws-ticks i.on{width:2px;height:30px}
@@ -119,7 +119,7 @@ section.s{padding:clamp(80px,14vh,160px) var(--pad)}
  .wc{position:relative;left:auto;top:auto;margin:0;width:auto;opacity:1!important;transform:none!important}.wc .pl{display:none}.ws-meta,.ws-ticks,.ws-big,.ws-ld,.ws-hd{display:none}
 }
 /* first half of the work: the opening collage, the title under it, the studio cards and the "#The-work" line */
-.wo{position:relative;height:230vh;margin:0 calc(var(--pad) * -1)}
+.wo{position:relative;height:175vh;margin:0 calc(var(--pad) * -1)}
 .wo-st{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;perspective:1400px;perspective-origin:50% 45%;isolation:isolate}
 .wo-st::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(75% 65% at 50% 46%,color-mix(in srgb,var(--bg) 80%,transparent),var(--bg) 80%);-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
 .wo-cl{position:absolute;inset:0;transform-style:preserve-3d;outline:none;cursor:pointer;--S:min(29vw,38vh)}
@@ -153,6 +153,7 @@ section.s{padding:clamp(80px,14vh,160px) var(--pad)}
 .wb-dots{position:absolute;left:0;right:0;bottom:0;width:100%;height:72%}
 .wb-tag{position:absolute;left:clamp(18px,1.8vw,28px);bottom:clamp(16px,1.6vw,24px);font-family:'Instrument Serif',Georgia,serif;font-size:clamp(20px,1.6vw,26px);z-index:2}
 .wb-ph{display:flex;flex-direction:column}
+.wb-c[data-k]{cursor:pointer;outline:0}.wb-c[data-k]:focus-visible{box-shadow:0 0 0 2px var(--teal)}
 .wb-rib{position:relative;flex:1;min-height:58%;overflow:hidden;display:flex}
 .wb-rib span{flex:1;height:100%;background-image:var(--img);background-size:var(--bs) 100%;background-position:var(--bx) 50%;filter:blur(1.6px) saturate(1.1);box-shadow:inset 6px 0 10px -6px rgba(255,255,255,.35),inset -8px 0 12px -8px rgba(0,0,0,.6);transition:background-position .9s cubic-bezier(.16,1,.3,1),filter .9s}
 .wb-ph:hover .wb-rib span,.wb-ph.clear .wb-rib span{background-position:var(--bc) 50%;filter:none}
@@ -173,7 +174,7 @@ section.s{padding:clamp(80px,14vh,160px) var(--pad)}
 .wh-ru{position:relative;height:10px;border-top:1px solid var(--line);margin-top:5px}.wh-ru i{position:absolute;top:-5px;width:1px;height:9px;background:var(--line)}.wh-ru i:nth-child(1){left:0}.wh-ru i:nth-child(2){left:25%}.wh-ru i:nth-child(3){left:50%}.wh-ru i:nth-child(4){left:75%}.wh-ru i:nth-child(5){left:100%}
 .wh span{justify-self:center;font-family:'Instrument Serif',Georgia,serif;font-size:clamp(40px,5.4vw,88px);line-height:1;letter-spacing:-.02em}
 @media (max-width:900px){
- .wo{height:200vh}.wo-cl{--S:min(35vw,27vh)}.wo-c{top:42%}
+ .wo{height:160vh}.wo-cl{--S:min(35vw,27vh)}.wo-c{top:42%}
  .wo-hero{top:42%}.wo-ru{top:72%}
  .wb-g{grid-template-columns:1fr}.wb-c{min-height:340px}.wb-fact{min-height:380px}
  .wb-ph{min-height:420px}
@@ -242,7 +243,7 @@ html.gated #gate{position:fixed;inset:0;z-index:100;display:grid;place-items:cen
 .more li{font-size:12px;line-height:1;padding:7px 11px;border:1px solid rgba(0,0,0,.28);border-radius:999px;color:var(--ink)}.more li:last-child{flex-basis:100%;border:0;border-top:1px solid rgba(0,0,0,.2);border-radius:0;padding:10px 0 0;margin-top:4px;display:flex;justify-content:space-between;font-size:13px;font-weight:400}
 .card:hover .more,.card.open .more,.card:focus-visible .more{max-height:130px;opacity:1;transform:none;margin-top:12px}
 .card:hover .n u,.card.open .n u{transform:translate(3px,-3px) rotate(0deg)}
-.card .n{display:flex;justify-content:space-between;font-size:12px;color:var(--acc);position:relative}.card .n u{text-decoration:none;color:var(--ink);transition:transform .4s}.card:hover .n u{transform:translate(3px,-3px)}
+.card .n{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);position:relative}.card .n u{text-decoration:none;color:var(--ink);transition:transform .4s}.card:hover .n u{transform:translate(3px,-3px)}
 .card h3{margin:0 0 8px;font-weight:300;font-size:clamp(22px,2.1vw,32px);letter-spacing:-.035em;line-height:1.05;position:relative}
 .card p{margin:0;font-size:13.5px;line-height:1.55;color:var(--mute);max-width:30ch;position:relative}
 /* process */
@@ -303,6 +304,37 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offse
 .card.rv.in{filter:none}
 @media (max-width:760px){.rv{transform:translateY(34px) scale(.98)}}
 @media (prefers-reduced-motion:reduce){.rv,.card.rv{filter:none;transition:none}}
+
+/* five services: three across, then two wide; each opens a sheet with everything included */
+.cards{grid-template-columns:repeat(6,1fr)}.card{grid-column:span 2;cursor:pointer;outline:0}.card:nth-child(n+4){grid-column:span 3}
+.card:focus-visible{box-shadow:inset 0 0 0 2px var(--teal)}
+.common{display:grid;grid-template-columns:minmax(160px,.5fr) 2fr;gap:var(--pad);align-items:baseline;padding:22px 0 0;margin-top:0}
+.common span,.sv-c span{font:400 10.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.common ul,.sv-c ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.common li,.sv-c li{font-size:12px;padding:7px 13px;border:1px solid var(--line);border-radius:999px}
+.sv{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,var(--bg) 94%,transparent);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s;overflow-y:auto;overscroll-behavior:contain}
+.sv.on{opacity:1;visibility:visible;transition:opacity .45s}
+.sv .x{position:absolute;right:clamp(16px,2vw,30px);top:22px;z-index:2}
+.sv-in{display:grid;grid-template-columns:minmax(260px,.75fr) 2fr;gap:clamp(24px,4vw,70px);padding:90px var(--pad) 60px;min-height:100%;align-items:start}
+.sv-l{position:sticky;top:90px;display:flex;flex-direction:column}
+.sv-l .k{font:400 11px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+.sv-l h3{margin:14px 0 12px;font-weight:300;font-size:clamp(34px,3.8vw,62px);letter-spacing:-.045em;line-height:.98}
+.sv-l p{margin:0 0 24px;font-size:clamp(14px,1.1vw,16px);line-height:1.65;color:var(--mute);max-width:40ch}
+.sv-l .send{align-self:start;margin:0 0 30px}
+.sv-c{display:grid;gap:12px;padding-top:20px;border-top:1px solid var(--line)}
+.sv-l .nav{display:flex;gap:8px;margin-top:26px;flex-wrap:wrap}
+.sv-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:34px clamp(20px,2.4vw,40px)}
+.sv-g h4{margin:0 0 6px;font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-style:italic;font-size:clamp(22px,1.8vw,28px);letter-spacing:-.01em}
+.sv-g ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.sv-g li{padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.35;display:flex;gap:12px;justify-content:space-between}
+.sv-g li i{font-style:normal;font:400 10.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute)}
+.sv-g>div{opacity:0;transform:translateY(26px);transition:opacity .6s,transform .8s cubic-bezier(.16,1,.3,1);transition-delay:calc(var(--j) * 60ms + .08s)}
+.sv.on .sv-g>div{opacity:1;transform:none}
+body.svon{overflow:hidden}
+@media (max-width:1100px){.cards{grid-template-columns:1fr 1fr}.card,.card:nth-child(n+4){grid-column:auto}.card:nth-child(5){grid-column:1/-1}}
+@media (max-width:900px){.sv-in{grid-template-columns:1fr;padding-top:76px}.sv-l{position:static}.common{grid-template-columns:1fr;gap:12px}}
+@media (max-width:620px){.cards{grid-template-columns:1fr}.card:nth-child(5){grid-column:auto}.sv-g{grid-template-columns:1fr;gap:26px}}
+@media (prefers-reduced-motion:reduce){.sv-g>div{transition:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
@@ -314,7 +346,6 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offse
 <div id="gate" role="region" aria-label="Alven Studio launches on 6 December at 6 PM IST">
   <i class="gc a"></i><i class="gc b"></i><i class="gc c"></i><i class="gc d"></i>
   <div class="gi">
-    <span class="gl">Alven Studio</span>
     <div class="gbox" aria-hidden="true"><i></i><span class="gorb"></span><i></i></div>
     <p class="gs">something is being drawn.</p>
     <h1>COMING SOON</h1>
@@ -343,64 +374,63 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offse
     </div>
     <i class="plus a"></i><i class="plus b"></i>
     <a class="cue" href="#services" aria-label="Scroll down"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><path id="cp" d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0"/></defs><text><textPath href="#cp">SCROLL DOWN · SCROLL DOWN · </textPath></text></svg></a>
-    <div class="cols"><div><b>Strategy</b>Brand and positioning</div><div><b>Social and content</b>Made for the feed</div><div><b>Ads and growth</b>Judged by what they return</div></div>
+    <div class="cols"><div><b>Branding</b>Identity, packaging and print</div><div><b>Social and content</b>Made for the feed</div><div><b>Marketing and shoots</b>Judged by what they return</div></div>
   </section>
-  <div class="mq" aria-hidden="true"><div><span>Strategy</span><i>○</i><span>Social</span><i>○</i><span>Performance ads</span><i>○</i><span>Content</span><i>○</i><span>Branding</span><i>○</i><span>Strategy</span><i>○</i><span>Social</span><i>○</i><span>Performance ads</span><i>○</i><span>Content</span><i>○</i><span>Branding</span><i>○</i></div></div>
+  <div class="mq" aria-hidden="true"><div><span>Branding</span><i>○</i><span>Social media</span><i>○</i><span>Digital marketing</span><i>○</i><span>Content</span><i>○</i><span>Product shoots</span><i>○</i><span>Branding</span><i>○</i><span>Social media</span><i>○</i><span>Digital marketing</span><i>○</i><span>Content</span><i>○</i><span>Product shoots</span><i>○</i></div></div>
 
   <section class="s work" id="work">
     <!-- first half of the work (after the portfolio reference): one card, a deck that turns edge-on and bursts into a collage, then the title under it -->
     <div class="wo" id="wo">
       <div class="wo-st">
-        <div class="wo-cl" id="woCl" role="button" tabindex="0" aria-label="Shuffle the work collage"></div>
+        <div class="wo-cl" id="woCl" aria-label="The work: open any frame for the project"></div>
         <div class="wo-hero" id="woHero">
-          <span class="lab">Selected work</span>
-          <h2 class="wo-t">Five projects, <em>one standard.</em></h2>
+          <h2 class="wo-t">Every project, <em>one standard.</em></h2>
           <p>Distinctive, thoughtful and cohesive brand identities, from the first sketch of a mark to the last label on the shelf.</p>
           <a class="wo-btn" href="#ws">See the work</a>
         </div>
         <div class="wo-ru" id="woRu" aria-hidden="true"><b></b><i></i><i></i><i></i><i></i><i></i><i></i><i></i><u></u><u></u></div>
-        <span class="wo-hint" id="woHint" aria-hidden="true">Tap the deck to shuffle</span>
+        <span class="wo-hint" id="woHint" aria-hidden="true">Tap a frame for the details</span>
       </div>
     </div>
     <!-- the studio in three cards -->
     <div class="wb" id="wb">
       <span class="wb-lab">(The studio)</span>
       <div class="wb-g">
-        <article class="wb-c wb-fact"><h3>A mark is 20% drawing, 80% <em>meaning.</em></h3><canvas class="wb-dots" id="wbDots" aria-hidden="true"></canvas><span class="wb-tag">#Fact</span></article>
-        <article class="wb-c wb-ph" id="wbPh"><div class="wb-rib" id="wbRib" aria-hidden="true"></div>
-          <dl><div><dt>Projects</dt><dd>05 shown</dd></div><div><dt>Focus</dt><dd>Identity · Packaging · Print</dd></div><div class="w"><dt>Process</dt><dd>From the first sketch to the shelf</dd></div></dl></article>
-        <article class="wb-c wb-vf" id="wbVf"><span class="wb-mk" aria-hidden="true"></span><span class="wb-fr" id="wbFr" aria-hidden="true"><i></i></span><h3>What is the point of a <em>mark?</em></h3></article>
+        <article class="wb-c wb-fact" data-k="fullhouse" tabindex="0" role="button" aria-label="A mark is 20% drawing, 80% meaning. Open the Full House project"><h3>A mark is 20% drawing, 80% <em>meaning.</em></h3><canvas class="wb-dots" id="wbDots" aria-hidden="true"></canvas><span class="wb-tag">#Fact</span></article>
+        <article class="wb-c wb-ph" id="wbPh" data-k="glavik" tabindex="0" role="button" aria-label="Open the Glavik Living project"><div class="wb-rib" id="wbRib" aria-hidden="true"></div>
+          <dl><div><dt>Craft</dt><dd>Mark · Voice · System</dd></div><div><dt>Focus</dt><dd>Identity · Packaging · Print</dd></div><div class="w"><dt>Process</dt><dd>From the first sketch to the shelf</dd></div></dl></article>
+        <article class="wb-c wb-vf" id="wbVf" data-k="alven" tabindex="0" role="button" aria-label="What is the point of a mark? Open the ALVEN Studio project"><span class="wb-mk" aria-hidden="true"></span><span class="wb-fr" id="wbFr" aria-hidden="true"><i></i></span><h3>What is the point of a <em>mark?</em></h3></article>
       </div>
     </div>
-    <div class="wh" aria-hidden="true"><p>Five identities, each built as a system: a mark, a voice, and every surface it lands on.</p><div class="wh-ru"><i></i><i></i><i></i><i></i><i></i></div><span>#The-work</span></div>
-    <div class="ws" id="ws" style="--n:5">
+    <div class="wh" aria-hidden="true"><p>A few identities we have made: the mark, the voice, and everything they ended up on. Click any frame to see the whole project.</p><div class="wh-ru"><i></i><i></i><i></i><i></i><i></i></div><span>#The-work</span></div>
+    <div class="ws" id="ws" style="--n:4">
       <div class="ws-st">
         <i class="ws-cm a"></i><i class="ws-cm b"></i><i class="ws-cm c"></i><i class="ws-cm d"></i>
         <div class="ws-hd" aria-hidden="true"><span>Portfolio · from sketch to shelf</span><span>Scroll</span></div>
         <div class="ws-big" id="wsBig" aria-hidden="true"></div>
-        <div class="ws-ld" id="wsLd" aria-hidden="true"><span id="wsLdT">Loading the work · 00 / 05</span><i><b></b></i></div>
+        <div class="ws-ld" id="wsLd" aria-hidden="true"><span id="wsLdT">Loading the work</span><i><b></b></i></div>
         <div class="ws-deck" id="wsDeck"></div>
-        <div class="ws-meta" id="wsMeta"><span class="ct"><b id="wsN">01</b> / 05</span><div class="nmw" id="wsNames"></div><p class="k" id="wsK"></p><p id="wsL"></p><button class="go" id="wsGo" type="button">View project <span aria-hidden="true">→</span></button></div>
+        <div class="ws-meta" id="wsMeta"><div class="nmw" id="wsNames"></div><p class="k" id="wsK"></p><p id="wsL"></p><button class="go" id="wsGo" type="button">View project <span aria-hidden="true">→</span></button></div>
         <div class="ws-ticks" id="wsTicks" aria-hidden="true"></div>
       </div>
     </div>
   </section>
 
   <section class="s" id="services">
-    <div class="intro"><div class="rv"><span class="lab">Services</span><h2 class="h2">Everything a brand needs to be <em>found</em></h2></div>
-      <p class="rv">Six services under one roof, planned together so your message stays the same on every screen your customers use.</p></div>
+    <div class="intro"><div class="rv"><h2 class="h2">Everything a brand needs to be <em>found</em></h2></div>
+      <p class="rv">Five things we do, all by the same small team, so your brand never looks like five different people made it. Tap any one to see the full list.</p></div>
     <div class="cards" id="cards">
-      <a class="card rv" href="#contact"><div class="n"><span>01</span><u>↗</u></div><div><h3>Brand strategy</h3><p>Positioning, voice and a story people repeat.</p></div></a>
-      <a class="card rv" href="#contact"><div class="n"><span>02</span><u>↗</u></div><div><h3>Social campaigns</h3><p>Content and community that earn attention.</p></div></a>
-      <a class="card rv" href="#contact"><div class="n"><span>03</span><u>↗</u></div><div><h3>Performance ads</h3><p>Paid search and social, judged by what they return.</p></div></a>
-      <a class="card rv" href="#contact"><div class="n"><span>04</span><u>↗</u></div><div><h3>Content and video</h3><p>Shoots, reels and edits made for the feed.</p></div></a>
-      <a class="card rv" href="#contact"><div class="n"><span>05</span><u>↗</u></div><div><h3>Brand identity and packaging</h3><p>Marks, labels and print that look like one family.</p></div></a>
-      <a class="card rv" href="#contact"><div class="n"><span>06</span><u>↗</u></div><div><h3>Analytics and reporting</h3><p>Plain reports on what worked and what comes next.</p></div></a>
+      <article class="card rv" id="svc-branding" data-key="branding" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Branding: see everything included"><div class="n"><span>Strategy · Identity · Packaging and print</span><u>↗</u></div><div><h3>Branding</h3><p>The name, the logo, the colours, the label on the box. We make them belong together.</p><div class="sd" hidden><div><h4>Strategy</h4><ul><li>Brand discovery and audit</li><li>Market and competitor research</li><li>Audience and customer profiles</li><li>Positioning and brand promise</li><li>Naming and taglines</li><li>Brand story, values and voice</li><li>Messaging framework</li></ul></div><div><h4>Identity</h4><ul><li>Logo, wordmark and monogram</li><li>Colour palette</li><li>Typography</li><li>Icons, patterns and graphic elements</li><li>Photo and illustration style</li><li>Brand guidelines book</li></ul></div><div><h4>Packaging and print</h4><ul><li>Packaging and labels</li><li>Business cards and stationery</li><li>Menus, brochures and catalogues</li><li>Tags, stickers and seals</li><li>Posters and flyers</li></ul></div><div><h4>Brand in the world</h4><ul><li>Signage and shop front</li><li>Uniforms and merchandise</li><li>Event and exhibition stands</li><li>Social media kit and templates</li><li>Presentation and document templates</li></ul></div><div><h4>Change</h4><ul><li>Rebranding and brand refresh</li><li>Brand launch kit</li><li>Sub-brands and product lines</li></ul></div></div></div></article>
+      <article class="card rv" id="svc-social" data-key="social" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Social media management: see everything included"><div class="n"><span>Set-up · Planning · Publishing</span><u>↗</u></div><div><h3>Social media management</h3><p>We plan it, post it, answer the comments and tell you honestly how it went.</p><div class="sd" hidden><div><h4>Set-up</h4><ul><li>Account set-up and verification</li><li>Profile and bio optimisation</li><li>Grid and highlight design</li><li>Google Business Profile</li><li>Platform choice for your audience</li></ul></div><div><h4>Planning</h4><ul><li>Social media strategy</li><li>Content pillars and themes</li><li>Monthly content calendar</li><li>Festive and seasonal planning</li><li>Hashtag and keyword research</li></ul></div><div><h4>Publishing</h4><ul><li>Captions and copy</li><li>Scheduling and posting</li><li>Stories, reels and carousels</li><li>Cross-posting across platforms</li></ul></div><div><h4>Community</h4><ul><li>Comment and message replies</li><li>Review and reputation management</li><li>Community building and engagement</li><li>Customer query handling</li></ul></div><div><h4>Growth</h4><ul><li>Influencer and creator collaborations</li><li>Contests and giveaways</li><li>Trend and competitor tracking</li><li>Monthly insights report</li></ul></div></div></div></article>
+      <article class="card rv" id="svc-marketing" data-key="marketing" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Digital marketing: see everything included"><div class="n"><span>Paid ads · Search · Direct</span><u>↗</u></div><div><h3>Digital marketing</h3><p>Ads and search that bring people to your door, with the numbers to show for it.</p><div class="sd" hidden><div><h4>Paid ads</h4><ul><li>Instagram and Facebook ads</li><li>Google search and display ads</li><li>YouTube ads</li><li>LinkedIn ads</li><li>Retargeting campaigns</li><li>Lead generation campaigns</li></ul></div><div><h4>Search</h4><ul><li>Search engine optimisation (SEO)</li><li>Local SEO and maps listing</li><li>Keyword research</li><li>Marketplace listing optimisation</li></ul></div><div><h4>Direct</h4><ul><li>Email marketing and newsletters</li><li>WhatsApp broadcasts and catalogues</li><li>SMS campaigns</li><li>Offers, coupons and loyalty campaigns</li></ul></div><div><h4>Planning</h4><ul><li>Marketing strategy and funnels</li><li>Campaign and launch planning</li><li>Budget planning and media buying</li><li>Product and offer launches</li></ul></div><div><h4>Measurement</h4><ul><li>Conversion and pixel tracking</li><li>Analytics set-up and dashboards</li><li>A/B testing of ads and offers</li><li>Monthly performance report</li></ul></div></div></div></article>
+      <article class="card rv" id="svc-content" data-key="content" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Content creation: see everything included"><div class="n"><span>Design · Video · Writing</span><u>↗</u></div><div><h3>Content creation</h3><p>Posts, reels and captions that sound like you on a good day.</p><div class="sd" hidden><div><h4>Design</h4><ul><li>Social posts and carousels</li><li>Story and highlight covers</li><li>Ad creatives</li><li>Posters, flyers and banners</li><li>Infographics</li><li>Festive and occasion creatives</li></ul></div><div><h4>Video</h4><ul><li>Reels and short videos</li><li>Motion graphics and animated posts</li><li>Video editing</li><li>Subtitles and captions</li><li>Thumbnails and covers</li></ul></div><div><h4>Writing</h4><ul><li>Copywriting and captions</li><li>Scripts for reels and ads</li><li>Blogs and articles</li><li>Product descriptions</li><li>Email and newsletter copy</li></ul></div><div><h4>Formats</h4><ul><li>User-generated style content</li><li>Creator and talking-head content</li><li>Memes and trend content</li><li>Content in more than one language</li></ul></div></div></div></article>
+      <article class="card rv" id="svc-shoot" data-key="shoot" tabindex="0" role="button" aria-haspopup="dialog" aria-label="Product shoot and videography: see everything included"><div class="n"><span>Photography · Videography · Production</span><u>↗</u></div><div><h3>Product shoot and videography</h3><p>Your product, lit and styled so people want to pick it up.</p><div class="sd" hidden><div><h4>Photography</h4><ul><li>Product photography on white</li><li>Catalogue and marketplace packshots</li><li>Lifestyle and styled shoots</li><li>Food and menu photography</li><li>Fashion and model shoots</li><li>Flat lays and 360° spins</li><li>Team and founder portraits</li></ul></div><div><h4>Videography</h4><ul><li>Product videos and demos</li><li>Brand films</li><li>Ad films</li><li>Reels and short-form shoots</li><li>Unboxing and how-to videos</li><li>Testimonials and interviews</li><li>Behind-the-scenes</li><li>Event coverage</li></ul></div><div><h4>Production</h4><ul><li>Concept and moodboard</li><li>Shot list and storyboard</li><li>Styling, props and sets</li><li>Models and talent</li><li>Studio or on-location shoots</li><li>Stop-motion and drone shots</li></ul></div><div><h4>Post-production</h4><ul><li>Retouching and background clean-up</li><li>Colour grading</li><li>Edit, sound and music</li><li>Every size for every platform</li></ul></div></div></div></article>
     </div>
+    <div class="common rv"><span>Whatever you pick</span><ul><li>One person to call</li><li>A plan you sign off first</li><li>Rounds of feedback</li><li>Every file, every size</li><li>Kept on brand</li><li>A monthly report in plain words</li></ul></div>
   </section>
 
   <section class="s" id="process">
-    <div class="intro"><div class="rv"><span class="lab">Process</span><h2 class="h2">From first call to <em>steady growth</em></h2></div>
+    <div class="intro"><div class="rv"><h2 class="h2">From first call to <em>steady growth</em></h2></div>
       <p class="rv">Five clear steps, the same for a small shop and a growing brand. You always know what is happening and what comes next.</p></div>
     <div class="proc rv">
       <div class="steps" id="steps" role="tablist" aria-label="Process steps"></div>
@@ -410,11 +440,11 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offse
 
   <section class="s" id="contact">
     <div class="ct">
-      <div class="rv"><span class="lab">Contact</span><h2 class="big2">Let’s <em>talk</em></h2><p class="note">Tell us what you want people to see. We reply within a working day.<br><br><a href="mailto:ajgroups.official2026@gmail.com">ajgroups.official2026@gmail.com</a></p></div>
+      <div class="rv"><h2 class="big2">Let’s <em>talk</em></h2><p class="note">Tell us what you want people to see. We reply within a working day.<br><br><a href="mailto:ajgroups.official2026@gmail.com">ajgroups.official2026@gmail.com</a></p></div>
       <form class="rv" id="form" onsubmit="return false" novalidate>
         <div class="f"><label for="nm">Name</label><input id="nm" placeholder="Your name" autocomplete="name"></div>
         <div class="f"><label for="em">E-mail</label><input id="em" type="email" placeholder="you@company.com" autocomplete="email"></div>
-        <div class="f"><span class="t">What do you need?</span><div class="opts"><label><input type="checkbox"><span>Strategy</span></label><label><input type="checkbox"><span>Social</span></label><label><input type="checkbox"><span>Ads</span></label><label><input type="checkbox"><span>Content</span></label><label><input type="checkbox"><span>Branding</span></label></div></div>
+        <div class="f"><span class="t">What do you need?</span><div class="opts"><label><input type="checkbox" value="branding"><span>Branding</span></label><label><input type="checkbox" value="social"><span>Social media</span></label><label><input type="checkbox" value="marketing"><span>Digital marketing</span></label><label><input type="checkbox" value="content"><span>Content</span></label><label><input type="checkbox" value="shoot"><span>Shoots and video</span></label></div></div>
         <div class="f"><label for="ms">Message</label><textarea id="ms" placeholder="A few lines about your business and goals"></textarea></div>
         <button class="send" type="submit"><span>Send brief</span><span>↗</span></button>
         <p class="ok" id="ok">Thank you. Your brief has been sent, and we reply within a working day.</p>
@@ -422,6 +452,15 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offse
     </div>
   </section>
 </main>
+<div class="sv" id="sv" role="dialog" aria-modal="true" aria-labelledby="svT">
+  <button class="btn x" id="svX" type="button">Close ✕</button>
+  <div class="sv-in">
+    <div class="sv-l"><span class="k" id="svK"></span><h3 id="svT"></h3><p id="svL"></p><button class="send" id="svE" type="button"><span>Ask us about this</span><span>↗</span></button>
+      <div class="sv-c"><span>Whatever you pick</span><ul id="svC"></ul></div>
+      <div class="nav"><button class="btn" id="svP" type="button">← Previous</button><button class="btn" id="svF" type="button">Next service →</button></div></div>
+    <div class="sv-g" id="svG"></div>
+  </div>
+</div>
 <div class="pv" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvT">
   <span class="cnt" id="pvC"></span><button class="btn x" id="pvX" type="button">Close ✕</button>
   <div class="gal" id="pvG"></div>
@@ -431,10 +470,10 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offse
 
 <footer><span>© 2026 Alven Studio · A venture by AJ Groups. All rights reserved.</span><span><a href="../">← Back to AJ GROUPS</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a></span></footer>
 <script src="../assets/send.js?v=1"></script>
-<script type="module" src="main.js?v=7"></script>
+<script type="module" src="main.js?v=10"></script>
 <script src="../assets/vendor/lenis.min.js" defer></script><script src="../assets/smooth.js?v=1" defer></script>
-<script src="work-open.js?v=6" defer></script>
-<script>if("serviceWorker"in navigator&&(location.protocol==="https:"||/[?&]sw=1/.test(location.search)))addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){})})</script><script src="work.js?v=6" defer></script>
+<script src="work-open.js?v=8" defer></script>
+<script>if("serviceWorker"in navigator&&(location.protocol==="https:"||/[?&]sw=1/.test(location.search)))addEventListener("load",function(){navigator.serviceWorker.register("../sw.js").catch(function(){})})</script><script src="work.js?v=8" defer></script>
 <script>window.MOTION={accent:'#5fe0cd',par:'.hero .ht,.hero .tag',reveal:'.mo-none',press:'.btn,button,a.enter,.cue',mag:'.btn,.cue',titles:{hero:'Alven Studio',work:'Selected work',services:'Services',process:'Process',contact:'Contact'},dock:[{"l": "Home", "h": "#hero", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 11l8-7 8 7v9H4z\"/></svg>"}, {"l": "Work", "h": "#work", "i": "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z\"/><path d=\"M3.5 10.5h17\"/></svg>"}, {"l": "Services", "h": "#services", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"1.5\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\" rx=\"1.5\"/></svg>"}, {"l": "Process", "h": "#process", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg>"}, {"l": "Contact", "h": "#contact", "i": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 6h16v12H4z\"/><path d=\"M4 7l8 6 8-6\"/></svg>"}]};</script>
 <script src="../assets/motion.js?v=8"></script>
 </body>

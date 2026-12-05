@@ -127,20 +127,32 @@ const menu = $('menu'), mb = $('menubtn'); const setMenu = on => { menu.classLis
 mb.addEventListener('click', () => setMenu(!menu.classList.contains('on'))); menu.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
 const links = [...document.querySelectorAll('.pill a')], secs = links.map(a => document.querySelector(a.getAttribute('href')));
 /* ---------- services: a soft glow follows the pointer on each card ---------- */
-/* each service reveals what is included when it is hovered, focused or (on a phone) tapped once */
-const MORE = [['Positioning workshop', 'Voice and messaging', 'Visual direction'], ['Content calendar', 'Community management', 'Monthly report'], ['Search and social ads', 'Audience testing', 'Weekly optimisation'], ['Shoots and reels', 'Editing and motion', 'Photo library'], ['Logo and wordmark', 'Packaging and labels', 'Print and stationery'], ['Live dashboard', 'Plain monthly review', 'Clear next steps']];
-const touchOnly = matchMedia('(hover: none)').matches;
-document.querySelectorAll('#cards .card').forEach((c, i) => { const ul = document.createElement('ul'); ul.className = 'more'; ul.innerHTML = MORE[i].map(t => `<li>${t}</li>`).join('') + '<li>Enquire about this <span>→</span></li>'; c.lastElementChild.append(ul);
-  if (touchOnly) c.addEventListener('click', e => { if (!c.classList.contains('open')) { e.preventDefault(); document.querySelectorAll('#cards .card.open').forEach(o => o.classList.remove('open')); c.classList.add('open'); } }); });
+/* each service shows a few of its services on hover; a click, tap or Enter opens the sheet with everything included */
+const touchOnly = matchMedia('(hover: none)').matches, svCards = [...document.querySelectorAll('#cards .card')];
+svCards.forEach(c => { const first = [...c.querySelectorAll('.sd li')].slice(0, 4).map(l => l.textContent); const ul = document.createElement('ul'); ul.className = 'more'; ul.innerHTML = first.map(t => `<li>${t}</li>`).join('') + '<li>See the full list <span>→</span></li>'; c.lastElementChild.append(ul); });
+const sv = $('sv'); let svCur = 0, svBack = null;
+function svFill(i) { const c = svCards[i]; svCur = i; $('svK').textContent = 'Service 0' + (i + 1) + ' · What is in it'; $('svT').textContent = c.querySelector('h3').textContent; $('svL').textContent = c.querySelector('p').textContent;
+  let k = 0; $('svG').innerHTML = [...c.querySelectorAll('.sd>div')].map((g, j) => `<div style="--j:${j}"><h4>${g.querySelector('h4').textContent}</h4><ul>${[...g.querySelectorAll('li')].map(l => `<li><span>${l.textContent}</span><i>${String(++k).padStart(2, '0')}</i></li>`).join('')}</ul></div>`).join('');
+  $('svC').innerHTML = [...document.querySelectorAll('.common li')].map(l => `<li>${l.textContent}</li>`).join(''); sv.scrollTop = 0; }
+function svOpen(i, from) { svBack = from || document.activeElement; svFill(i); sv.classList.remove('on'); void sv.offsetWidth; sv.classList.add('on'); document.body.classList.add('svon'); if (window.__lenis) window.__lenis.stop(); setTimeout(() => $('svX').focus({ preventScroll: true }), 60); }
+function svClose() { sv.classList.remove('on'); document.body.classList.remove('svon'); if (window.__lenis) window.__lenis.start(); if (svBack && svBack.focus) svBack.focus({ preventScroll: true }); }
+const svStep = d => { sv.classList.remove('on'); void sv.offsetWidth; svFill((svCur + d + svCards.length) % svCards.length); sv.classList.add('on'); };
+svCards.forEach((c, i) => { c.addEventListener('click', () => svOpen(i, c)); c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); svOpen(i, c); } }); });
+$('svX').addEventListener('click', svClose); $('svP').addEventListener('click', () => svStep(-1)); $('svF').addEventListener('click', () => svStep(1));
+sv.addEventListener('click', e => { if (e.target === sv) svClose(); });
+addEventListener('keydown', e => { if (!sv.classList.contains('on')) return; if (e.key === 'Escape') svClose(); else if (e.key === 'ArrowRight') svStep(1); else if (e.key === 'ArrowLeft') svStep(-1);
+  else if (e.key === 'Tab') { const f = [...sv.querySelectorAll('button')], a = f.indexOf(document.activeElement); if (e.shiftKey && a <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && a === f.length - 1) { e.preventDefault(); f[0].focus(); } } });
+/* enquire: tick that service in the form and go to it */
+$('svE').addEventListener('click', () => { const key = svCards[svCur].dataset.key, box = document.querySelector('.opts input[value="' + key + '"]'); if (box) box.checked = true; svBack = null; svClose(); const ct = $('contact'); if (window.__lenis) window.__lenis.scrollTo(ct, { duration: 1.2 }); else ct.scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); setTimeout(() => $('nm').focus({ preventScroll: true }), 900); });
 document.querySelectorAll('#cards .card').forEach((c, i) => { c.addEventListener('pointerenter', () => { hoverCard = i; }); c.addEventListener('pointerleave', () => { if (hoverCard === i) hoverCard = -1; }); c.addEventListener('focus', () => { hoverCard = i; }); c.addEventListener('blur', () => { if (hoverCard === i) hoverCard = -1; }); });
 document.querySelectorAll('#cards .card').forEach(c => c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); c.style.setProperty('--mx', (e.clientX - r.left) + 'px'); c.style.setProperty('--my', (e.clientY - r.top) + 'px'); }));
 
 /* ---------- process: five steps that advance by themselves and answer a click ---------- */
 const STEPS = [
-  ['Listen', 'We start with your goals, your customers and what has and has not worked before.', ['Discovery call', 'Audit', 'Goals']],
-  ['Plan', 'A clear plan: audience, message, channels and a calendar you can read in a minute.', ['Strategy', 'Content plan', 'Budget']],
-  ['Create', 'Posts, films, ads and brand designs made by one team, in your brand’s own voice.', ['Design', 'Video', 'Copy']],
-  ['Launch', 'We publish, run the ads and watch the first numbers closely.', ['Campaign', 'Ads', 'Tracking']],
+  ['Listen', 'We start with your business, your customers, your goals and what has and has not worked before.', ['Discovery call', 'Brand and social audit', 'Goals']],
+  ['Plan', 'One plan across branding, social, ads, content and shoots: audience, message, channels, budget and a calendar you can read in a minute.', ['Strategy', 'Content calendar', 'Shoot plan', 'Budget']],
+  ['Create', 'Identity, posts, reels, ads and product shoots made by one team, in your brand’s own voice.', ['Branding', 'Design', 'Shoots', 'Copy']],
+  ['Launch', 'We publish, run the ads, answer the comments and watch the first numbers closely.', ['Posting', 'Ads', 'Community']],
   ['Grow', 'Monthly reviews, honest reports and the next experiment to try.', ['Reports', 'Testing', 'Scale']]];
 const stepsEl = $('steps'), pn = $('pnum'), ptx = $('ptxt'); let cur = -1, timer = 0, manual = false; const DUR = 6;
 stepsEl.innerHTML = STEPS.map((s, i) => `<button type="button" role="tab" data-i="${i}"><b>0${i + 1}</b><span>${s[0]}</span><i></i></button>`).join('');
