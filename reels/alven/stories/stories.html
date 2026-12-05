@@ -129,6 +129,29 @@ function sSunday() {
     txt('something is being drawn.  ·  a venture by AJ Groups', 70, 560, { size: 26, fam: 'DM Mono', a: .7, ls: 1 });
     x.save(); x.setLineDash([9, 8]); x.strokeStyle = 'rgba(238,246,243,.55)'; x.lineWidth = 2; x.strokeRect(880, 70, 250, 100); x.restore(); handle(880, 70, 14); handle(1130, 170, 14);
     window.__done = true; return; }
+  /* ---------- profile pictures (1080x1080, safe for the circle crop) ---------- */
+  if (K === 'ppa' || K === 'ppb') { const cv = document.getElementById('cv'); cv.width = cv.height = 1080; cv.style.width = cv.style.height = '1080px';
+    const dark = K === 'ppa', bgc = dark ? C.bg : C.ink, ink = dark ? C.ink : C.bg;
+    x.fillStyle = bgc; x.fillRect(0, 0, 1080, 1080);
+    if (dark) { const g = x.createRadialGradient(540, 470, 0, 540, 540, 620); g.addColorStop(0, 'rgba(95,224,205,.18)'); g.addColorStop(1, 'rgba(95,224,205,0)'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1080); }
+    const w = 660, sc = w / 1000; x.save(); x.translate(540 - 500 * sc, 540 - 187.8 * sc); x.scale(sc, sc); x.fillStyle = ink; if (dark) { x.shadowColor = 'rgba(95,224,205,.35)'; x.shadowBlur = 50; } x.fill(MARK, 'evenodd'); x.restore();
+    window.__done = true; return; }
+  /* ---------- highlight covers (1080x1920, the icon sits in the centre circle) ---------- */
+  const HL = { hlwork: 'WORK', hlservices: 'SERVICES', hlprocess: 'PROCESS', hlcontact: 'CONTACT', hllaunch: 'LAUNCH' };
+  if (HL[K]) { bg(); const g = x.createRadialGradient(540, 960, 0, 540, 960, 520); g.addColorStop(0, 'rgba(95,224,205,.14)'); g.addColorStop(1, 'rgba(95,224,205,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.save(); x.setLineDash([10, 10]); x.strokeStyle = 'rgba(238,246,243,.22)'; x.lineWidth = 2; x.beginPath(); x.arc(540, 960, 330, 0, 7); x.stroke(); x.restore();
+    x.save(); x.translate(540, 960); x.strokeStyle = C.ink; x.lineWidth = 9; x.lineJoin = 'round'; x.lineCap = 'round';
+    if (K === 'hlwork') { x.beginPath(); x.roundRect(-170, -110, 340, 230, 22); x.stroke(); x.beginPath(); x.moveTo(-170, -70); x.lineTo(-170, -130); x.lineTo(-60, -130); x.lineTo(-30, -100); x.stroke(); x.strokeStyle = C.teal; x.beginPath(); x.moveTo(-110, 40); x.lineTo(110, 40); x.stroke(); }
+    else if (K === 'hlservices') { for (const [i, j] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { x.strokeStyle = i === 1 && j === 1 ? C.teal : C.ink; x.beginPath(); x.roundRect(i * 92 - 72, j * 92 - 72, 144, 144, 26); x.stroke(); } }
+    else if (K === 'hlprocess') { x.beginPath(); x.moveTo(-180, 110); x.lineTo(-60, 110); x.lineTo(-60, 0); x.lineTo(60, 0); x.lineTo(60, -110); x.lineTo(150, -110); x.stroke(); x.strokeStyle = C.teal; x.beginPath(); x.moveTo(110, -150); x.lineTo(160, -110); x.lineTo(110, -70); x.stroke(); }
+    else if (K === 'hlcontact') { x.beginPath(); x.roundRect(-180, -120, 360, 240, 26); x.stroke(); x.strokeStyle = C.teal; x.beginPath(); x.moveTo(-170, -100); x.lineTo(0, 30); x.lineTo(170, -100); x.stroke(); }
+    else { const r = 120; let gr = x.createRadialGradient(-r * .3, -r * .35, r * .05, 0, 0, r * 1.05); gr.addColorStop(0, '#5a4580'); gr.addColorStop(.45, '#271a44'); gr.addColorStop(1, '#0a0816'); x.fillStyle = gr; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill();
+      gr = x.createRadialGradient(r * .35, r * .5, 0, r * .35, r * .5, r * .9); gr.addColorStop(0, 'rgba(95,224,205,.5)'); gr.addColorStop(1, 'rgba(95,224,205,0)'); x.fillStyle = gr; x.fill(); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 3; x.stroke();
+      x.save(); x.translate(-r * .36, -r * .4); x.rotate(-.6); x.scale(1, .62); gr = x.createRadialGradient(0, 0, 0, 0, 0, r * .32); gr.addColorStop(0, 'rgba(255,240,250,.95)'); gr.addColorStop(1, 'rgba(255,190,225,0)'); x.fillStyle = gr; x.beginPath(); x.arc(0, 0, r * .32, 0, 7); x.fill(); x.restore(); }
+    x.restore();
+    handle(540 - 233, 960 - 233); handle(540 + 233, 960 + 233);
+    txt(HL[K], 540, 1400, { size: 40, fam: 'DM Mono', align: 'center', ls: 14, a: .85 });
+    grain(.04); window.__done = true; return; }
   if (FR[K]) sFrag(FR[K]); else if (K === 'remind') sRemind(); else if (HRS[K]) sHours(K); else if (K === 'sunday') sSunday();
   window.__done = true;
 })();

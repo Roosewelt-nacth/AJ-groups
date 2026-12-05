@@ -19,7 +19,7 @@ const W = 1080, H = 1920, CHROME = 'C:/Program Files/Google/Chrome/Application/c
     p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('[console]', m.text()); });
     await p.goto(PAGE, { waitUntil: 'load' });
     await p.waitForFunction(() => window.__built === true, { timeout: 30000 });
-    const frame = async t => { await p.evaluate(t => window.__render(t), t); await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); return p.screenshot({ type: 'jpeg', quality: 95, optimizeForSpeed: true, encoding: 'base64' }); };
+    const frame = async t => { await p.evaluate(t => window.__render(t), t); await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); return process.env.ALPHA ? p.screenshot({ type: 'png', omitBackground: true, encoding: 'base64' }) : p.screenshot({ type: 'jpeg', quality: 95, optimizeForSpeed: true, encoding: 'base64' }); };
     if (MODE === 'sheet') {
       const ts = A3.split(',').map(Number), shots = [];
       for (const t of ts) shots.push([t, await frame(t)]);
@@ -34,14 +34,21 @@ const W = 1080, H = 1920, CHROME = 'C:/Program Files/Google/Chrome/Application/c
     }
     // video: encode in the browser with WebCodecs + mp4-muxer
     const FPS = +A3 || 60, from = +A4 || 0, to = A5 ? +A5 : await p.evaluate(() => window.__dur);
+    /* optional time map, to cut a film to a song: WARP="song:film,song:film,..." (song seconds -> film seconds, both rising).
+       The video then runs from the first to the last song time, and each video frame shows the film at the mapped time. */
+    let WP = null; if (process.env.WARP) WP = process.env.WARP.split(',').map(p => p.split(':').map(Number));
+    const filmAt = v => { if (!WP) return from + v; const sg = WP[0][0] + v; for (let k = 0; k < WP.length - 1; k++) { const [s0, f0] = WP[k], [s1, f1] = WP[k + 1]; if (sg <= s1) return f0 + (f1 - f0) * Math.max(0, (sg - s0) / (s1 - s0)); } return WP[WP.length - 1][1]; };
+    const SPAN = WP ? WP[WP.length - 1][0] - WP[0][0] : to - from;
     // pipe JPEG frames into ffmpeg (H.264, yuv420p, faststart)
     const { spawn } = require('child_process');
     fs.mkdirSync(path.dirname(OUT), { recursive: true });
-    const ff = spawn('ffmpeg', ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', OUT], { stdio: ['pipe', 'inherit', 'inherit'] });
+    /* ALPHA=1: transparent PNG frames into ProRes 4444 (.mov with an alpha channel), for laying over footage */
+    const ff = spawn('ffmpeg', process.env.ALPHA ? ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-', '-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-vendor', 'apl0', OUT]
+      : ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', OUT], { stdio: ['pipe', 'inherit', 'inherit'] });
     const done = new Promise((res, rej) => ff.on('close', c => c ? rej(new Error('ffmpeg exit ' + c)) : res()));
-    const N = Math.round((to - from) * FPS);
+    const N = Math.round(SPAN * FPS);
     for (let i = 0; i < N; i++) {
-      const buf = Buffer.from(await frame(from + i / FPS), 'base64');
+      const buf = Buffer.from(await frame(filmAt(i / FPS)), 'base64');
       if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
       if (i % 120 === 0) console.log(`frame ${i}/${N} ${((Date.now() - t0) / 1000).toFixed(0)}s`);
     }

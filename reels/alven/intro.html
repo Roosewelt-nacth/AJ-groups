@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Alven Studio · intro "The Lens"</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:'Inter';font-weight:200 600;src:url(../../assets/fonts/inter-variable.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;src:url(../../assets/fonts/instrumentserif-italic-400.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;src:url(../../assets/fonts/instrumentserif-normal-400.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-weight:400;src:url(teaser/fonts/DMMono-Regular.ttf) format('truetype')}
+html,body{margin:0;background:#000;overflow:hidden}
+#st{position:relative;width:1080px;height:1920px;transform-origin:0 0}
+canvas{display:block;width:1080px;height:1920px}
+#ui{position:fixed;left:8px;bottom:8px;font:12px system-ui;color:#9aa;z-index:9}#ui input{width:300px;vertical-align:middle}
+body.rec #ui{display:none}
+</style>
+</head>
+<body>
+<div id="st"><canvas id="cv" width="1080" height="1920"></canvas></div>
+<audio id="au" src="song/power.mp3" preload="auto"></audio>
+<div id="ui"><button id="pp">play with song</button> <input id="sc" type="range" min="0" max="17.52" step=".01"> <span id="tt"></span></div>
+<script>
+/* Alven Studio, cinematic intro "The Lens" (option A). 1080x1920, 17.52 s = "POWER" (Dmitry.R cover) 0:00 to 0:17.52,
+   which runs straight on into the verified logo reveal (song 0:17.52 to 0:41.9). Scenes sit on the song's real hits:
+   quiet chant 0-9 s, rise 9-11.5 s, drums from 11.8 s (beats every 0.78 s: 11.80 12.58 13.36 14.14 14.92 15.70 16.48 17.26).
+   1 AJ GROUPS presents / 2 ideas go unseen (a field of people) / 3 the orb lights them up / 4 push through the orb /
+   5 what the studio does, on the beats / 6 the name and credits / 7 the handover to the reveal's blueprint. */
+'use strict';
+const W = 1080, H = 1920, DUR = 17.52, $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search), REC = Q.has('rec'); if (REC) document.body.classList.add('rec');
+const C = { bg: '#050a0a', ink: '#eef6f3', teal: '#5fe0cd', orange: '#ff7a45', gold: '#debd87' };
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, seg = (t, a, b) => cl((t - a) / (b - a));
+const E = { o3: v => 1 - (1 - v) ** 3, o5: v => 1 - (1 - v) ** 5, i3: v => v * v * v, io3: v => v < .5 ? 4 * v * v * v : 1 - (-2 * v + 2) ** 3 / 2, iE: v => v <= 0 ? 0 : 2 ** (10 * v - 10), oE: v => v >= 1 ? 1 : 1 - 2 ** (-10 * v) };
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const x = $('cv').getContext('2d');
+const font = (sz, w = 400, fam = 'Inter', it = false) => `${it ? 'italic ' : ''}${w} ${sz}px "${fam}"`;
+function txt(s, px, py, { size = 30, weight = 400, fam = 'Inter', it = false, col = C.ink, a = 1, align = 'center', ls = 0, glow = 0, blur = 0 } = {}) {
+  if (a <= 0 || !s) return; x.save(); x.font = font(size, weight, fam, it); x.letterSpacing = ls + 'px'; x.textAlign = align; x.globalAlpha = a; x.fillStyle = col;
+  if (blur > .3) x.filter = `blur(${blur.toFixed(1)}px)`; if (glow) { x.shadowColor = col; x.shadowBlur = glow; } x.fillText(s, px, py); x.restore(); }
+/* words that rise out of a soft blur, one after another */
+function line(words, px, py, t0, opt = {}, gap = .16) {
+  let tot = 0; const sp = (opt.size || 60) * .28, ws = words.map(w => { x.save(); x.font = font(opt.size || 60, opt.weight || 300, w.fam || opt.fam || 'Inter', w.it ?? opt.it); x.letterSpacing = (opt.ls || 0) + 'px'; const m = x.measureText(w.t).width; x.restore(); tot += m + sp; return m; }); tot -= sp;
+  let cx = px - tot / 2;
+  words.forEach((w, i) => { const p = E.o3(seg(T, t0 + i * gap, t0 + i * gap + .6)); txt(w.t, cx, py + (1 - p) * 26, { ...opt, fam: w.fam || opt.fam || 'Inter', it: w.it ?? opt.it, col: w.col || opt.col || C.ink, align: 'left', a: (opt.a ?? 1) * p, blur: (1 - p) * 12, glow: w.glow || opt.glow || 0 }); cx += ws[i] + sp; });
+}
+let T = 0;
+function orb(px, py, r, a = 1) {
+  if (a <= 0 || r <= 0) return; x.save(); x.globalAlpha = a;
+  let g = x.createRadialGradient(px - r * .3, py - r * .35, r * .05, px, py, r * 1.05); g.addColorStop(0, '#5a4580'); g.addColorStop(.45, '#271a44'); g.addColorStop(1, '#0a0816'); x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
+  g = x.createRadialGradient(px + r * .35, py + r * .5, 0, px + r * .35, py + r * .5, r * .9); g.addColorStop(0, 'rgba(95,224,205,.45)'); g.addColorStop(1, 'rgba(95,224,205,0)'); x.fillStyle = g; x.fill();
+  g = x.createRadialGradient(px, py, r * .72, px, py, r); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.22)'); x.fillStyle = g; x.fill();
+  x.strokeStyle = 'rgba(255,255,255,.3)'; x.lineWidth = Math.max(1.5, r * .02); x.stroke();
+  x.translate(px - r * .36, py - r * .4); x.rotate(-.6); x.scale(1, .62); g = x.createRadialGradient(0, 0, 0, 0, 0, r * .32); g.addColorStop(0, 'rgba(255,240,250,.95)'); g.addColorStop(.5, 'rgba(255,190,225,.35)'); g.addColorStop(1, 'rgba(255,190,225,0)'); x.fillStyle = g; x.beginPath(); x.arc(0, 0, r * .32, 0, 7); x.fill(); x.restore();
+}
+/* soft horizontal light streaks, like an anamorphic lens */
+function streak(py, a, w = 900, col = '95,224,205') { if (a <= 0) return; const g = x.createLinearGradient(540 - w, 0, 540 + w, 0); g.addColorStop(0, `rgba(${col},0)`); g.addColorStop(.5, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.fillRect(0, py - 2, W, 4); x.save(); x.globalAlpha = a * .35; x.filter = 'blur(14px)'; x.fillRect(0, py - 18, W, 36); x.restore(); }
+function handle(px, py, a = 1, sz = 14) { if (a <= 0) return; x.save(); x.globalAlpha = a; x.fillStyle = C.ink; x.fillRect(px - sz / 2, py - sz / 2, sz, sz); x.strokeStyle = C.orange; x.lineWidth = 3; x.strokeRect(px - sz / 2, py - sz / 2, sz, sz); x.restore(); }
+
+/* ---------- 1. AJ GROUPS presents (0 to 3 s) ---------- */
+let AJ = null;
+function s1(t) {
+  const a = seg(t, .1, .9) * (1 - seg(t, 2.6, 3.0)), sc = lerp(1, 1.06, seg(t, 0, 3));
+  const w = 460, h = w * AJ.height / AJ.width, y = 900;
+  /* the logo with a slow light sweep, painted only on the logo itself */
+  const off = document.createElement('canvas'); off.width = Math.ceil(w); off.height = Math.ceil(h); const o = off.getContext('2d');
+  o.drawImage(AJ, 0, 0, w, h); o.globalCompositeOperation = 'source-atop';
+  const sw = lerp(-w * .4, w * 1.4, E.io3(seg(t, .5, 2.4))), g = o.createLinearGradient(sw - 140, 0, sw + 140, h); g.addColorStop(0, 'rgba(255,248,230,0)'); g.addColorStop(.5, 'rgba(255,248,230,.8)'); g.addColorStop(1, 'rgba(255,248,230,0)'); o.fillStyle = g; o.fillRect(0, 0, w, h);
+  x.save(); x.globalAlpha = a; x.translate(540, y); x.scale(sc, sc); x.shadowColor = 'rgba(222,189,135,.35)'; x.shadowBlur = 40; x.drawImage(off, -w / 2, -h / 2); x.restore();
+  txt('presents', 540, y + h / 2 + 120, { size: 46, fam: 'Instrument Serif', it: true, col: C.gold, a: seg(t, 1.0, 1.6) * (1 - seg(t, 2.6, 3.0)), ls: 2 });
+  streak(y, .5 * Math.sin(seg(t, .3, 2.6) * Math.PI), 700, '222,189,135');
+}
+/* ---------- 2 and 3. a field of people; the orb lights them up (3 to 9 s) ---------- */
+const DOTS = []; for (let j = 0; j < 46; j++) for (let i = 0; i < 26; i++) DOTS.push({ x: 40 + i * 40 + (hash(i * 7 + j) - .5) * 22, y: 330 + j * 28 + (hash(i + j * 13) - .5) * 16, s: hash(i * 3.1 + j * 5.7), lit: hash(i * 9 + j * 2) < .02 });
+function orbPath(t) { const p = seg(t, 5.9, 9.2); return { x: lerp(-160, 1240, E.io3(p)), y: 1150 + Math.sin(p * Math.PI * 1.4) * 260 - p * 140 }; }
+function s2(t) {
+  const a = seg(t, 3.0, 3.5) * (1 - seg(t, 9.0, 9.4));
+  const o = orbPath(t), R = 230;
+  /* every dot the lens has passed stays lit: sample the path behind it */
+  const passed = []; for (let k = 0; k <= 30; k++) { const tk = lerp(5.9, Math.min(t, 9.2), k / 30); if (tk <= 5.9 && t < 5.9) break; passed.push(orbPath(tk)); }
+  for (const d of DOTS) {
+    let on = d.lit ? .55 + .45 * Math.sin(t * 2 + d.s * 9) : 0;
+    if (t > 5.9) for (const p of passed) { const dd = Math.hypot(d.x - p.x, d.y - p.y); if (dd < R) { on = Math.max(on, 1 - dd / R * .4); break; } }
+    const r = 2.2 + on * 3.2;
+    x.fillStyle = on > .05 ? `rgba(95,224,205,${(.35 + on * .6) * a})` : `rgba(238,246,243,${(.24 + .08 * Math.sin(t * 1.3 + d.s * 20)) * a})`;
+    if (on > .3) { x.save(); x.shadowColor = C.teal; x.shadowBlur = 12; x.beginPath(); x.arc(d.x, d.y, r, 0, 7); x.fill(); x.restore(); } else { x.beginPath(); x.arc(d.x, d.y, r, 0, 7); x.fill(); }
+  }
+  if (t > 5.9) orb(o.x, o.y, 150, a);
+  /* the words, above the field */
+  const w1 = 1 - seg(t, 5.7, 6.1);
+  line([{ t: 'Every' }, { t: 'day,' }, { t: 'brilliant' }, { t: 'ideas' }], 540, 540, 3.25, { size: 70, weight: 300, a: a * w1 });
+  line([{ t: 'go' }, { t: 'unseen.', fam: 'Instrument Serif', it: true, col: C.teal, glow: 20 }], 540, 650, 3.85, { size: 100, weight: 300, a: a * w1 });
+  const w2 = 1 - seg(t, 8.8, 9.2);
+  line([{ t: 'They' }, { t: "don't" }, { t: 'need' }, { t: 'to' }, { t: 'be' }, { t: 'louder.' }], 540, 540, 6.2, { size: 64, weight: 300, a: a * w2 }, .1);
+  line([{ t: 'They' }, { t: 'need' }, { t: 'to' }, { t: 'be' }, { t: 'seen.', fam: 'Instrument Serif', it: true, col: C.teal, glow: 24 }], 540, 660, 7.6, { size: 84, weight: 300, a: a * w2 }, .12);
+}
+/* ---------- 4. the camera pushes through the orb (9 to 11.8 s) ---------- */
+function s4(t) {
+  const p = E.iE(seg(t, 9.0, 11.8)), r = lerp(150, 2600, p), oy = lerp(900, 960, p);
+  orb(540, oy, r, seg(t, 8.9, 9.3));
+  for (let k = 0; k < 5; k++) streak(500 + k * 230, .6 * seg(t, 9.6, 11.4) * (.5 + .5 * Math.sin(t * 6 + k)), 600 + k * 80);
+  line([{ t: 'So' }, { t: 'we' }, { t: 'built' }, { t: 'a' }, { t: 'studio' }, { t: 'for' }, { t: 'it.', fam: 'Instrument Serif', it: true, col: C.teal, glow: 24 }], 540, 980, 9.55, { size: 70, weight: 300, a: 1 - seg(t, 11.3, 11.7) }, .11);
+  /* a white flash into the drums */
+  const f = seg(t, 11.55, 11.8); if (f > 0) { x.save(); x.globalAlpha = f * .9; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.restore(); }
+}
+/* ---------- 5. what the studio does, one word per hit (11.8 to 15.31 s) ---------- */
+const SV = [['STRATEGY', 11.80, 'target', C.bg], ['SOCIAL', 12.58, 'chat', C.teal], ['ADS', 13.36, 'megaphone', C.bg], ['CONTENT', 14.14, 'play', C.ink], ['WEBSITES', 14.54, 'browser', C.bg], ['BRANDING', 14.92, 'pen', C.teal]];
+function icon(kind, col) {
+  x.save(); x.strokeStyle = col; x.lineWidth = 7; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath();
+  if (kind === 'target') { x.arc(0, 0, 110, 0, 7); x.moveTo(60, 0); x.arc(0, 0, 60, 0, 7); x.moveTo(14, 0); x.arc(0, 0, 14, 0, 7); }
+  else if (kind === 'chat') { x.roundRect(-130, -95, 190, 130, 34); x.moveTo(-90, 35); x.lineTo(-110, 80); x.lineTo(-50, 35); x.roundRect(-20, -30, 150, 105, 30); }
+  else if (kind === 'megaphone') { x.moveTo(-120, -40); x.lineTo(-40, -40); x.lineTo(90, -110); x.lineTo(90, 110); x.lineTo(-40, 40); x.lineTo(-120, 40); x.closePath(); x.moveTo(-80, 40); x.lineTo(-60, 110); }
+  else if (kind === 'play') { x.roundRect(-140, -100, 280, 200, 30); x.moveTo(-30, -50); x.lineTo(55, 0); x.lineTo(-30, 50); x.closePath(); }
+  else if (kind === 'browser') { x.roundRect(-150, -105, 300, 210, 22); x.moveTo(-150, -55); x.lineTo(150, -55); x.moveTo(-115, -80); x.arc(-120, -80, 5, 0, 7); }
+  else { x.moveTo(-110, 110); x.lineTo(-70, 0); x.lineTo(50, -120); x.lineTo(120, -50); x.lineTo(0, 70); x.closePath(); x.moveTo(-110, 110); x.lineTo(-40, 40); }
+  x.stroke(); x.restore();
+}
+function s5(t) {
+  const k = SV.findIndex((s, i) => t >= s[1] && t < (SV[i + 1] ? SV[i + 1][1] : 15.31)), [w, t0, ic, bgc] = SV[k];
+  const dark = bgc === C.bg, ink = dark ? C.ink : C.bg, p = E.o5(seg(t, t0, t0 + .2));
+  x.fillStyle = bgc; x.fillRect(0, 0, W, H);
+  x.save(); x.globalAlpha = .08; x.strokeStyle = ink; x.lineWidth = 1; x.beginPath(); for (let i = 54; i < W; i += 54) { x.moveTo(i, 0); x.lineTo(i, H); } for (let j = 54; j < H; j += 54) { x.moveTo(0, j); x.lineTo(W, j); } x.stroke(); x.restore();
+  x.save(); x.translate(540, 760); x.scale(lerp(.7, 1, p), lerp(.7, 1, p)); x.globalAlpha = p; icon(ic, dark ? C.teal : ink); x.restore();
+  const size = Math.min(210, 200 * 960 / (() => { x.save(); x.font = font(200, 600); x.letterSpacing = '-4px'; const m = x.measureText(w).width; x.restore(); return m; })());
+  x.save(); x.translate(540, 1150); x.scale(lerp(1.12, 1, p), lerp(1.12, 1, p)); txt(w, 0, 0, { size, weight: 600, col: ink, ls: -4 }); x.restore();
+  txt(`0${k + 1} / 06`, 540, 1290, { size: 30, fam: 'DM Mono', col: dark ? C.orange : ink, ls: 4, a: .85 });
+}
+/* ---------- 6. the name and the credits (15.31 to 16.49 s) ---------- */
+function s6(t) {
+  x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+  const p = E.o5(seg(t, 15.31, 15.7)), g = x.createRadialGradient(540, 940, 0, 540, 940, 700); g.addColorStop(0, `rgba(95,224,205,${.16 * p})`); g.addColorStop(1, 'rgba(95,224,205,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.save(); x.translate(540, 980); x.scale(lerp(1.15, 1, p), lerp(1.15, 1, p)); txt('Alven Studio', 0, 0, { size: 170, fam: 'Instrument Serif', it: true, col: C.ink, glow: 36, a: p }); x.restore();
+  txt('A VENTURE BY AJ GROUPS', 540, 1110, { size: 30, fam: 'DM Mono', ls: 8, a: seg(t, 15.55, 15.85) });
+  txt('Co-founded by Leena', 540, 1180, { size: 40, weight: 300, col: C.teal, a: seg(t, 15.7, 16.0) });
+  streak(980, .5 * Math.sin(seg(t, 15.31, 16.4) * Math.PI), 800);
+  const f = 1 - seg(t, 15.31, 15.45); if (f > 0 && t >= 15.31) { x.save(); x.globalAlpha = f * .7; x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.restore(); }
+}
+/* ---------- 7. the handover to the reveal (16.49 to 17.52 s) ---------- */
+function s7(t) {
+  x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+  const a = 1 - seg(t, 17.2, 17.45);
+  line([{ t: 'Its' }, { t: 'mark' }, { t: 'is' }, { t: 'one' }, { t: 'continuous' }, { t: 'shape.' }], 540, 860, 16.52, { size: 60, weight: 300, a }, .06);
+  line([{ t: 'Watch' }, { t: 'it' }, { t: 'being' }, { t: 'drawn.', fam: 'Instrument Serif', it: true, col: C.teal, glow: 20 }], 540, 965, 16.82, { size: 80, weight: 300, a }, .08);
+  const l = E.io3(seg(t, 16.6, 17.4)); x.save(); x.strokeStyle = 'rgba(238,246,243,.6)'; x.lineWidth = 2; x.beginPath(); x.moveTo(540 - 460 * l, 1080); x.lineTo(540 + 460 * l, 1080); x.stroke(); x.restore();
+  handle(540 - 460 * l, 1080, l * a); handle(540 + 460 * l, 1080, l * a);
+}
+
+/* ---------- frame ---------- */
+const GRAIN = Array.from({ length: 6 }, (_, k) => { const c = document.createElement('canvas'); c.width = 540; c.height = 960; const g = c.getContext('2d'), d = g.createImageData(540, 960); for (let i = 0; i < d.data.length; i += 4) { const v = hash(i * .37 + k * 9.1) * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return c; });
+function render(t) {
+  t = cl(t, 0, DUR - 1e-4); T = t;
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.filter = 'none'; x.globalCompositeOperation = 'source-over';
+  x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+  if (t < 3.0) s1(t); else if (t < 9.3) s2(t);
+  if (t >= 8.9 && t < 11.8) s4(t);
+  if (t >= 11.8 && t < 15.31) s5(t); else if (t >= 15.31 && t < 16.49) s6(t); else if (t >= 16.49) s7(t);
+  /* cinema bars: on through the story, they open as the reveal begins */
+  const bh = 230 * (1 - E.io3(seg(t, 17.1, 17.52)));
+  if (bh > .5) { x.fillStyle = '#000'; x.fillRect(0, 0, W, bh); x.fillRect(0, H - bh, W, bh); x.save(); x.globalAlpha = .25; x.fillStyle = C.ink; x.fillRect(0, bh, W, 1); x.fillRect(0, H - bh - 1, W, 1); x.restore(); }
+  const vg = x.createRadialGradient(540, 960, 420, 540, 960, 1240); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)'); x.fillStyle = vg; x.fillRect(0, 0, W, H);
+  x.save(); x.globalAlpha = .045; x.drawImage(GRAIN[(t * 24 | 0) % 6], 0, 0, W, H); x.restore();
+}
+(async () => {
+  AJ = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = '../../assets/brand/logo-stacked-gold.webp'; });
+  await Promise.all(['300 40px Inter', '400 40px Inter', '600 40px Inter', 'italic 400 40px "Instrument Serif"', '400 40px "DM Mono"'].map(f => document.fonts.load(f)));
+  window.__render = render; window.__dur = DUR; window.__built = true;
+  if (REC) { render(0); return; }
+  const st = $('st'), fit = () => { const s = Math.min(innerWidth / W, (innerHeight - 40) / H); st.style.transform = `scale(${s})`; }; fit(); addEventListener('resize', fit);
+  const au = $('au'), sc = $('sc'), tt = $('tt'), pp = $('pp'); let playing = false;
+  pp.onclick = () => { playing = !playing; pp.textContent = playing ? 'pause' : 'play with song'; if (playing) { au.currentTime = +sc.value; au.play(); } else au.pause(); };
+  sc.oninput = () => { render(+sc.value); tt.textContent = (+sc.value).toFixed(2); if (playing) au.currentTime = +sc.value; };
+  const loop = () => { if (playing) { let t = au.currentTime; if (t >= DUR) { au.currentTime = 0; t = 0; } render(t); sc.value = t; tt.textContent = t.toFixed(2); } requestAnimationFrame(loop); };
+  render(parseFloat(Q.get('t')) || 0); loop();
+})().catch(e => console.error('boot failed', e));
+</script>
+</body>
+</html>
