@@ -128,7 +128,7 @@ mb.addEventListener('click', () => setMenu(!menu.classList.contains('on'))); men
 const links = [...document.querySelectorAll('.pill a')], secs = links.map(a => document.querySelector(a.getAttribute('href')));
 /* ---------- services: a soft glow follows the pointer on each card ---------- */
 /* each service reveals what is included when it is hovered, focused or (on a phone) tapped once */
-const MORE = [['Positioning workshop', 'Voice and messaging', 'Visual direction'], ['Content calendar', 'Community management', 'Monthly report'], ['Search and social ads', 'Audience testing', 'Weekly optimisation'], ['Shoots and reels', 'Editing and motion', 'Photo library'], ['Design and build', 'Speed and search basics', 'Forms and tracking'], ['Live dashboard', 'Plain monthly review', 'Clear next steps']];
+const MORE = [['Positioning workshop', 'Voice and messaging', 'Visual direction'], ['Content calendar', 'Community management', 'Monthly report'], ['Search and social ads', 'Audience testing', 'Weekly optimisation'], ['Shoots and reels', 'Editing and motion', 'Photo library'], ['Logo and wordmark', 'Packaging and labels', 'Print and stationery'], ['Live dashboard', 'Plain monthly review', 'Clear next steps']];
 const touchOnly = matchMedia('(hover: none)').matches;
 document.querySelectorAll('#cards .card').forEach((c, i) => { const ul = document.createElement('ul'); ul.className = 'more'; ul.innerHTML = MORE[i].map(t => `<li>${t}</li>`).join('') + '<li>Enquire about this <span>→</span></li>'; c.lastElementChild.append(ul);
   if (touchOnly) c.addEventListener('click', e => { if (!c.classList.contains('open')) { e.preventDefault(); document.querySelectorAll('#cards .card.open').forEach(o => o.classList.remove('open')); c.classList.add('open'); } }); });
@@ -139,7 +139,7 @@ document.querySelectorAll('#cards .card').forEach(c => c.addEventListener('point
 const STEPS = [
   ['Listen', 'We start with your goals, your customers and what has and has not worked before.', ['Discovery call', 'Audit', 'Goals']],
   ['Plan', 'A clear plan: audience, message, channels and a calendar you can read in a minute.', ['Strategy', 'Content plan', 'Budget']],
-  ['Create', 'Posts, films, ads and pages made by one team, in your brand’s own voice.', ['Design', 'Video', 'Copy']],
+  ['Create', 'Posts, films, ads and brand designs made by one team, in your brand’s own voice.', ['Design', 'Video', 'Copy']],
   ['Launch', 'We publish, run the ads and watch the first numbers closely.', ['Campaign', 'Ads', 'Tracking']],
   ['Grow', 'Monthly reviews, honest reports and the next experiment to try.', ['Reports', 'Testing', 'Scale']]];
 const stepsEl = $('steps'), pn = $('pnum'), ptx = $('ptxt'); let cur = -1, timer = 0, manual = false; const DUR = 6;
