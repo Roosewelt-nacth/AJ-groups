@@ -1,6 +1,6 @@
 /* Alven Studio, selected work: the work stream (after a portfolio-site reference video) and a project viewer.
    1. Hold: when the section comes near, the stage holds on screen and loads the five cover images, with a counter.
-   2. Fan: once they are in, the covers burst from one stack into a 3D fan, then settle into the stream.
+   2. Rise: once they are in, the covers rise from one stack straight into the stream (the opening collage in work-open.js plays the burst).
    3. Stream: scrolling carries each project up through the stage on its own coloured plate: it rises lying back,
       stands upright in the middle, then tips away; the giant outlined name, counter and details follow.
    Content comes from the ALVEN Studio portfolio deck (2026). */
@@ -39,7 +39,7 @@
   /* build the cards (images wait in data-src until the section is near) */
   deck.innerHTML = WORK.map(function (w, i) {
     return '<button class="wc" type="button" data-p="' + i + '" style="--pc:' + w.pc + ';--fp:' + w.fp + '" aria-label="' + esc(w.name + ', ' + w.tags + '. Open the project') + '">' +
-      '<span class="pl"></span><span class="ph"><img data-src="' + IMG + w.cover + '.webp" alt="" decoding="async"></span></button>';
+      '<span class="pl"></span><span class="ph"><img data-src="' + IMG + 'sm/' + w.cover + '.webp" alt="" decoding="async"></span></button>';
   }).join('');
   big.innerHTML = WORK.map(function (w) { return '<span>' + esc(w.name.replace(' · Five Elements', '')) + '</span>'; }).join('');
   names.innerHTML = WORK.map(function (w) { return '<h3>' + esc(w.name) + '</h3>'; }).join('');
@@ -57,7 +57,8 @@
     setTimeout(function () { if (!ready) go(); }, 6000);   /* never hold longer than six seconds */
   }
   function go() { if (ready) return; ready = true; ws.classList.add('ready'); if (RM) { ws.classList.add('live'); return; } kick(); }
-  new IntersectionObserver(function (es, ob) { if (es[0].isIntersecting) { ob.disconnect(); loadAll(); } }, { rootMargin: '120% 0px' }).observe(ws);
+  var watch = function () { new IntersectionObserver(function (es, ob) { if (es[0].isIntersecting) { ob.disconnect(); loadAll(); } }, { rootMargin: '120% 0px' }).observe(ws); };
+  if (document.readyState === 'complete') watch(); else addEventListener('load', watch, { once: true });   /* wait for the page to load first */
 
   /* ---------- 2 and 3. fan, then stream ---------- */
   var cl = function (v, a, b) { return Math.min(b, Math.max(a, v)); }, lerp = function (a, b, t) { return a + (b - a) * t; };
@@ -93,20 +94,18 @@
     setActive(Math.round(f));
     /* the fan plays once, when the stage is on screen and the covers are in */
     if (ready && intro < 0 && r.top < vh * .45 && r.bottom > vh * .6) intro = now;
-    var fi = intro < 0 ? 0 : cl((now - intro) / 2200, 0, 1);
+    var fi = intro < 0 ? 0 : cl((now - intro) / 1500, 0, 1);
     tmx = lerp(tmx, mx, .08); tmy = lerp(tmy, my, .08);
     cards.forEach(function (c, k) {
       var s = streamPose(k - f, vh), pose;
       if (!ready || intro < 0) { pose = stackPose(k); pose.o = ready ? .0 : 0; }
-      else if (fi < .4) pose = mix(stackPose(k), fanPose(k), io3(fi / .4));
-      else if (fi < .62) pose = fanPose(k);
-      else pose = mix(fanPose(k), s, io3((fi - .62) / .38));
+      else pose = mix(stackPose(k), s, io3(cl((fi - k * .06) / .7, 0, 1)));   /* the collage above already burst open, so the covers rise straight into the stream */
       if (fi >= 1 && Math.abs(k - f) < .5) { pose.rx += tmy * -6; pose.ry += tmx * 8; }   /* the card in the middle leans toward the pointer */
       c.style.transform = css(pose, k); c.style.opacity = pose.o.toFixed(3);
       c.style.zIndex = String(100 - Math.round(Math.abs(k - f) * 10));
       c.tabIndex = Math.abs(k - f) < .5 ? 0 : -1;
     });
-    if (fi >= .7 && !ws.classList.contains('live')) ws.classList.add('live');
+    if (fi >= .5 && !ws.classList.contains('live')) ws.classList.add('live');
     if ((intro >= 0 && fi < 1) || Math.abs(tmx - mx) > .002 || Math.abs(tmy - my) > .002) kick();
   }
   function kick() { if (!raf) raf = requestAnimationFrame(frame); }
