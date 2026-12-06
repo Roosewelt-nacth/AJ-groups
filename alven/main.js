@@ -170,8 +170,8 @@ $('form').addEventListener('submit', e => { e.preventDefault(); const f = e.targ
   if (!nm || !/^\S+@\S+\.\S+$/.test(em)) { say('Please add your name and a valid email.', false); return; }
   const needs = [...f.querySelectorAll('.opts input:checked')].map(i => i.nextElementSibling ? i.nextElementSibling.textContent : '').filter(Boolean).join(', ') || 'Not specified';
   const btn = f.querySelector('button[type=submit]'); if (btn) btn.disabled = true; say('Sending…', true);
-  AJSend('Alven Studio brief', { name: nm, email: em, needs: needs, message: $('ms').value.trim() || '(no message)', _honey: '' })
-    .then(() => { f.reset(); say('Thank you. Your brief has been sent, and we reply within a working day.', true); }, () => say('Sorry, that did not send. Please email ajgroups.official2026@gmail.com instead.', false))
+  AJSend('Alven Studio brief', { name: nm, email: em, needs: needs, message: $('ms').value.trim() || '(no message)', _cc: 'alven.studio2026@gmail.com', _honey: '' })
+    .then(() => { f.reset(); say('Thank you. Your brief has been sent, and we reply within a working day.', true); }, () => say('Sorry, that did not send. Please email alven.studio2026@gmail.com instead.', false))
     .then(() => { if (btn) btn.disabled = false; }); });
 
 /* ---------- pointer, lens and frame loop ---------- */
