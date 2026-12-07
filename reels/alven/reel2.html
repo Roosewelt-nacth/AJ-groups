@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Alven Studio · combined hype reel v2 (scenes before the logo finale)</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:'Inter';font-weight:200 600;src:url(../../assets/fonts/inter-variable.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;src:url(../../assets/fonts/instrumentserif-italic-400.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-weight:400;src:url(teaser/fonts/DMMono-Regular.ttf) format('truetype')}
+@font-face{font-family:'Anton';font-weight:400;src:url(kit/fonts/Anton-Regular.ttf) format('truetype')}
+html,body{margin:0;background:#000;overflow:hidden}
+#st{position:relative;width:1080px;height:1920px;transform-origin:0 0}
+canvas{display:block;width:1080px;height:1920px}
+#gl,video{position:absolute;left:-99999px;top:0}
+#ui{position:fixed;left:8px;bottom:8px;font:12px system-ui;color:#9aa;z-index:9}#ui input{width:420px;vertical-align:middle}
+body.rec #ui{display:none}
+</style>
+</head>
+<body>
+<div id="st"><canvas id="cv" width="1080" height="1920"></canvas></div>
+<canvas id="gl" width="1080" height="1920"></canvas>
+<audio id="au" src="song/veezha-veera.mp3" preload="auto"></audio>
+<div id="ui"><input id="sc" type="range" min="0" max="35.88" step=".01"> <span id="tt"></span></div>
+<script>
+/* Alven Studio combined hype reel v2: the kit-preview structure on real, human-shot footage (Pexels License; clips stay local in reel/f/),
+   with our own takes on ideas from the three references: an inverted freeze with a vertical glitch name (ref 1),
+   a map of India lighting up (ref 2), one circle carrying each service on the beat (ref 3).
+   Song "Veezha Veera" from 0:14.43, 126 bpm. Video time v = song time - 14.43. The logo finale (film.html?clean) is joined after 35.88. */
+'use strict';
+const W = 1080, H = 1920, CX = 540, CY = 960, S0 = 14.43;
+const Q = new URLSearchParams(location.search.replace(/\?/g, '&')), REC = Q.has('rec');
+if (REC) document.body.classList.add('rec');
+const C = { bg: '#050a0a', ink: '#eef6f3', teal: '#5fe0cd', orange: '#ff7a45', gold: '#debd87', dark: '#0b1020', cream: '#f3e6cf' };
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, seg = (t, a, b) => cl((t - a) / (b - a));
+const E = { o3: v => 1 - (1 - v) ** 3, o5: v => 1 - (1 - v) ** 5, i3: v => v * v * v, io3: v => v < .5 ? 4 * v * v * v : 1 - (-2 * v + 2) ** 3 / 2,
+  oB: v => { const c = 1.7; return 1 + (c + 1) * (v - 1) ** 3 + c * (v - 1) ** 2; }, iE: v => v <= 0 ? 0 : 2 ** (10 * v - 10) };
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const cv = document.getElementById('cv'), x = cv.getContext('2d');
+const v = s => +(s - S0).toFixed(3), BEAT = 60 / 126;
+
+/* ---------- timeline (video seconds) ---------- */
+const T = {
+  room: v(16.29), stop: v(21.97), build: v(23.87), fills: [v(33.3), v(33.95), v(34.4)], drop: v(35.18),
+  serv: v(38.98), wrap: v(38.98) + 6 * 2 * BEAT, split: v(46.53), line: v(48.41), end: v(50.31) };
+const DUR = T.end;
+
+/* ---------- type helpers ---------- */
+const font = (sz, w = 400, fam = 'Inter', it = false) => `${it ? 'italic ' : ''}${w} ${sz}px "${fam}"`;
+function txt(s, px, py, { size = 30, weight = 400, fam = 'Inter', it = false, col = C.ink, a = 1, align = 'center', ls = 0, glow = 0, glowCol, ctx = x } = {}) {
+  if (a <= 0 || !s) return; ctx.save(); ctx.font = font(size, weight, fam, it); ctx.letterSpacing = ls + 'px'; ctx.textAlign = align; ctx.globalAlpha *= a; ctx.fillStyle = col;
+  if (glow) { ctx.shadowColor = glowCol || col; ctx.shadowBlur = glow; } ctx.fillText(s, px, py); ctx.restore(); }
+const tw = (s, size, w = 400, fam = 'Inter', it = false, ls = 0) => { x.save(); x.font = font(size, w, fam, it); x.letterSpacing = ls + 'px'; const m = x.measureText(s).width; x.restore(); return m; };
+const hex3 = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
+function meta(a, col = C.ink) {
+  if (a <= 0) return;
+  txt('ALVEN STUDIO', 72, 132, { size: 22, fam: 'DM Mono', col, a: a * .75, ls: 6, align: 'left' });
+  txt('A VENTURE BY AJ GROUPS', W - 72, 132, { size: 22, fam: 'DM Mono', col, a: a * .5, ls: 4, align: 'right' });
+}
+function veil(a, col = '#000') { if (a <= 0) return; x.save(); x.globalAlpha = a; x.fillStyle = col; x.fillRect(0, 0, W, H); x.restore(); }
+
+/* ---------- footage: <video> elements seeked frame-exact, each graded on the way in ---------- */
+const CLIP = {
+  hero: { src: 'reel/f/hero-slow.mp4', g: 'brightness(1.18) contrast(1.06) saturate(.92)' },
+  matte: { src: 'reel/f/hero-matte-slow.mp4', g: 'none' },
+  s1: { src: 'reel/f/s1-strategy.mp4', g: 'brightness(.62) contrast(1.08) saturate(.85) sepia(.14)', f: [.62, .66] },
+  s2: { src: 'reel/f/hero-slow.mp4', g: 'brightness(1.3) contrast(1.06)', f: [.5, .41], s: 1.3 },   /* his phone-lit hands (the stock phone clip showed real app names on its screen, so it is not used) */
+  s3: { src: 'reel/f/s3-ads.mp4', g: 'brightness(1.3) contrast(1.05)', f: [.36, .45] },
+  s4: { src: 'reel/f/s4-content.mp4', g: 'brightness(1.12) contrast(1.04)', f: [.37, .35] },
+  s5: { src: 'reel/f/s5-branding.mp4', g: 'brightness(.7) contrast(1.1) saturate(1.05)', f: [.55, .45] },
+  s6: { src: 'reel/f/s6-analytics.mp4', g: 'brightness(.84) contrast(1.06)', f: [.42, .55] },
+  xl: { src: 'reel/f/x-label.mp4', g: 'brightness(.84) saturate(.9)', f: [.5, .4] },
+  sp: { src: 'reel/f/sparks-fly.mp4', g: 'brightness(1.2) contrast(1.2)' } };
+const FPS = 30;
+async function seek(k, t) {
+  const el = CLIP[k].el; t = cl((Math.floor(t * FPS) + .5) / FPS, 0, el.duration - .05);
+  if (Math.abs(el.currentTime - t) < 1e-3 && el.readyState >= 2) return el;
+  await new Promise(r => { el.addEventListener('seeked', r, { once: true }); el.currentTime = t; });
+  return el;
+}
+/* draw a clip frame, graded, covering a box; focus fx,fy (0..1 of the frame) lands at the box point ax,ay */
+function drawClip(k, ctx, X, Y, w, h, { sc = 1, ax = .5, ay = .5, f = CLIP[k].f || [.5, .5], g = CLIP[k].g, a = 1 } = {}) {
+  const el = CLIP[k].el, iw = el.videoWidth, ih = el.videoHeight, s = Math.max(w / iw, h / ih) * sc, dw = iw * s, dh = ih * s;
+  let dx = X + w * ax - f[0] * dw, dy = Y + h * ay - f[1] * dh;
+  if (dw >= w) dx = Math.min(X, Math.max(X + w - dw, dx)); if (dh >= h) dy = Math.min(Y, Math.max(Y + h - dh, dy));
+  ctx.save(); ctx.globalAlpha *= a; ctx.filter = g; ctx.drawImage(el, dx, dy, dw, dh); ctx.restore();
+}
+/* the hero's time in the slowed clip: plays, freezes for the song's stop, plays on; the line scene uses the clip's last seconds */
+const heroAt = t => t < T.stop ? t : t < T.build ? T.stop : t < T.drop ? t - (T.build - T.stop) : 19.0 + (t - T.line);
+
+/* the person cut out with the SAM 2 matte, so type and cards can pass behind his head */
+const pc = document.createElement('canvas'); pc.width = W; pc.height = H; const px = pc.getContext('2d');
+const mk = document.createElement('canvas'); mk.width = W / 2; mk.height = H / 2; const mx2 = mk.getContext('2d', { willReadFrequently: true });
+const FAKE = Q.has('fakematte');   /* preview only: a drawn head-and-shoulders mask until the SAM 2 matte is ready */
+function person() {
+  mx2.filter = 'none'; mx2.clearRect(0, 0, mk.width, mk.height);
+  if (FAKE) { mx2.save(); mx2.scale(.5, .5); mx2.filter = 'blur(10px)'; mx2.fillStyle = '#fff'; mx2.beginPath(); mx2.ellipse(492, 770, 222, 335, 0, 0, 7); mx2.fill();
+    mx2.beginPath(); mx2.moveTo(300, 960); mx2.bezierCurveTo(200, 1010, 60, 1080, 0, 1160); mx2.lineTo(0, 1920); mx2.lineTo(1080, 1920); mx2.lineTo(1080, 1160); mx2.bezierCurveTo(1000, 1080, 860, 1010, 700, 960); mx2.closePath(); mx2.fill(); mx2.restore(); }
+  else mx2.drawImage(CLIP.matte.el, 0, 0, mk.width, mk.height);
+  const d = mx2.getImageData(0, 0, mk.width, mk.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) { const a = cl((p[i] - 40) / 170) * 255; p[i + 3] = a; p[i] = p[i + 1] = p[i + 2] = 255; }
+  mx2.putImageData(d, 0, 0);
+  px.globalCompositeOperation = 'source-over'; px.clearRect(0, 0, W, H); drawClip('hero', px, 0, 0, W, H);
+  px.globalCompositeOperation = 'destination-in'; px.filter = 'blur(1.5px)'; px.drawImage(mk, 0, 0, W, H); px.filter = 'none'; px.globalCompositeOperation = 'source-over';
+  x.drawImage(pc, 0, 0);
+}
+
+/* ---------- the website's colour field and glass lens, plain WebGL; the lens can now hold a footage frame ---------- */
+const glc = document.getElementById('gl'), gl = glc.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
+const PAL = { hero: [[.03, .30, .30], [.24, .93, .80], [1., .46, .16], [.04, .12, .22]] };
+let GU = {};
+const fc = document.createElement('canvas'); fc.width = W; fc.height = H; const fx = fc.getContext('2d');
+{
+  const vs = 'attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }';
+  const fs = `precision highp float; varying vec2 vUv;
+  uniform float uT, uAsp, uR, uOut, uIn, uRim, uTin, uMag; uniform vec2 uRes, uM; uniform vec3 uC1, uC2, uC3, uC4; uniform sampler2D uTex;
+  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + vec2(1., 1.)), f.x), f.y); }
+  vec3 hueRot(vec3 c, float a){ const vec3 k = vec3(.57735); float ca = cos(a), sa = sin(a); return c * ca + cross(k, c) * sa + k * dot(k, c) * (1. - ca); }
+  float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * vn(p); p = p * 2.03 + 17.1; a *= .5; } return s; }
+  vec3 field(vec2 uv){
+    vec2 p = uv * 1.15; float t = uT * .06;
+    vec2 a = vec2(fbm(p + vec2(0., t)), fbm(p + vec2(5.2, 1.3) - t));
+    vec2 b = vec2(fbm(p + 3. * a + vec2(1.7, 9.2) + t * 1.3), fbm(p + 3. * a + vec2(8.3, 2.8) - t));
+    float f = fbm(p + 3.4 * b);
+    float m1 = smoothstep(.30, .70, f), m2 = smoothstep(.52, .92, f * (.6 + b.x)), m3 = smoothstep(.52, .86, b.y) * (1. - m2 * .5);
+    vec3 d = mix(vec3(.012, .03, .03), uC1, m1); d = mix(d, uC4, smoothstep(.2, .6, a.x) * .5 * m1); d = mix(d, uC2, m2 * .72); d = mix(d, uC3, m3 * .9);
+    return hueRot(d, .12 * sin(uT * .05 + uv.x));
+  }
+  float eyeMap(vec3 p){ return length(p) - .985; }
+  vec3 eyeN(vec3 p){ vec2 e = vec2(.002, -.002); return normalize(e.xyy * eyeMap(p + e.xyy) + e.yyx * eyeMap(p + e.yyx) + e.yxy * eyeMap(p + e.yxy) + e.xxx * eyeMap(p + e.xxx)); }
+  vec3 tex(vec2 q){ return texture2D(uTex, clamp(q, .001, .999)).rgb; }
+  void main(){
+    vec2 uv = (vUv - .5) * vec2(uAsp, 1.);
+    vec2 pix = vUv * uRes; vec2 dd = (pix - uM) / max(uR, 1.); float r = length(dd);
+    vec3 col = field(uv) * uOut;
+    if (r < 1.12 && uR > 2.) {
+      vec3 ro = vec3(dd, 3.), rd = vec3(0., 0., -1.); float t = 1.5, mind = 9.; bool hit = false; vec3 p = ro;
+      for (int i = 0; i < 40; i++) { p = ro + rd * t; float d = eyeMap(p); mind = min(mind, d); if (d < .002) { hit = true; break; } t += d * .9; if (t > 4.6) break; }
+      if (hit) {
+        vec3 n = eyeN(p); vec3 rin = refract(rd, n, 1. / 1.45); float ti = .02; vec3 q = p;
+        for (int i = 0; i < 24; i++) { q = p - n * .004 + rin * ti; float d = -eyeMap(q); if (d < .003) break; ti += max(d, .015); if (ti > 3.2) break; }
+        vec3 no = -eyeN(q); vec3 ro2 = refract(rin, no, 1.45); if (dot(ro2, ro2) < .01) ro2 = reflect(rin, no);
+        float k = min(uR / uRes.y, .45) * 1.15; vec2 o = (ro2.xy * (.55 + ti * .8) - n.xy * .25) * k;
+        vec3 fcol = vec3(field(uv + o).r, field(uv + o * 1.07).g, field(uv + o * 1.14).b);
+        /* the footage seen through the glass: magnified about the lens centre, bent a little at the edge, with a touch of colour fringing */
+        vec2 Mu = uM / uRes, tq = Mu + (vUv - Mu) / uMag, to = vec2(o.x / uAsp, o.y) * .22 - n.xy * vec2(1. / uAsp, 1.) * .015 * (uR / uRes.y);
+        vec3 tcol = vec3(tex(tq + to).r, tex(tq + to * 1.06).g, tex(tq + to * 1.12).b);
+        col = mix(fcol, tcol, uTin) * uIn;
+        col *= mix(vec3(1.), uC2 * 1.15 + .15, clamp(ti * .12, 0., .3) * (1. - uTin * .6));
+        float fr = pow(1. - max(n.z, 0.), 3.);
+        col += vec3(1.) * fr * .34 * uRim;
+        col += vec3(1.) * pow(max(dot(n, normalize(vec3(-.45, .55, .7))), 0.), 36.) * .7 * uRim;
+      } else if (mind < .014) col += vec3(.25) * (1. - mind / .014) * uRim;
+    }
+    col += (h(gl_FragCoord.xy + fract(uT) * 91.) - .5) * .03;
+    gl_FragColor = vec4(col, 1.);
+  }`;
+  const sh = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  for (const n of ['uT', 'uAsp', 'uR', 'uOut', 'uIn', 'uRim', 'uTin', 'uMag', 'uRes', 'uM', 'uC1', 'uC2', 'uC3', 'uC4', 'uTex']) GU[n] = gl.getUniformLocation(pr, n);
+  const tx = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tx);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.uniform1i(GU.uTex, 0);
+  gl.viewport(0, 0, W, H);
+}
+/* draw the field and the lens (centre mx,my, radius R, canvas pixels) onto the 2D canvas; tin = 1 puts the fc canvas (a footage frame) inside the glass */
+function field(ft, pal, { mx = CX, my = CY, R = 0, out = 1, inn = 1, rim = 1, a = 1, tin = 0, mag = 1 } = {}) {
+  if (tin > 0) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fc);
+  gl.uniform1f(GU.uT, ft); gl.uniform1f(GU.uAsp, W / H); gl.uniform2f(GU.uRes, W, H);
+  gl.uniform2f(GU.uM, mx, H - my); gl.uniform1f(GU.uR, R); gl.uniform1f(GU.uOut, out); gl.uniform1f(GU.uIn, inn); gl.uniform1f(GU.uRim, rim);
+  gl.uniform1f(GU.uTin, tin); gl.uniform1f(GU.uMag, mag);
+  ['uC1', 'uC2', 'uC3', 'uC4'].forEach((n, k) => gl.uniform3f(GU[n], ...pal[k]));
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  x.save(); x.globalAlpha = a; x.drawImage(glc, 0, 0); x.restore();
+}
+
+/* ---------- 1. Hook (0 to 1.86): the glass orb holds a real person; it zooms until we are in his room on the first drum hit ---------- */
+async function sHook(t) {
+  await seek('hero', heroAt(t)); fx.clearRect(0, 0, W, H); drawClip('hero', fx, 0, 0, W, H);
+  const pop = E.oB(seg(t, .05, .5)), zoom = E.iE(seg(t, .95, T.room));
+  const my = 720, mx = CX + Math.sin(t * 1.4) * 10 * (1 - zoom);
+  const R = 230 * pop * (1 + seg(t, .5, 1.2) * .1) + zoom * 1500;
+  field(t * 1.6 + 3, PAL.hero, { mx, my, R, out: lerp(.4, 1, zoom), inn: lerp(1.45, 1.06, zoom), rim: 1 - zoom * .8, tin: 1, mag: lerp(1.35, 1, E.io3(seg(t, .3, T.room))) });
+  meta(seg(t, .2, .7) * (1 - zoom));
+  txt('Something to see', CX, 1110, { size: 30, fam: 'DM Mono', ls: 8, a: seg(t, .45, .8) * (1 - seg(t, 1.0, 1.25)) * .7 });
+}
+
+/* ---------- 2. Room (1.86 to 7.54): spaced type in his space, on the hits ---------- */
+function spaced(lines, t, { t0 = .1, step = .085, y = 250, size = 50, pitch = 74, lineGap = 120, col = C.ink, out = 99 } = {}) {
+  let n = 0; const fade = 1 - seg(t, out, out + .35);
+  lines.forEach((ln, li) => {
+    const chars = [...ln], x0 = CX - (chars.length - 1) * pitch / 2;
+    chars.forEach((ch, ci) => { if (ch === ' ') { n++; return; } const p = seg(t, t0 + n * step, t0 + n * step + .18); n++;
+      const flick = p > 0 && p < 1 ? (hash(ci * 13 + li * 7 + Math.floor(t * 30)) > .5 ? 1 : .55) : 1;
+      txt(ch, x0 + ci * pitch, y + li * lineGap, { size, weight: 300, col, a: E.o3(p) * flick * fade, glow: 26 * (1 - p * .6), glowCol: 'rgba(255,214,170,.9)' }); });
+  });
+}
+async function sRoom(t) {
+  await seek('hero', heroAt(t));
+  const push = 1 + .07 * seg(t, T.room, T.stop);
+  x.save(); x.translate(CX, 600); x.scale(push, push); x.translate(-CX, -600); drawClip('hero', x, 0, 0, W, H); x.restore();
+  const g = x.createLinearGradient(0, 0, 0, 520); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, 520);
+  const lt = t - T.room, split2 = v(18.18) - T.room;
+  if (lt < split2) spaced(['AJ GROUPS', 'PRESENTS'], lt, { t0: .06, step: .075, out: split2 - .3, col: C.cream });
+  else spaced(['SOMETHING NEW', 'IS COMING'], lt - split2, { t0: .05, step: .1, out: T.stop - T.room - split2 - .4, size: 46, pitch: 66 });
+  meta(.8 * seg(lt, .2, .6));
+  veil(1 - seg(t, T.room, T.room + .12), '#fff');
+}
+
+/* ---------- 3. The song's stop (7.54 to 9.44): an inverted flash, the room frozen in negative, the name glitching up the edge (after ref 1) ---------- */
+async function sStop(t) {
+  await seek('hero', heroAt(t));
+  const lt = t - T.stop, flick = lt < .07 || (lt > .14 && lt < .21) ? 1 : lt < .21 ? 0 : 1;
+  x.save(); x.translate(CX, 600); x.scale(1.07, 1.07); x.translate(-CX, -600);
+  drawClip('hero', x, 0, 0, W, H, { g: flick ? 'invert(1) grayscale(1) contrast(1.35) brightness(1.04)' : CLIP.hero.g }); x.restore();
+  if (flick && lt > .21) { x.save(); x.globalCompositeOperation = 'multiply'; x.fillStyle = '#bfeee6'; x.fillRect(0, 0, W, H); x.restore(); }
+  if (lt > .21) {
+    /* vertical name, sliced and shifted like a bad signal, settling as the stop holds */
+    const name = 'ALVEN STUDIO', size = 236, len = tw(name, size, 400, 'Anton', false, 6), jit = 1 - E.o3(seg(lt, .25, 1.2));
+    const reveal = E.o5(seg(lt, .22, .7));
+    x.save(); x.translate(212, H / 2 + len / 2); x.rotate(-Math.PI / 2);
+    x.beginPath(); x.rect(-10, -size, len * reveal + 20, size * 1.3); x.clip();
+    const slices = 9;
+    for (let s = 0; s < slices; s++) {
+      const y0 = -size * .95 + s * size * 1.1 / slices, off = (hash(s * 7 + Math.floor(lt * 18)) - .5) * 70 * jit;
+      x.save(); x.beginPath(); x.rect(-10, y0, len + 40, size * 1.1 / slices + 1); x.clip();
+      if (jit > .05) { txt(name, off + 6, 0, { size, fam: 'Anton', col: '#ff4f66', a: .7 * jit, align: 'left', ls: 6 }); txt(name, off - 6, 0, { size, fam: 'Anton', col: '#10cfb0', a: .7 * jit, align: 'left', ls: 6 }); }
+      txt(name, off, 0, { size, fam: 'Anton', col: '#0b1020', align: 'left', ls: 6 });
+      x.restore();
+    }
+    x.restore();
+    txt('COMING', W - 92, 1700, { size: 26, fam: 'DM Mono', col: '#0b1020', a: seg(lt, .7, 1), align: 'right', ls: 10 });
+    txt('06 . 12', W - 92, 1750, { size: 26, fam: 'DM Mono', col: '#0b1020', a: seg(lt, .85, 1.15) * .7, align: 'right', ls: 10 });
+  }
+}
+
+/* ---------- 4. Build (9.44 to 18.87): the six service cards burst from his phone and orbit his head, faster as the song rises ---------- */
+const CARDS = [
+  ['01', ['Brand', 'strategy'], ['Positioning', 'Voice', 'Visual direction'], '#ffb39a', ['#ff5a3c', .12, .92], ['#ffbf5e', .88, .68], ['#ff7fb0', .52, .04], 'target', 's1'],
+  ['02', ['Social', 'campaigns'], ['Content calendar', 'Community', 'Reports'], '#c9bbff', ['#6c4bff', .12, .88], ['#4fe3cf', .88, .62], ['#ffc6f0', .52, .04], 'messages-square', 's2'],
+  ['03', ['Performance', 'ads'], ['Search and social', 'Testing', 'Optimisation'], '#b8ffe4', ['#10cf9c', .12, .9], ['#3fb0ff', .88, .64], ['#e6ff9a', .52, .04], 'megaphone', 's3'],
+  ['04', ['Content', 'and video'], ['Shoots and reels', 'Editing', 'Motion'], '#bde4ff', ['#2f84ff', .12, .92], ['#9473ff', .88, .64], ['#6ff0ff', .52, .04], 'clapperboard', 's4'],
+  ['05', ['Brand identity', 'and packaging'], ['Logo and wordmark', 'Packaging', 'Print'], '#ffdf9e', ['#ff8e12', .12, .9], ['#ff4f66', .88, .64], ['#fff09a', .52, .04], 'package', 's5'],
+  ['06', ['Analytics', 'and reporting'], ['Dashboard', 'Monthly review', 'Next steps'], '#ffc2d8', ['#ff3f8e', .12, .88], ['#7f62ff', .88, .64], ['#ffd49a', .52, .04], 'chart-no-axes-combined', 's6']];
+const G = { hx: 520, hy: 700, px: 610, py: 1620, r: 450 };
+function card(c, w, h, glow, t) {
+  const [n, title, items, base, g1, g2, g3] = c, rad = 26, INK = '#0b1020';
+  x.save(); x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, rad);
+  x.shadowColor = g1[0]; x.shadowBlur = glow; x.fillStyle = base; x.fill(); x.shadowBlur = 0; x.clip();
+  [g1, g2, g3].forEach(([col, gx, gy], k) => { const dx = Math.sin(t * .7 + k * 2) * .08, dy = Math.cos(t * .6 + k) * .06, cx = -w / 2 + (gx + dx) * w, cy = -h / 2 + (gy + dy) * h, R = w * .75;
+    const g = x.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, col); g.addColorStop(1, col + '00'); x.fillStyle = g; x.fillRect(-w / 2, -h / 2, w, h); });
+  const sh = x.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2); sh.addColorStop(0, 'rgba(255,255,255,.35)'); sh.addColorStop(.35, 'rgba(255,255,255,0)'); x.fillStyle = sh; x.fillRect(-w / 2, -h / 2, w, h);
+  x.restore();
+  x.save(); x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, rad); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 2; x.stroke(); x.restore();
+  txt(n, -w / 2 + 26, -h / 2 + 46, { size: 22, fam: 'DM Mono', col: INK, align: 'left', ls: 2 });
+  txt('↗', w / 2 - 26, -h / 2 + 46, { size: 26, col: INK, align: 'right' });
+  txt(title[0], -w / 2 + 26, h / 2 - 150, { size: 40, weight: 400, col: INK, align: 'left', ls: -1.2 });
+  txt(title[1], -w / 2 + 26, h / 2 - 106, { size: 40, weight: 300, col: INK, align: 'left', ls: -1.2 });
+  x.save(); x.globalAlpha = .3; x.fillStyle = INK; x.fillRect(-w / 2 + 26, h / 2 - 82, w - 52, 1.5); x.restore();
+  txt(items.join(' · '), -w / 2 + 26, h / 2 - 46, { size: 17, col: INK, align: 'left', a: .8 });
+}
+function carousel(t, layer) {
+  const N = CARDS.length, spin = .5 * t + .12 * Math.max(0, t - 3) ** 2, items = [];
+  const bp = Math.max(0, 1 - (((t + 1e-3) % (2 * BEAT)) / .16));          // a small kick on every other beat
+  for (let i = 0; i < N; i++) {
+    const e = E.o3(seg(t, .05 + i * .14, 1.15 + i * .14)); if (e <= 0) continue;
+    const th = spin + i * Math.PI * 2 / N + (1 - e) * Math.PI * 1.2;
+    const ox = G.hx + G.r * Math.sin(th), z = Math.cos(th), oy = G.hy + z * 70 + ((i % 2) ? 120 : -120) + Math.sin(t * 1.4 + i) * 10;
+    const cx = lerp(G.px, ox, e), cy = lerp(G.py, oy, e), sc = lerp(.1, .56 + .24 * z, e) * (1 + .045 * bp);
+    items.push({ i, cx, cy, sc, z: lerp(1, z, e), face: .4 + .6 * Math.abs(Math.cos(th)), e });
+  }
+  items.sort((a, b) => a.z - b.z);
+  for (const it of items) {
+    if (layer === 'front' && it.z < 0) continue; if (layer === 'back' && it.z >= 0) continue;
+    const dim = .55 + .45 * (it.z + 1) / 2;
+    x.save(); x.globalAlpha = cl(it.e * 3); x.translate(it.cx, it.cy); x.scale(it.sc * it.face, it.sc);
+    x.scale(1.22, 1.22); card(CARDS[it.i], 340, 440, 46 * dim, t);
+    if (dim < 1) { x.globalAlpha = (1 - dim) * .9; x.beginPath(); x.roundRect(-170, -220, 340, 440, 26); x.fillStyle = '#000'; x.fill(); }
+    x.restore();
+  }
+  const b = Math.sin(seg(t, .02, 1.3) * Math.PI); if (b > 0 && layer !== 'back') { x.save(); x.globalCompositeOperation = 'screen'; const g = x.createRadialGradient(G.px, G.py, 0, G.px, G.py, 260); g.addColorStop(0, `rgba(255,226,190,${.55 * b})`); g.addColorStop(1, 'rgba(255,236,210,0)'); x.fillStyle = g; x.fillRect(G.px - 260, G.py - 260, 520, 520); x.restore(); }
+}
+async function sBuild(t) {
+  await Promise.all([seek('hero', heroAt(t)), seek('matte', heroAt(t))]);
+  const lt = t - T.build, push = 1.07 - .07 * E.o3(seg(lt, 0, .5));
+  x.save(); x.translate(CX, 600); x.scale(push, push); x.translate(-CX, -600);
+  drawClip('hero', x, 0, 0, W, H); carousel(lt, 'back'); person(); x.restore();
+  carousel(lt, 'front');
+  meta(.8);
+  txt('06 SERVICES · 01 STUDIO', CX, 1830, { size: 22, fam: 'DM Mono', ls: 6, a: seg(lt, 1.5, 2) * .6 });
+  veil(1 - seg(lt, 0, .1), '#fff');
+}
+
+/* ---------- 5. Fills (18.87 to 20.75): huge service words set behind his head, one per fill, then a white flash ---------- */
+async function sFills(t) {
+  await Promise.all([seek('hero', heroAt(t)), seek('matte', heroAt(t))]);
+  drawClip('hero', x, 0, 0, W, H, { g: CLIP.hero.g + ' brightness(.8)' });
+  const WORDS = ['STRATEGY', 'SOCIAL', 'ADS'], k = t < T.fills[1] ? 0 : t < T.fills[2] ? 1 : 2, w = WORDS[k], lt = t - T.fills[k];
+  const n = Math.min(w.length, Math.floor(lt / .035) + 1), size = Math.min(430, 430 * 980 / tw(w, 430, 400, 'Anton')), wx = CX - tw(w, size, 400, 'Anton') / 2;
+  txt(w.slice(0, n), wx, 575, { size, fam: 'Anton', align: 'left', col: k === 2 ? C.teal : '#ffffff' });
+  person();
+  txt(String(k + 1).padStart(2, '0') + ' / 06', wx, 1180, { size: 24, fam: 'DM Mono', align: 'left', ls: 4, a: .8 });
+  meta(.8);
+  veil(seg(t, T.drop - .28, T.drop) ** 2, '#fff');
+}
+
+/* ---------- 6. Drop (20.75 to 24.55): a dot map of India lighting up city by city (Natural Earth, India's point of view), with sparks (after ref 2) ---------- */
+let MAP = null;
+const CITY = { del: [77.21, 28.61], bom: [72.88, 19.08], blr: [77.59, 12.97], maa: [80.27, 13.08], ccu: [88.36, 22.57], hyd: [78.49, 17.39], amd: [72.57, 23.02], pnq: [73.86, 18.52],
+  jai: [75.79, 26.91], lko: [80.95, 26.85], cok: [76.27, 9.93], gau: [91.74, 26.14], bbi: [85.82, 20.30], ixc: [76.78, 30.73], idr: [75.86, 22.72], nag: [79.09, 21.15],
+  cjb: [76.96, 11.02], sxr: [74.80, 34.08], pat: [85.14, 25.59], vtz: [83.22, 17.69] };
+const LINKS = [[0, 'nag', 'del'], [0, 'nag', 'bom'], [0, 'nag', 'hyd'], [0, 'nag', 'ccu'], [0, 'nag', 'idr'],
+  [1, 'del', 'jai'], [1, 'del', 'lko'], [1, 'del', 'ixc'], [1, 'bom', 'pnq'], [1, 'bom', 'amd'], [1, 'hyd', 'blr'], [1, 'hyd', 'maa'], [1, 'hyd', 'vtz'], [1, 'ccu', 'bbi'], [1, 'ccu', 'pat'], [1, 'ccu', 'gau'],
+  [2, 'ixc', 'sxr'], [2, 'blr', 'cok'], [2, 'blr', 'cjb']];
+const proj = ([lo, la]) => [CX + (lo - 82.5) * .93 * 31, 900 - (la - 22) * 31];
+function buildMap(rings) {
+  const P = rings.map(r => r.map(proj)), inside = (X, Y) => { let c = false; for (const r of P) for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const [xi, yi] = r[i], [xj, yj] = r[j]; if ((yi > Y) !== (yj > Y) && X < (xj - xi) * (Y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const dots = []; for (let Y = 380; Y < 1420; Y += 15) for (let X = 60; X < 1020; X += 15) if (inside(X, Y)) dots.push([X, Y]);
+  const pts = {}; for (const k in CITY) pts[k] = proj(CITY[k]);
+  /* each city lights when its link arrives: wave 0 starts on the drop, then one wave per two beats */
+  const lit = { nag: 0 }, arcs = LINKS.map(([w, a, b]) => { const t0 = .12 + w * 2 * BEAT, t1 = t0 + .55; lit[b] = t1; return { a, b, t0, t1 }; });
+  MAP = { P, dots, pts, lit, arcs };
+}
+async function sMap(t) {
+  const lt = t - T.drop;
+  await seek('sp', 1.2 + lt);
+  x.fillStyle = '#04090a'; x.fillRect(0, 0, W, H);
+  field(t * 1.2 + 40, PAL.hero, { out: .22 });
+  const { dots, pts, lit, arcs, P } = MAP, zoom = 1.06 - .06 * E.o3(seg(lt, 0, 1.2));
+  x.save(); x.translate(CX, 900); x.scale(zoom, zoom); x.translate(-CX, -900);
+  /* outline, very faint */
+  x.save(); x.strokeStyle = 'rgba(95,224,205,.22)'; x.lineWidth = 1.2; for (const r of P) { x.beginPath(); r.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.stroke(); } x.restore();
+  /* dots brighten as each city's wave passes */
+  const L = Object.entries(lit).filter(([, ti]) => lt > ti).map(([k, ti]) => [pts[k], lt - ti]);
+  const appear = seg(lt, 0, .35);
+  for (const [X, Y] of dots) {
+    let g = 0; for (const [[cx, cy], dt] of L) { const d = Math.hypot(X - cx, Y - cy), r = dt * 520; g = Math.max(g, Math.exp(-(((d - r) / 38) ** 2)) * Math.max(0, 1 - dt / 1.2) + Math.max(0, 1 - d / 95) * .55); }
+    x.fillStyle = g > .02 ? `rgba(${lerp(95, 255, g * .6) | 0},${lerp(224, 236, g) | 0},${lerp(205, 210, g) | 0},${(.2 + .8 * cl(g)) * appear})` : `rgba(95,224,205,${.2 * appear})`;
+    x.fillRect(X - 2.2, Y - 2.2, 4.4, 4.4);
+  }
+  /* links: an arc that draws itself with a bright head */
+  for (const { a, b, t0, t1 } of arcs) {
+    const p = E.io3(seg(lt, t0, t1)); if (p <= 0) continue;
+    const [ax, ay] = pts[a], [bx, by] = pts[b], mx = (ax + bx) / 2 - (by - ay) * .22, my = (ay + by) / 2 + (bx - ax) * .22;
+    const q = u => [(1 - u) ** 2 * ax + 2 * (1 - u) * u * mx + u * u * bx, (1 - u) ** 2 * ay + 2 * (1 - u) * u * my + u * u * by];
+    x.save(); x.strokeStyle = 'rgba(255,190,140,.85)'; x.lineWidth = 2.2; x.beginPath(); for (let s = 0; s <= 24; s++) { const [qx, qy] = q(s / 24 * p); s ? x.lineTo(qx, qy) : x.moveTo(qx, qy); } x.stroke();
+    if (p < 1) { const [hx, hy] = q(p); const g = x.createRadialGradient(hx, hy, 0, hx, hy, 30); g.addColorStop(0, 'rgba(255,240,220,.95)'); g.addColorStop(1, 'rgba(255,170,90,0)'); x.fillStyle = g; x.fillRect(hx - 30, hy - 30, 60, 60); }
+    x.restore();
+  }
+  /* cities: a dot and a ring that pulses once when lit */
+  for (const k in pts) { const ti = lit[k]; if (ti === undefined || lt < ti) continue; const [cx, cy] = pts[k], d = lt - ti;
+    x.save(); x.fillStyle = k === 'nag' ? C.orange : '#fff3e6'; x.beginPath(); x.arc(cx, cy, k === 'nag' ? 8 : 5.5, 0, 7); x.fill();
+    if (d < .9) { x.strokeStyle = `rgba(255,170,110,${1 - d / .9})`; x.lineWidth = 2; x.beginPath(); x.arc(cx, cy, 8 + d * 70, 0, 7); x.stroke(); } x.restore(); }
+  x.restore();
+  /* sparks over the drop */
+  const sa = (1 - seg(lt, .9, 2.2)) * .95; if (sa > 0) { x.save(); x.globalCompositeOperation = 'screen'; drawClip('sp', x, 0, 0, W, H, { a: sa }); x.restore(); }
+  txt('Made in India.', CX, 1560, { size: 64, weight: 300, ls: -1.5, a: E.o3(seg(lt, .5, .85)) });
+  txt('Seen everywhere.', CX, 1650, { size: 84, fam: 'Instrument Serif', it: true, col: C.teal, a: E.o3(seg(lt, 1.0, 1.35)) });
+  meta(.8);
+  veil(1 - seg(lt, 0, .3), '#fff');
+}
+
+/* ---------- 7. Services (24.55 to 30.26): one glass orb carries each service's real clip, a new one every two beats (after ref 3) ---------- */
+const ICON = {};
+async function icon(name) {
+  let s = await (await fetch('reel/a/' + name + '.svg')).text();
+  s = s.replace(/stroke="currentColor"/g, `stroke="${C.dark}"`).replace(/stroke-width="2"/g, 'stroke-width="1.6"').replace(/width="24"/, 'width="240"').replace(/height="24"/, 'height="240"');
+  const img = new Image(); img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); await img.decode(); ICON[name] = img;
+}
+function badge(c, X, Y, R, a = 1) {
+  const [, , , base, g1, g2] = c; if (a <= 0 || R < .5) return;
+  x.save(); x.globalAlpha *= a; x.beginPath(); x.arc(X, Y, R, 0, 7); x.fillStyle = base; x.shadowColor = g1[0]; x.shadowBlur = 30; x.fill(); x.shadowBlur = 0; x.clip();
+  for (const [col, gx, gy] of [g1, g2]) { const g = x.createRadialGradient(X + (gx - .5) * 2 * R, Y + (gy - .5) * 2 * R, 0, X + (gx - .5) * 2 * R, Y + (gy - .5) * 2 * R, R * 1.6); g.addColorStop(0, col); g.addColorStop(1, col + '00'); x.fillStyle = g; x.fillRect(X - R, Y - R, 2 * R, 2 * R); }
+  x.drawImage(ICON[c[7]], X - R * .52, Y - R * .52, R * 1.04, R * 1.04); x.restore();
+}
+const OY = 860, OR = 330;
+async function sServ(t) {
+  const lt = t - T.serv, per = 2 * BEAT, k = Math.min(5, Math.floor(lt / per)), st = lt - k * per, c = CARDS[k];
+  await seek(c[8], 1.0 + st + k * .3);
+  const pal = [hex3(c[4][0]).map(q => q * .55), hex3(c[5][0]), hex3(c[6][0]), hex3(c[3]).map(q => q * .3)];
+  fx.fillStyle = '#000'; fx.fillRect(0, 0, W, H); if ((CLIP[c[8]].s || 1) < 1) drawClip(c[8], fx, 0, OY - 960, W, H, { sc: 1.2, g: CLIP[c[8]].g + ' blur(22px) brightness(.55)' });
+  drawClip(c[8], fx, 0, OY - 960, W, H, { sc: CLIP[c[8]].s || 1.18, ay: .5 });
+  /* the switch: the orb squeezes and flashes on each new service */
+  const sq = st < .1 ? 1 - .14 * Math.sin(st / .1 * Math.PI) : 1, flash = Math.max(0, 1 - st / .14);
+  const R = OR * (k === 0 ? E.oB(seg(lt, 0, .35)) : 1) * sq;
+  field(t * 1.3 + k * 7, pal, { mx: CX, my: OY, R, out: .42, inn: 1.05 + flash * .5, rim: 1, tin: 1, mag: CLIP[c[8]].m || 1 });
+  /* a hairline ring with ticks that turns with the beat */
+  x.save(); x.translate(CX, OY); x.rotate(lt * .35); x.strokeStyle = 'rgba(238,246,243,.35)'; x.lineWidth = 1.2; x.beginPath(); x.arc(0, 0, OR + 46, 0, 7); x.stroke();
+  for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2, l = i % 10 === 0 ? 16 : 6; x.beginPath(); x.moveTo(Math.cos(a) * (OR + 46), Math.sin(a) * (OR + 46)); x.lineTo(Math.cos(a) * (OR + 46 + l), Math.sin(a) * (OR + 46 + l)); x.stroke(); }
+  x.restore();
+  badge(c, CX + (OR + 46) * Math.cos(-.8), OY + (OR + 46) * Math.sin(-.8), 64 * E.oB(seg(st, .04, .3)));
+  /* name set vertically up the left edge, number above it */
+  const name = (c[1][0] + ' ' + c[1][1]).toUpperCase(), size = Math.min(150, 150 * 1500 / tw(name, 150, 400, 'Anton', false, 4)), ap = E.o5(seg(st, 0, .22));
+  x.save(); x.translate(150, 1760); x.rotate(-Math.PI / 2); x.beginPath(); x.rect(0, -size, 1700 * ap, size * 1.3); x.clip();
+  txt(name, 0, 0, { size, fam: 'Anton', align: 'left', ls: 4 }); x.restore();
+  /* one line under the orb */
+  txt(c[1][0] + ' ' + c[1][1].replace('and ', '& '), 600, 1380, { size: 74, fam: 'Instrument Serif', it: true, a: E.o3(seg(st, .06, .3)) });
+  txt(c[2].join(' · '), 600, 1450, { size: 30, weight: 300, a: E.o3(seg(st, .14, .4)) * .85 });
+  txt(String(k + 1).padStart(2, '0') + ' / 06', 600, 1800, { size: 24, fam: 'DM Mono', ls: 6, a: .6 });
+  meta(.8);
+  veil(flash * .25, '#fff');
+}
+
+/* ---------- 8. Wrap (30.26 to 32.10): six services, one studio ---------- */
+function sWrap(t) {
+  const lt = t - T.wrap;
+  field(t * 1.2 + 60, PAL.hero, { out: .35 });
+  for (let i = 0; i < 6; i++) { const col = i % 3, row = Math.floor(i / 3), X = 250 + col * 290, Y = 720 + row * 300, p = E.oB(seg(lt, i * .07, .35 + i * .07));
+    badge(CARDS[i], X, Y, 110 * p);
+    txt(CARDS[i][1][0], X, Y + 160, { size: 26, weight: 400, a: seg(lt, .3 + i * .07, .6 + i * .07) * .85 }); }
+  txt('Six services.', CX, 1350, { size: 76, weight: 300, ls: -2, a: E.o3(seg(lt, .45, .8)) });
+  txt('One studio.', CX, 1450, { size: 96, fam: 'Instrument Serif', it: true, col: C.teal, a: E.o3(seg(lt, .9, 1.2)) });
+  meta(.8);
+}
+
+/* ---------- 9. Split (32.10 to 33.98): WE PLAN · WE DESIGN · WE DELIVER over three real clips ---------- */
+async function sSplit(t) {
+  const lt = t - T.split, K = ['s1', 's5', 'xl'], L = ['WE PLAN', 'WE DESIGN', 'WE DELIVER'];
+  await Promise.all(K.map((k, i) => seek(k, 2 + lt + i * .5)));
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 3; i++) {
+    const p = E.o5(seg(lt, i * .16, i * .16 + .35)), X = i * 360;
+    x.save(); x.beginPath(); x.rect(X, H * (1 - p) * (i % 2 ? -1 : 1), 360, H); x.clip();
+    drawClip(K[i], x, X, 0, 360, H, { sc: 1 + .05 * (1 - p) }); x.restore();
+    const g = x.createLinearGradient(0, 0, 0, 700); g.addColorStop(0, 'rgba(0,0,0,.65)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(X, 0, 360, 700);
+    txt(L[i], X + 180, 420 + (1 - p) * 30, { size: 66, fam: 'Anton', a: E.o3(seg(lt, i * .16 + .15, i * .16 + .4)), ls: 1 });
+    txt('0' + (i + 1), X + 180, 480, { size: 22, fam: 'DM Mono', ls: 4, a: seg(lt, i * .16 + .3, i * .16 + .5) * .7 });
+    if (i) { x.save(); x.fillStyle = 'rgba(238,246,243,.9)'; x.fillRect(X - 1, 0, 2, H * E.io3(seg(lt, 0, .4))); x.restore(); }
+  }
+}
+
+/* ---------- 10. Line (33.98 to 35.88): "Ideas that get SEEN.", with SEEN behind his head ---------- */
+async function sLine(t) {
+  await Promise.all([seek('hero', heroAt(t)), seek('matte', heroAt(t))]);
+  const lt = t - T.line;
+  drawClip('hero', x, 0, 0, W, H, { g: CLIP.hero.g + ' brightness(.85)' });
+  const p1 = E.o3(seg(lt, .05, .4)), p2 = E.o5(seg(lt, .45, .75));
+  x.save(); x.translate(CX, 610); const s = lerp(1.3, 1, p2); x.scale(s, s); txt('SEEN.', 0, 40, { size: 400, fam: 'Anton', col: C.teal, a: p2 }); x.restore();
+  person();
+  txt('Ideas that get', CX, 225, { size: 120, fam: 'Instrument Serif', it: true, a: p1 });
+  meta(.8);
+  veil(seg(lt, 1.72, 1.9), '#000');
+}
+
+/* ---------- master ---------- */
+const GRAIN = Array.from({ length: 4 }, (_, k) => { const c = document.createElement('canvas'); c.width = 540; c.height = 960; const g = c.getContext('2d'), d = g.createImageData(540, 960); for (let i = 0; i < d.data.length; i += 4) { const q = hash(i * .37 + k * 9.1) * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = q; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return c; });
+async function render(t) {
+  t = cl(t, 0, DUR - 1e-4);
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.filter = 'none'; x.globalCompositeOperation = 'source-over';
+  x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+  if (t < T.room) await sHook(t);
+  else if (t < T.stop) await sRoom(t);
+  else if (t < T.build) await sStop(t);
+  else if (t < T.fills[0]) await sBuild(t);
+  else if (t < T.drop) await sFills(t);
+  else if (t < T.serv) await sMap(t);
+  else if (t < T.wrap) await sServ(t);
+  else if (t < T.split) sWrap(t);
+  else if (t < T.line) await sSplit(t);
+  else await sLine(t);
+  x.save(); x.globalAlpha = .045; x.globalCompositeOperation = 'overlay'; x.drawImage(GRAIN[(t * 24 | 0) % 4], 0, 0, W, H); x.restore();
+}
+
+/* ---------- boot ---------- */
+const loadVid = k => new Promise((res, rej) => { const el = document.createElement('video'); el.muted = true; el.playsInline = true; el.preload = 'auto'; el.src = CLIP[k].src;
+  el.addEventListener('loadeddata', () => res(), { once: true }); el.addEventListener('error', () => rej(new Error('video failed: ' + CLIP[k].src)), { once: true }); document.body.appendChild(el); CLIP[k].el = el; });
+(async () => {
+  await Promise.all([...Object.keys(CLIP).map(loadVid), ...CARDS.map(c => icon(c[7])), fetch('reel/a/india.json').then(r => r.json()).then(buildMap),
+    ...['300 40px Inter', '400 40px Inter', 'italic 400 40px "Instrument Serif"', '400 40px "DM Mono"', '400 40px Anton'].map(f => document.fonts.load(f))]);
+  window.__render = render; window.__dur = DUR; window.__built = true;
+  if (REC) { await render(0); return; }
+  const st = document.getElementById('st'), fit = () => { const s = Math.min(innerWidth / W, (innerHeight - 40) / H); st.style.transform = `scale(${s})`; }; fit(); addEventListener('resize', fit);
+  const sc = document.getElementById('sc'), tt = document.getElementById('tt'); let busy = false, want = null;
+  const go = async t => { want = t; if (busy) return; busy = true; while (want !== null) { const w = want; want = null; await render(w); tt.textContent = w.toFixed(2); } busy = false; };
+  sc.oninput = () => go(+sc.value);
+  const t0 = parseFloat(Q.get('t')) || 0; sc.value = t0; go(t0);
+})().catch(e => { console.error('boot failed', e); document.body.insertAdjacentHTML('beforeend', `<pre style="color:#f88;position:fixed;top:0">${e}</pre>`); });
+</script>
+</body>
+</html>

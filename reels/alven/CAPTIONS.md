@@ -18,7 +18,7 @@ AJ Groups is launching Alven Studio, our creative and digital marketing studio. 
 
 ## Before you post
 - Links are not clickable in Instagram captions: put ajgroups.co/alven in the bio.
-- The film shows the handle **alven.studio** on the profile screen (13 s). It is a placeholder: confirm the real handle, or tell me and I will change it and re-render.
+- The real Instagram handle is **studio.alven** (confirmed by the owner, 6 Dec). `film.html` and `film-land.html` now show it; videos rendered before 6 Dec still show the old placeholder `alven.studio`.
 - It also shows "LAUNCH 06 . 12 . 2026" and the profile stats "06 services, 05 steps, 01 studio" (taken from the website). Confirm Allwyn is happy with the date and the wording.
 - The soundtrack is original (synthesised for this film, no licence needed). If you would rather use a trending song, post the silent file and add the song inside Instagram so it is licensed.
 - The video is 1080x1920, 60 fps, 24 s. Instagram may convert it to 30 fps; that is fine.

@@ -28,7 +28,7 @@ body.rec #ui{display:none}
 'use strict';
 const W = 1080, H = 1920, CX = 540, CY = 960, DUR = 24;
 const C = { bg: '#050a0a', deep: '#0b1414', ink: '#eef6f3', inkD: '#0a1612', teal: '#5fe0cd', orange: '#ff7a45', light: '#eef6f3' };
-const Q = new URLSearchParams(location.search), REC = Q.has('rec');
+const Q = new URLSearchParams(location.search.replace(/\?/g, '&')), REC = Q.has('rec'), CLEAN = Q.has('clean');   /* ?clean: labels without square brackets and no launch-date line (combined reel, Dec 2026) */
 if (REC) document.body.classList.add('rec');
 const cv = document.getElementById('cv'), x = cv.getContext('2d');
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, seg = (t, a, b) => cl((t - a) / (b - a));
@@ -94,8 +94,8 @@ function orb(px, py, r, a = 1, tint = 0) {
 /* chapter label, as on the site: "[ 03 ]  THE SYSTEM" */
 function label(n, name, a, dark = false) {
   if (a <= 0) return; const ink = dark ? C.inkD : C.ink;
-  txt(`[ ${n} ]`, 80, 236, { size: 26, weight: 500, col: dark ? '#d9501f' : C.orange, a, ls: 2 });
-  txt(name, 80 + tw(`[ ${n} ]`, 26, 500, 'Inter', false, 2) + 18, 236, { size: 26, weight: 400, col: ink, a: a * .72, ls: 4 });
+  const nn = CLEAN ? n : `[ ${n} ]`; txt(nn, 80, 236, { size: 26, weight: 500, col: dark ? '#d9501f' : C.orange, a, ls: 2 });
+  txt(name, 80 + tw(nn, 26, 500, 'Inter', false, 2) + 18, 236, { size: 26, weight: 400, col: ink, a: a * .72, ls: 4 });
 }
 function labels(t) {
   const L = [[0, 4.5, '01', 'THE MARK'], [4.5, 6.5, '02', 'THE WORDMARK'], [6.5, 10.5, '03', 'THE SYSTEM'], [10.5, 12.3, '04', 'THE FACE'], [12.3, 14.0, '05', 'THE FEED', 1], [14.0, 16.5, '06', 'THE VOICE'], [16.5, 18.5, '07', 'NOW LIVE']];
@@ -330,7 +330,7 @@ function sFace(t) {
 }
 
 /* 8. The feed: a light profile page, revealed by a circle wipe from the avatar (12.3 to 14 s) */
-const HANDLE = 'alven.studio';
+const HANDLE = 'studio.alven';   /* the real Instagram handle (owner, 6 Dec 2026) */
 const PROF = { av: [190, 560], avD: 180 };
 function sFeed(t) {
   const wipe = E.io3(seg(t, 12.3, 12.75)), shrink = E.io3(seg(t, 14.0, 14.35));
@@ -512,7 +512,7 @@ function sFinale(t) {
   if (l3 > 0) {
     txt('[ 08 ]', 80, 236, { size: 24, weight: 500, col: C.orange, a: l3, ls: 2 });
     txt('ALVEN STUDIO', 80 + tw('[ 08 ]', 24, 500, 'Inter', false, 2) + 18, 236, { size: 24, weight: 400, col: C.ink, a: l3 * .75, ls: 4 });
-    txt('LAUNCH 06 . 12 . 2026', 1000, 236, { size: 24, weight: 400, col: C.ink, a: l3 * .75, align: 'right', ls: 4 });
+    if (!CLEAN) txt('LAUNCH 06 . 12 . 2026', 1000, 236, { size: 24, weight: 400, col: C.ink, a: l3 * .75, align: 'right', ls: 4 });
     for (const [px, py] of [[80, 330], [1000, 330], [80, 1600], [1000, 1600]]) plus(px, py, l3 * .7);
   }
   // the orb drifts across the field, like the lens on the website

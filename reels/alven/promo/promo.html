@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Alven Studio · landscape promo (full song)</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:'Inter';font-weight:100 900;src:url(../../../assets/fonts/inter-variable.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;src:url(../../../assets/fonts/instrumentserif-italic-400.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-weight:400;src:url(../teaser/fonts/DMMono-Regular.ttf) format('truetype')}
+@font-face{font-family:'Anton';font-weight:400;src:url(../kit/fonts/Anton-Regular.ttf) format('truetype')}
+html,body{margin:0;background:#000;overflow:hidden}
+#st{position:relative;width:1920px;height:1080px;transform-origin:0 0}
+canvas{display:block;width:1920px;height:1080px}
+#ui{position:fixed;left:8px;bottom:8px;font:12px system-ui;color:#9aa;z-index:9}#ui input{width:620px;vertical-align:middle}
+body.rec #ui{display:none}
+video{display:none}
+</style>
+</head>
+<body>
+<div id="st"><canvas id="cv" width="1920" height="1080"></canvas></div>
+<video id="vZoom" src="f/zoom.mp4" muted playsinline preload="auto"></video>
+<video id="vChair" src="f/chair.mp4" muted playsinline preload="auto"></video>
+<video id="vPan" src="f/pan-clean.mp4" muted playsinline preload="auto"></video>
+<video id="vMat" src="f/pan-matte.mp4" muted playsinline preload="auto"></video>
+<iframe id="fl" src="../film-land.html?rec&clean&nobp" style="position:fixed;left:-4000px;top:0;width:1920px;height:1080px;border:0"></iframe>
+<audio id="au" src="../song/roddy.mp3" preload="auto"></audio>
+<div id="ui"><button id="pp">play</button> <input id="sc" type="range" min="0" step=".01"> <span id="tt"></span></div>
+<script>
+/* Alven Studio landscape promo, 1920x1080, the whole of "Roddy Theme" (111.2 s). Real footage first; graphics sit in the room.
+   Song map: lift 8.16 · build to 22.65 · drop 24.66 · break 42 · reveal 44 · breakdown 61 · second drop 68.31 · final to 103 · fade to 111.
+   Footage (f/, local only): zoom.mp4 (intro move to the laptop), chair.mp4 (book over the face), pan-clean.mp4 (from behind, NIKE painted out), pan-matte.mp4 (SAM 2 cut-out).
+   Song (local only, never committed): ../song/roddy.mp3. */
+'use strict';
+const W = 1920, H = 1080, $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search.replace(/\?/g, '&')), REC = Q.has('rec');
+if (REC) document.body.classList.add('rec');
+const DUR = 111.2;
+const cl = (a, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, a)), lerp = (a, b, t) => a + (b - a) * t, seg = (t, a, b) => cl((t - a) / (b - a));
+const E = { o3: q => 1 - (1 - q) ** 3, o5: q => 1 - (1 - q) ** 5, i3: q => q * q * q, i2: q => q * q, io3: q => q < .5 ? 4 * q * q * q : 1 - (-2 * q + 2) ** 3 / 2, back: q => 1 + 2.2 * (q - 1) ** 3 + 1.2 * (q - 1) ** 2 };
+const x = $('cv').getContext('2d');
+const font = (sz, w = 400, fam = 'Inter') => `${w} ${sz}px "${fam}"`;
+function txt(s, px, py, { size = 30, weight = 400, fam = 'Inter', col = '#eef6f3', a = 1, align = 'center', ls = 0 } = {}) {
+  if (a <= 0 || !s) return; x.save(); x.font = font(size, weight, fam); x.letterSpacing = ls + 'px'; x.textAlign = align; x.globalAlpha = cl(a); x.fillStyle = col; x.fillText(s, px, py); x.restore(); }
+const tw = (s, size, weight = 400, fam = 'Inter', ls = 0) => { x.save(); x.font = font(size, weight, fam); x.letterSpacing = ls + 'px'; const w = x.measureText(s).width; x.restore(); return w; };
+const typed = (s, p) => s.slice(0, Math.round(s.length * cl(p)));
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+/* ---------- footage ---------- */
+const V = { zoom: $('vZoom'), chair: $('vChair'), pan: $('vPan'), mat: $('vMat') }; if (Q.get('mat')) $('vMat').src = Q.get('mat');
+const seek = (el, t) => new Promise(res => { t = Math.max(0, Math.min(el.duration - .04, t)); if (Math.abs(el.currentTime - t) < 1e-3 && el.readyState >= 2) return res(); const on = () => { el.removeEventListener('seeked', on); res(); }; el.addEventListener('seeked', on); el.currentTime = t; });
+const ready = el => new Promise(r => el.readyState >= 2 ? r() : el.addEventListener('loadeddata', r, { once: true }));
+
+/* ---------- the pan shot (approved demo logic), local time lt = song - 11.83 ---------- */
+const S0 = 11.83, v = s => s - S0;
+const T = { glow: v(12.35), burst: v(14.43), beat: .5226, orbit: v(16.92), breath: v(22.65), drop: v(24.66) }, PDUR = T.drop + 1;
+const PAN_LEN = 9.9, panAt = t => Math.min(PAN_LEN - 1 / 30, t * PAN_LEN / T.drop);
+const BURSTS = [14.43, 14.91, 15.36, 15.87, 16.39, 16.92].map(v);
+/* the matte: where the head is, and an alpha mask for the cut-out */
+const mk = document.createElement('canvas'); mk.width = 480; mk.height = 270; const mx = mk.getContext('2d', { willReadFrequently: true });
+let HEAD = { x: 780, y: 450, top: 300 };
+function readMatte() {
+  mx.clearRect(0, 0, 480, 270); mx.drawImage(V.mat, 0, 0, 480, 270);
+  const d = mx.getImageData(0, 0, 480, 270), p = d.data;
+  let top = -1; for (let y = 0; y < 270 && top < 0; y++) { let n = 0; for (let i = 0; i < 480; i++) if (p[(y * 480 + i) * 4] > 128) n++; if (n > 4) top = y; }
+  if (top >= 0) { let sx = 0, sy = 0, n = 0; for (let y = top; y < Math.min(270, top + 34); y++) for (let i = 0; i < 480; i++) if (p[(y * 480 + i) * 4] > 128) { sx += i; sy += y; n++; }
+    if (n) { const k = { x: sx / n * 4, y: sy / n * 4 + 20, top: top * 4 }; HEAD = HEAD.init ? { x: lerp(HEAD.x, k.x, .5), y: lerp(HEAD.y, k.y, .5), top: k.top, init: 1 } : { ...k, init: 1 }; } }
+  /* soften the chair's blocky edges: grow, then feather */
+  for (let i = 0; i < p.length; i += 4) { const a = cl((p[i] - 30) / 160) * 255; p[i + 3] = a; p[i] = p[i + 1] = p[i + 2] = 255; }
+  mx.putImageData(d, 0, 0);
+}
+const pc = document.createElement('canvas'); pc.width = W; pc.height = H; const px = pc.getContext('2d');
+function person() {
+  px.globalCompositeOperation = 'source-over'; px.clearRect(0, 0, W, H); px.drawImage(V.pan, 0, 0, W, H);   /* clean footage: the person never takes the logo blur */
+  px.globalCompositeOperation = 'destination-in'; px.filter = 'blur(2px)'; px.drawImage(mk, 0, 0, W, H); px.filter = 'none'; px.globalCompositeOperation = 'source-over';
+  x.drawImage(pc, 0, 0);
+}
+/* the footage: the two NIKE logos were painted out of pan-clean.mp4 beforehand (only the logo strokes, nothing else) */
+let fi = 0;
+function drawPan(g) { g.drawImage(V.pan, 0, 0, W, H); }
+
+/* ---------- the six service cards (same as the kit and the website) ---------- */
+const CARDS = [
+  ['01', ['Branding', 'and identity'], ['Logo and identity', 'Packaging', 'Guidelines'], '#ffb39a', ['#ff5a3c', .12, .92], ['#ffbf5e', .88, .68], ['#ff7fb0', .52, .04]],
+  ['02', ['Social media', 'management'], ['Content calendar', 'Community', 'Reports'], '#c9bbff', ['#6c4bff', .12, .88], ['#4fe3cf', .88, .62], ['#ffc6f0', .52, .04]],
+  ['03', ['Digital', 'marketing'], ['Paid ads', 'SEO', 'Tracking'], '#b8ffe4', ['#10cf9c', .12, .9], ['#3fb0ff', .88, .64], ['#e6ff9a', .52, .04]],
+  ['04', ['Content', 'creation'], ['Posts and reels', 'Copy', 'Motion'], '#bde4ff', ['#2f84ff', .12, .92], ['#9473ff', .88, .64], ['#6ff0ff', .52, .04]],
+  ['05', ['Product shoot', 'and video'], ['Product photos', 'Brand films', 'Reels'], '#ffdf9e', ['#ff8e12', .12, .9], ['#ff4f66', .88, .64], ['#fff09a', .52, .04]]];
+function card(c, w, h, glow, t) {
+  const [n, title, items, base, g1, g2, g3] = c, rad = 26, INK = '#0b1020';
+  x.save(); x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, rad);
+  x.shadowColor = g1[0]; x.shadowBlur = glow; x.fillStyle = base; x.fill(); x.shadowBlur = 0; x.clip();
+  [g1, g2, g3].forEach(([col, gx, gy], k) => { const dx = Math.sin(t * .7 + k * 2) * .08, dy = Math.cos(t * .6 + k) * .06, cx = -w / 2 + (gx + dx) * w, cy = -h / 2 + (gy + dy) * h, R = w * .75;
+    const g = x.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, col); g.addColorStop(1, col + '00'); x.fillStyle = g; x.fillRect(-w / 2, -h / 2, w, h); });
+  const sh = x.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2); sh.addColorStop(0, 'rgba(255,255,255,.35)'); sh.addColorStop(.35, 'rgba(255,255,255,0)'); x.fillStyle = sh; x.fillRect(-w / 2, -h / 2, w, h);
+  x.restore();
+  x.save(); x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, rad); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 2; x.stroke(); x.restore();
+  txt(n, -w / 2 + 26, -h / 2 + 46, { size: 22, fam: 'DM Mono', col: INK, align: 'left', ls: 2 });
+  txt('↗', w / 2 - 26, -h / 2 + 46, { size: 26, col: INK, align: 'right' });
+  txt(title[0], -w / 2 + 26, h / 2 - 150, { size: 40, weight: 400, col: INK, align: 'left', ls: -1.2 });
+  txt(title[1], -w / 2 + 26, h / 2 - 106, { size: 40, weight: 300, col: INK, align: 'left', ls: -1.2 });
+  x.save(); x.globalAlpha = .3; x.fillStyle = INK; x.fillRect(-w / 2 + 26, h / 2 - 82, w - 52, 1.5); x.restore();
+  txt(items.join(' · '), -w / 2 + 26, h / 2 - 46, { size: 17, col: INK, align: 'left', a: .8 });
+}
+/* spin: slow drift once all six are out, a notch faster every bar, flat out through the breath */
+const BARS = [16.39, 18.48, 20.57, 22.65].map(v);
+function spinAt(t) {
+  let s = 0, rate = .55; const step = 1 / 120;
+  for (let u = 0; u < t; u += step) { const bar = BARS.filter(b => u >= b).length; rate = .55 + bar * .45 + (u > T.breath ? 2.2 * E.o3(seg(u, T.breath, T.breath + .8)) : 0); s += rate * step; }
+  return s;
+}
+let SPIN = null; const spinCache = t => { const i = Math.round(t * 120); if (!SPIN) { SPIN = new Float32Array(Math.ceil(PDUR * 120) + 2); let s = 0; for (let k = 0; k < SPIN.length; k++) { const u = k / 120, bar = BARS.filter(b => u >= b).length; const rate = .55 + bar * .45 + (u > T.breath ? 2.2 * E.o3(seg(u, T.breath, T.breath + .8)) : 0); SPIN[k] = s; s += rate / 120; } } return SPIN[cl(i, 0, SPIN.length - 1)]; };
+function carousel(t, layer) {
+  const R = 330, src = { x: HEAD.x + 120, y: HEAD.y + 40 }, items = [], N = CARDS.length;
+  const spin = spinCache(t), fast = seg(t, T.breath, T.breath + .8);
+  for (let i = 0; i < N; i++) {
+    const e = E.o3(seg(t, BURSTS[i], BURSTS[i] + .55)); if (e <= 0) continue;
+    for (let gh = fast > .05 ? 3 : 0; gh >= 0; gh--) {          /* ghosts trail the cards when they whip round */
+      const th = spin - gh * .09 * fast + i * Math.PI * 2 / N + (1 - e) * Math.PI;
+      const z = Math.cos(th), ox = HEAD.x + R * Math.sin(th), oy = HEAD.y - 10 + z * 46 + ((i % 2) ? 70 : -70);
+      items.push({ i, gh, px: lerp(src.x, ox, e), py: lerp(src.y, oy, e), sc: lerp(.08, .44 + .16 * z, e), z: lerp(1, z, e), face: .35 + .65 * Math.abs(Math.cos(th)), e });
+    }
+  }
+  items.sort((a, b) => a.z - b.z);
+  for (const it of items) {
+    if (layer === 'front' && it.z < 0) continue; if (layer === 'back' && it.z >= 0) continue;
+    const dim = .5 + .5 * (it.z + 1) / 2;
+    x.save(); x.globalAlpha = cl(it.e * 3) * (it.gh ? .22 / it.gh : 1); x.translate(it.px, it.py); x.scale(it.sc * it.face, it.sc);
+    card(CARDS[it.i], 340, 440, it.gh ? 0 : 40 * dim, t);
+    if (dim < 1 && !it.gh) { x.globalAlpha = (1 - dim) * .85; x.beginPath(); x.roundRect(-170, -220, 340, 440, 26); x.fillStyle = '#000'; x.fill(); }
+    x.restore();
+  }
+  /* light where each card leaves the monitor */
+  if (layer === 'back') { let b = 0; BURSTS.forEach(bt => { b = Math.max(b, Math.sin(seg(t, bt - .05, bt + .5) * Math.PI)); }); b = Math.max(b, .35 * seg(t, T.glow, T.burst));
+    if (b > 0) { const g = x.createRadialGradient(src.x, src.y, 0, src.x, src.y, 260); g.addColorStop(0, `rgba(190,220,255,${.4 * b})`); g.addColorStop(1, 'rgba(190,220,255,0)'); x.fillStyle = g; x.fillRect(src.x - 260, src.y - 260, 520, 520); } }
+}
+
+
+/* ================= shared drawing ================= */
+const INK = '#eef6f3', TEAL = '#5fe0cd', BG = '#050a0a';
+let MARK = null, WORD = null, BGF = null;
+function parseMark(svg) {
+  const d = svg.match(/ d="([^"]+)"/)[1], subs = []; let cur = null;
+  for (const m of d.matchAll(/([MLZ])\s*(-?[\d.]+)?[\s,]*(-?[\d.]+)?/g)) {
+    if (m[1] === 'M') { cur = [[+m[2], +m[3]]]; subs.push(cur); } else if (m[1] === 'L') cur.push([+m[2], +m[3]]); else if (m[1] === 'Z' && cur) cur.push(cur[0]); }
+  return { subs, path: new Path2D(d) };
+}
+const MW = 1000, MH = 375.6, DOT = { x: 329, y: 298, r: 65 };
+/* place the mark: centre and width in screen pixels */
+const place = (cx, cy, w) => { const s = w / MW; return { s, ox: cx - MW / 2 * s, oy: cy - MH / 2 * s, P: (p) => [cx - MW / 2 * s + p[0] * s, cy - MH / 2 * s + p[1] * s] }; };
+function markFill(m, col = INK, a = 1) { if (a <= 0) return; x.save(); x.globalAlpha = a; x.translate(m.ox, m.oy); x.scale(m.s, m.s); x.fillStyle = col; x.fill(MARK.path); x.restore(); }
+function wordmark(cx, cy, w, { a = 1, reveal = 1, col = INK } = {}) {
+  if (a <= 0 || reveal <= 0) return; const h = w * WORD.height / WORD.width;
+  x.save(); x.globalAlpha = a; x.beginPath(); x.rect(cx - w / 2 - 4, cy - h, (w + 8) * reveal, h * 2); x.clip(); x.drawImage(tint(WORD, col), cx - w / 2, cy - h / 2, w, h); x.restore();
+}
+const TINT = new Map();
+function tint(img, col) { const k = col; if (TINT.has(k)) return TINT.get(k); const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, c.width, c.height); TINT.set(k, c); return c; }
+/* a hand-drawn line: slight wobble that re-boils at 8 fps, like a drawing animated by hand */
+function subdiv(pts, step = 12) { const o = [pts[0]]; for (let i = 1; i < pts.length; i++) { const [a, b] = [pts[i - 1], pts[i]], d = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(d / step)); for (let k = 1; k <= n; k++) o.push([lerp(a[0], b[0], k / n), lerp(a[1], b[1], k / n)]); } return o; }
+function hand(pts, p, t, { w = 2.4, col = INK, a = 1, jit = 1.4, seed = 1, glow = 0, dash = null } = {}) {
+  if (p <= 0 || a <= 0 || pts.length < 2) return null;
+  const boil = Math.floor(t * 8), cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  const lim = cum[cum.length - 1] * cl(p), J = i => [jit * (Math.sin(i * .31 + seed * 3.7 + boil * 1.9) * .7 + (hash(seed * 7.3 + i * .91 + boil * 2.1) - .5) * .6), jit * (Math.cos(i * .27 + seed * 1.3 + boil * 2.3) * .7 + (hash(seed * 3.1 + i * .53 + boil * 1.7) - .5) * .6)];
+  x.save(); x.globalAlpha = cl(a); x.strokeStyle = col; x.lineWidth = w; x.lineCap = 'round'; x.lineJoin = 'round'; if (glow) { x.shadowColor = col; x.shadowBlur = glow; } if (dash) x.setLineDash(dash);
+  x.beginPath(); let tip = null;
+  for (let i = 0; i < pts.length; i++) {
+    let [px, py] = pts[i];
+    if (cum[i] > lim) { const f = (lim - cum[i - 1]) / (cum[i] - cum[i - 1]); px = lerp(pts[i - 1][0], px, f); py = lerp(pts[i - 1][1], py, f); }
+    const [jx, jy] = J(i); px += jx; py += jy; i ? x.lineTo(px, py) : x.moveTo(px, py); tip = [px, py];
+    if (cum[i] > lim) break;
+  }
+  x.stroke(); x.restore(); return p < 1 ? tip : null;
+}
+function penTip(tip, a = 1) { if (!tip || a <= 0) return; x.save(); x.globalAlpha = a; const g = x.createRadialGradient(tip[0], tip[1], 0, tip[0], tip[1], 26); g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(.25, 'rgba(160,240,228,.45)'); g.addColorStop(1, 'rgba(95,224,205,0)'); x.fillStyle = g; x.fillRect(tip[0] - 26, tip[1] - 26, 52, 52); x.restore(); }
+const circlePts = (cx, cy, r, n = 72, a0 = -Math.PI / 2) => Array.from({ length: n + 1 }, (_, i) => [cx + r * Math.cos(a0 + i / n * Math.PI * 2), cy + r * Math.sin(a0 + i / n * Math.PI * 2)]);
+/* the glass lens from the website's orb, drawn flat: magnified view, soft inner shade, highlight, a little colour fringe on the rim */
+function lens(draw, cx, cy, R, mag, F = { x: cx, y: cy }) {
+  if (R <= 0) return; const TAU = Math.PI * 2;
+  x.save(); x.shadowColor = 'rgba(95,224,205,.32)'; x.shadowBlur = Math.min(140, R * .5); x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.fillStyle = BG; x.fill(); x.restore();
+  x.save(); x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.clip(); x.translate(cx, cy); x.scale(mag, mag); x.translate(-F.x, -F.y); draw(); x.restore();
+  x.save(); x.beginPath(); x.arc(cx, cy, R, 0, TAU); x.clip();
+  let g = x.createRadialGradient(cx, cy, R * .58, cx, cy, R); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.62)'); x.fillStyle = g; x.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  g = x.createRadialGradient(cx - R * .38, cy - R * .42, 0, cx - R * .38, cy - R * .42, R * .6); g.addColorStop(0, 'rgba(255,255,255,.34)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  g = x.createRadialGradient(cx + R * .3, cy + R * .58, 0, cx + R * .3, cy + R * .58, R * .5); g.addColorStop(0, 'rgba(95,224,205,.24)'); g.addColorStop(1, 'rgba(95,224,205,0)'); x.fillStyle = g; x.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  x.restore();
+  x.save(); x.lineWidth = 1.6; [['rgba(255,110,70,.4)', -1.5], ['rgba(90,170,255,.4)', 1.5], ['rgba(255,255,255,.55)', 0]].forEach(([c, o]) => { x.strokeStyle = c; x.beginPath(); x.arc(cx + o, cy, R - 1, 0, TAU); x.stroke(); }); x.restore();
+}
+/* footage helpers */
+const full = (el) => x.drawImage(el, 0, 0, W, H);
+function panel(el, fx, fy, dx, dw, k = 1) { const sh = 1080 / k, sw = dw / k, sx = cl(fx * 1920 - sw / 2, 0, 1920 - sw), sy = cl(fy * 1080 - sh / 2, 0, 1080 - sh); x.drawImage(el, sx, sy, sw, sh, dx, 0, dw, H); }
+function shade(a, col = '#000') { if (a <= 0) return; x.save(); x.globalAlpha = cl(a); x.fillStyle = col; x.fillRect(0, 0, W, H); x.restore(); }
+function flash(a) { shade(a, '#fff'); }
+const lastHit = (t, list) => list.reduce((m, b) => t >= b ? Math.min(m, t - b) : m, 99);
+/* small handheld drift for held graphics */
+const shake = (t, k = 1) => [k * (Math.sin(t * 1.7) * 2.2 + Math.sin(t * 4.3 + 1) * .9), k * (Math.cos(t * 1.3) * 1.8 + Math.sin(t * 3.7 + 2) * .8)];
+function bgField(a = .35) { x.fillStyle = BG; x.fillRect(0, 0, W, H); if (BGF && a > 0) { x.save(); x.globalAlpha = a; x.drawImage(BGF, 0, 0, W, H); x.restore(); } }
+
+/* ================= 1. hook: the orb holds the intro zoom (0 to 8.16) ================= */
+const ZF = [[0, 1170, 390], [1, 1100, 430], [2, 1000, 450], [3.3, 960, 470], [9, 957, 470]];
+const zoomFocus = ct => { for (let i = 1; i < ZF.length; i++) if (ct <= ZF[i][0]) { const f = (ct - ZF[i - 1][0]) / (ZF[i][0] - ZF[i - 1][0]); return { x: lerp(ZF[i - 1][1], ZF[i][1], f), y: lerp(ZF[i - 1][2], ZF[i][2], f) }; } return { x: 957, y: 470 }; };
+async function hook(t) {
+  const ct = Math.max(0, t - 2.3); await seek(V.zoom, ct);
+  const open = E.io3(seg(t, 5.57, 6.3));
+  bgField(0); if (open >= 1) { full(V.zoom); return; }
+  const pop = E.back(seg(t, .55, 1.35)), cx0 = 700, cy0 = 540 + Math.sin(t * 1.1) * 8;
+  const cx = lerp(cx0, 960, open), cy = lerp(cy0, 540, open), R = lerp(205 * pop, 1250, E.i2(open)), mag = lerp(1.5, 1, open);
+  const f = zoomFocus(ct), F = { x: lerp(f.x, 960, open), y: lerp(f.y, 540, open) };
+  lens(() => { full(V.zoom); if (ct <= 0) shade(.35); }, cx, cy, R, mag, F);
+  if (open > .6) { x.save(); x.globalAlpha = E.io3(seg(open, .6, 1)); full(V.zoom); x.restore(); }   /* the lens dissolves into the room */
+  const ta = 1 - seg(t, 4.9, 5.45);
+  txt(typed('AJ GROUPS', seg(t, 1.45, 2.15)), 1000, 522, { size: 34, fam: 'DM Mono', ls: 16, align: 'left', a: ta });
+  hand([[1000, 548], [1420, 548]].map(p => p), seg(t, 2.1, 2.7), t, { w: 1.4, a: .55 * ta, seed: 3 });
+  txt(typed('presents', seg(t, 2.65, 3.25)), 998, 612, { size: 64, fam: 'Instrument Serif', align: 'left', a: ta, weight: 400 });
+}
+
+/* ================= 2. chair shot (8.16 to 11.83) ================= */
+async function chair(t) {
+  await seek(V.chair, t - 8.16); full(V.chair);
+  const a = 1 - seg(t, 11.5, 11.8);
+  txt(typed('SOMETHING NEW', seg(t, 8.68, 9.35)), 250, 250, { size: 58, weight: 200, ls: 10, align: 'left', a, col: '#f4f1ea' });
+  txt('is coming.', 246, 356, { size: 104, fam: 'Instrument Serif', align: 'left', a: a * E.o3(seg(t, 10.28, 10.8)), col: '#f4f1ea' });
+  hand([[252, 392], [640, 392]], seg(t, 10.6, 11.2), t, { w: 2, col: '#f4f1ea', a: .8 * a, seed: 5 });
+}
+
+/* ================= 3. the pan: cut-out and carousel (11.83 to 24.66) ================= */
+async function pan(gt) {
+  const t = gt - S0, ct = panAt(t); fi = Math.round(ct * 30);
+  await Promise.all([seek(V.pan, ct), seek(V.mat, ct)]); readMatte();
+  const push = 1 + .14 * E.io3(seg(t, T.breath, T.drop)), kick = 1 + .018 * Math.max(0, 1 - BARS.reduce((m, b) => t >= b ? Math.min(m, t - b) : m, 9) / .25);
+  const s = push * kick; x.save(); x.translate(HEAD.x, HEAD.y); x.scale(s, s); x.translate(-HEAD.x, -HEAD.y);
+  drawPan(x); carousel(t, 'back'); person(); carousel(t, 'front'); x.restore();
+  const lift = E.i3(seg(t, T.breath, T.drop)); if (lift > 0) { x.save(); x.globalCompositeOperation = 'screen'; x.globalAlpha = lift * .35; const g = x.createRadialGradient(HEAD.x, HEAD.y, 0, HEAD.x, HEAD.y, 1100); g.addColorStop(0, '#dff4ff'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.restore(); }
+  flash(E.i3(seg(t, T.drop - .12, T.drop)));
+  txt('05 SERVICES · 01 STUDIO', 96, H - 70, { size: 20, fam: 'DM Mono', ls: 6, align: 'left', a: seg(t, BURSTS[4], BURSTS[4] + .6) * (1 - seg(t, T.breath, T.breath + .3)) * .8 });
+}
+
+/* ================= 4. the drop: one word per bar, cut on the footage (24.66 to 37.12) ================= */
+const WORDS = [[24.66, 'BRANDING', 'pan', .3], [26.69, 'SOCIAL', 'chair', 0], [28.77, 'MARKETING', 'zoom', 3.55], [30.86, 'CONTENT', 'pan', 5.0], [32.95, 'SHOOTS', 'chair', 1.5], [35.04, 'ONE STUDIO', 'pan', 7.6]];
+async function words(t) {
+  let k = 0; while (k < WORDS.length - 1 && t >= WORDS[k + 1][0]) k++;
+  const [s0, w, src, c0] = WORDS[k], lt = t - s0, ct = c0 + lt, el = V[src];
+  if (src === 'pan') { await Promise.all([seek(V.pan, ct), seek(V.mat, ct)]); readMatte(); } else await seek(el, ct);
+  const hit = E.o5(seg(lt, 0, .35)), punch = 1.07 - .07 * hit, beat = Math.max(0, 1 - ((lt % .5225) / .2));
+  x.save(); x.translate(W / 2, H / 2); x.scale(punch, punch); x.translate(-W / 2, -H / 2);
+  full(el); shade(src === 'pan' ? .25 : .42);
+  const size = Math.min(400, 1680 / (tw(w, 100, 400, 'Anton', 4) / 100)), ws = 1.1 - .1 * hit;
+  x.save(); x.translate(W / 2, H / 2); x.scale(ws, ws); x.translate(-W / 2, -H / 2);
+  txt(w, W / 2, H / 2 + size * .36, { size, fam: 'Anton', ls: 4, col: '#f6f3ec', a: .96 });
+  x.restore();
+  if (src === 'pan') person();
+  x.restore();
+  if (k < 5) txt(`0${k + 1} / 05`, 96, H - 70, { size: 20, fam: 'DM Mono', ls: 6, align: 'left', a: .8 });
+  txt('ALVEN STUDIO', W - 96, H - 70, { size: 20, fam: 'DM Mono', ls: 6, align: 'right', a: .8 });
+  flash(k === 0 ? 1 - E.o3(seg(t, 24.66, 25.45)) : .28 * (1 - seg(lt, 0, .12)) + .05 * beat * 0);
+}
+
+/* ================= 5. triptych: we plan / we design / we deliver (37.12 to 42) ================= */
+async function triptych(t) {
+  const ins = [37.12, 38.16, 39.21], lt = t - 37.12;
+  await Promise.all([seek(V.zoom, 3.2 + lt * .5), seek(V.chair, .4 + lt * .6), seek(V.pan, 3.5 + lt * .8)]);
+  bgField(0);
+  const gap = 14, pw = (W - gap * 4) / 3, src = [[V.zoom, .5, .44, 1.05], [V.chair, .52, .42, 1.1], [V.pan, .41, .5, 1.25]], LB = [['WE', 'PLAN'], ['WE', 'DESIGN'], ['WE', 'DELIVER']];
+  const out = E.i3(seg(t, 41.55, 42));
+  for (let i = 0; i < 3; i++) {
+    const p = E.o5(seg(t, ins[i], ins[i] + .55)); if (p <= 0) continue;
+    const dx = gap + i * (pw + gap), oy = (1 - p) * 140;
+    x.save(); x.beginPath(); x.roundRect(dx, gap + oy + out * 40 * (i - 1), pw, H - gap * 2, 18); x.clip(); x.globalAlpha = p * (1 - out);
+    x.translate(0, oy); const [el, fx, fy, k] = src[i]; panel(el, fx, fy, dx, pw, k);
+    const g = x.createLinearGradient(0, H * .55, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.7)'); x.fillStyle = g; x.fillRect(dx, 0, pw, H);
+    x.restore();
+    const a = E.o3(seg(t, ins[i] + .1, ins[i] + .5)) * (1 - out);
+    txt(LB[i][0], dx + 36, H - 190, { size: 22, fam: 'DM Mono', ls: 8, align: 'left', a: a * .85 });
+    txt(LB[i][1], dx + 32, H - 70, { size: 128, fam: 'Anton', ls: 2, align: 'left', a, col: '#f6f3ec' });
+  }
+  flash(.25 * Math.max(...ins.map(b => 1 - seg(t, b, b + .12) || 0).map((v, i) => t >= ins[i] ? v : 0)));
+}
+
+/* ================= 6. the break: Ideas that get seen (42 to 44) ================= */
+function ideas(t) {
+  bgField(.18 * seg(t, 42, 43));
+  const [sx, sy] = shake(t, .6), a1 = E.o3(seg(t, 42.05, 42.6)), a2 = E.o3(seg(t, 43.41, 43.8)), fade = 1 - seg(t, 43.85, 44.0);
+  const w1 = tw('Ideas that', 96, 300), w2 = tw('get seen.', 118, 400, 'Instrument Serif'), x0 = W / 2 - (w1 + 26 + w2) / 2;
+  x.save(); x.translate(sx, sy);
+  txt('Ideas that', x0, 580 + (1 - a1) * 24, { size: 96, weight: 300, align: 'left', a: a1 * fade, ls: -2 });
+  txt('get seen.', x0 + w1 + 26, 580 + (1 - a2) * 24, { size: 118, fam: 'Instrument Serif', align: 'left', a: a2 * fade, col: TEAL });
+  hand([[x0 + w1 + 30, 612], [x0 + w1 + 26 + w2, 606]], seg(t, 43.55, 43.85), t, { w: 2.4, col: TEAL, a: fade, seed: 9 });
+  x.restore();
+}
+
+/* ================= 7. the logo, drawn by hand in the room (44 to 68.31) ================= */
+const RM = { cx: 957, cy: 470, w: 900 };
+function revealCam(t) {
+  const s0 = 1 + .16 * E.io3(seg(t, 44, 66.22)), q = E.io3(seg(t, 66.22, 68.31));
+  return { D: { x: RM.cx, y: RM.cy }, P: { x: lerp(RM.cx, 960, q), y: lerp(RM.cy, 540, q) }, s: lerp(s0, 760 / RM.w, q), q };
+}
+function guides(m) {
+  const L = (a, b) => subdiv([m.P(a), m.P(b)], 14);
+  return [
+    { at: 44.0, d: .9, pts: L([-160, 375.6], [1160, 375.6]), lab: ['baseline', m.P([1170, 368])] },
+    { at: 45.48, d: .9, pts: subdiv(circlePts(...m.P([DOT.x, DOT.y]), DOT.r * m.s * 1.28, 80)), lab: ['the dot', m.P([DOT.x + 100, DOT.y + 70])] },
+    { at: 47.57, d: .8, pts: L([-50, 440], [330, -60]), lab: ['A', m.P([150, -40])] },
+    { at: 47.82, d: .8, pts: L([230, -70], [640, 290]) },
+    { at: 49.64, d: .8, pts: L([560, 290], [670, -40]), lab: ['wave', m.P([700, -48])] },
+    { at: 49.89, d: .8, pts: L([620, -50], [1060, 440]) },
+    { at: 50.6, d: .7, pts: L([-160, 0], [1160, 0]) },
+    { at: 51.73, d: 1.0, pts: subdiv([m.P([0, 0]), m.P([1000, 0]), m.P([1000, 375.6]), m.P([0, 375.6]), m.P([0, 0])], 14), dash: [6, 9], lab: ['1000 : 376', m.P([1010, -14])] },
+  ];
+}
+async function reveal(t) {
+  const ct = 3.4 + (t - 44) * .1; await seek(V.zoom, ct);
+  const cam = revealCam(t), m = place(RM.cx, RM.cy, RM.w), [sx, sy] = shake(t, .5 * (1 - cam.q)), dk = E.io3(seg(t, 66.6, 68.15));
+  x.save(); x.translate(cam.P.x + sx, cam.P.y + sy); x.scale(cam.s, cam.s); x.translate(-cam.D.x, -cam.D.y);
+  full(V.zoom);
+  const fillP = E.o3(seg(t, 61.06, 62.6)) * (1 - dk);
+  if (fillP > 0) {
+    shade(.6 * fillP);
+    const dot = m.P([DOT.x, DOT.y]);
+    /* the mark becomes a window onto the real screen */
+    x.save(); x.beginPath(); x.arc(dot[0], dot[1], 1500 * fillP, 0, Math.PI * 2); x.clip();
+    x.translate(m.ox, m.oy); x.scale(m.s, m.s); x.clip(MARK.path); x.scale(1 / m.s, 1 / m.s); x.translate(-m.ox, -m.oy);
+    x.filter = 'brightness(1.5) saturate(1.25)'; x.translate(RM.cx, RM.cy); x.scale(1.55, 1.55); x.translate(-RM.cx, -RM.cy); full(V.zoom); x.filter = 'none';
+    x.restore();
+  }
+  shade(dk, BG);   /* the room goes dark; only the outline is left for the reveal */
+  /* construction guides, then the outline traced like a marker */
+  const ga = (t < 52 ? 1 : lerp(1, .32, seg(t, 52, 53))) * (1 - seg(t, 60.5, 61.5));
+  for (const [i, g] of guides(m).entries()) {
+    const p = E.io3(seg(t, g.at, g.at + g.d)), tip = hand(g.pts, p, t, { w: 1.5, a: .62 * ga, jit: 1.1, seed: 11 + i, dash: g.dash });
+    penTip(tip, .8 * ga); if (g.lab) txt(g.lab[0], g.lab[1][0], g.lab[1][1], { size: 17, fam: 'DM Mono', ls: 3, align: 'left', a: .7 * ga * seg(t, g.at + g.d * .6, g.at + g.d + .2) * (1 - seg(t, 52, 52.8)) });
+  }
+  const main = subdiv(MARK.subs[0].map(m.P), 10), dotp = subdiv(MARK.subs[1].map(m.P), 8);
+  const p1 = seg(t, 52.4, 58.9), p2 = seg(t, 58.9, 60.08), oa = 1 - .25 * fillP;
+  const settle = E.io3(seg(t, 67.2, 68.25)), lw = lerp(3.2, 2.6 / cam.s, settle), jt = lerp(1.3, 0, settle), gw = lerp(10, 0, settle);
+  const tip1 = hand(main, p1, t, { w: lw, a: lerp(oa, 1, settle), jit: jt, seed: 21, glow: gw }), tip2 = hand(dotp, p2, t, { w: lw, a: lerp(oa, 1, settle), jit: jt, seed: 31, glow: gw });
+  penTip(tip1); penTip(tip2);
+  /* the dot turns solid white as we dive into it */
+  /* the wordmark sets itself under the mark */
+  wordmark(RM.cx, m.oy + MH * m.s + 64, 600, { reveal: E.io3(seg(t, 64.13, 65.6)), a: 1 - seg(t, 66.6, 67.4) });
+  x.restore();
+}
+
+/* ================= 8. the committed logo reveal (POWER version), landscape, 68.31 to 89.30 ================= */
+const WARP = [[68.31, 2.95], [68.84, 3.5], [70.52, 4.5], [72.61, 6.5], [76.78, 10.5], [78.87, 12.3], [80.43, 14.0], [82.52, 16.0], [84.64, 18.5], [86.18, 20.0], [86.70, 20.6], [89.30, 23.2]];
+const warp = t => { for (let i = 1; i < WARP.length; i++) if (t <= WARP[i][0]) return lerp(WARP[i - 1][1], WARP[i][1], seg(t, WARP[i - 1][0], WARP[i][0])); return WARP[WARP.length - 1][1]; };
+let FL = null;
+function powerFilm(t) {
+  const w = FL.win, ft = warp(t); w.__render(ft);
+  x.fillStyle = BG; x.fillRect(0, 0, W, H);
+  if (FL.gl.style.visibility === 'visible') x.drawImage(FL.gl, 0, 0, W, H);
+  x.drawImage(FL.cv, 0, 0, W, H);
+}
+
+/* ================= 8b. (unused now) the logo resolves (68.31 to 72.61), then becomes a corner bug ================= */
+function logoAt(t) {
+  /* corner bug during the services, then back to the centre for the end card (101.82 to 102.72) */
+  const back = E.io3(seg(t, 101.82, 102.72));
+  const b = { mx: 112, my: 78, mw: 74, wy: 80, ww: 230, wx: 112 + 37 + 22 + 115 }, e = { mx: 960, my: 372, mw: 430, wy: 556, ww: 560, wx: 960 };
+  const r = {}; for (const key in b) r[key] = lerp(b[key], e[key], back); return r;
+}
+function logoResolve(t) {
+  bgField(.32);
+  const lt = t - 68.31, settle = E.o5(seg(lt, 0, 1.4)), L = logoAt(t), sc = 1 + .1 * (1 - settle);
+  const m = place(L.mx, L.my, L.mw * sc); markFill(m, INK, 1);
+  wordmark(L.wx, L.wy, L.ww, { reveal: t < 72 ? E.io3(seg(t, 69.47, 70.5)) : 1 });
+  const la = E.o3(seg(t, 70.52, 71.2)) * (1 - seg(t, 72.0, 72.3));
+  const w1 = tw('Ideas that', 34, 300), w2 = tw('get seen', 42, 400, 'Instrument Serif'), x0 = 960 - (w1 + 12 + w2) / 2;
+  txt('Ideas that', x0, 760, { size: 34, weight: 300, align: 'left', a: la }); txt('get seen', x0 + w1 + 12, 760, { size: 42, fam: 'Instrument Serif', align: 'left', a: la, col: TEAL });
+  flash(1 - E.o3(seg(lt, 0, .7)));
+}
+function bug(t, a = 1) { const L = logoAt(t), m = place(L.mx, L.my, L.mw); x.save(); x.globalAlpha = a; markFill(m, INK, 1); x.restore(); wordmark(L.wx, L.wy, L.ww, { a }); }
+
+/* ================= 9. services, one per two bars, over the footage (72.61 to 97.65) ================= */
+const SV = [[89.30, 'chair', 0, .8], [91.91, 'pan', .4, .8], [94.52, 'zoom', .1, .8], [97.13, 'pan', 5.4, .8], [99.74, 'zoom', 2.8, .8]], SV_END = 101.82;
+async function services(t) {
+  let k = 0; while (k < SV.length - 1 && t >= SV[k + 1][0]) k++;
+  const [s0, src, c0, sp] = SV[k], s1 = k < SV.length - 1 ? SV[k + 1][0] : SV_END, lt = t - s0, el = V[src];
+  await seek(el, c0 + lt * sp);
+  full(el); shade(.42);
+  const g = x.createLinearGradient(0, 0, W * .62, 0); g.addColorStop(0, 'rgba(3,8,8,.82)'); g.addColorStop(1, 'rgba(3,8,8,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const C = CARDS[k], inn = E.o5(seg(lt, 0, .7)), outq = E.i3(seg(t, s1 - .4, s1)), [sx, sy] = shake(t, .8);
+  /* the card floats in on the right */
+  const beat = Math.max(0, 1 - (lastHit(t, [s0, s0 + .5225, s0 + 1.045, s0 + 1.5675, s0 + 2.09, s0 + 2.6125, s0 + 3.135, s0 + 3.6575]) / .25));
+  x.save(); x.translate(1640 + sx, 600 + sy + (1 - inn) * 760 - outq * 820); x.rotate((-7 * (1 - inn) - 2.5 + Math.sin(t * .9) * 1.2 + outq * 6) * Math.PI / 180);
+  const sc = 1.08 * (1 + .015 * beat); x.scale(sc, sc); card(C, 340, 440, 40 + 30 * beat, t); x.restore();
+  /* the words, line by line */
+  const a = i => E.o3(seg(lt, .1 + i * .12, .6 + i * .12)) * (1 - E.i3(seg(t, s1 - .35, s1))), dy = i => (1 - a(i)) * 26;
+  txt(`${C[0]} / 05`, 140, 360 + dy(0), { size: 22, fam: 'DM Mono', ls: 6, align: 'left', a: a(0) * .85 });
+  txt(C[1][0], 134, 500 + dy(1), { size: 118, weight: 300, align: 'left', ls: -3, a: a(1) });
+  txt(C[1][1], 138, 626 + dy(2), { size: 132, fam: 'Instrument Serif', align: 'left', a: a(2), col: TEAL });
+  txt(typed(C[2].join('  ·  '), seg(lt, .5, 1.2)), 142, 720, { size: 22, fam: 'DM Mono', ls: 2, align: 'left', a: .85 * (1 - E.i3(seg(t, s1 - .35, s1))) });
+  hand([[140, 752], [140 + 380, 752]], seg(lt, 1.0, 1.5), t, { w: 1.6, a: .5 * (1 - seg(t, s1 - .35, s1)), seed: 40 + k });
+  bug(t, seg(t, 89.3, 89.75));
+  flash(k === 0 ? .35 * (1 - seg(lt, 0, .2)) : .22 * (1 - seg(lt, 0, .1)));
+}
+
+/* ================= 10. end card, with the orb as a bookend (97.65 to 111.2) ================= */
+const ec = document.createElement('canvas'); ec.width = W; ec.height = H;
+function endCard(t, g = x) {
+  const prev = x; /* draw into whichever context is current */
+  bgField(.3);
+  const L = logoAt(t), m = place(L.mx, L.my, L.mw); markFill(m, INK, 1); wordmark(L.wx, L.wy, L.ww);
+  const a1 = E.o3(seg(t, 102.9, 103.5)), w1 = tw('Ideas that', 46, 300), w2 = tw('get seen', 58, 400, 'Instrument Serif'), x0 = 960 - (w1 + 16 + w2) / 2;
+  txt('Ideas that', x0, 690 + (1 - a1) * 18, { size: 46, weight: 300, align: 'left', a: a1 });
+  txt('get seen', x0 + w1 + 16, 690 + (1 - a1) * 18, { size: 58, fam: 'Instrument Serif', align: 'left', a: a1, col: TEAL });
+  hand([[x0 + w1 + 18, 712], [x0 + w1 + 16 + w2, 708]], seg(t, 103.5, 104.0), t, { w: 2.2, col: TEAL, seed: 51 });
+  txt(typed('ajgroups.co/alven', seg(t, 103.82, 104.6)), 960, 790, { size: 26, fam: 'DM Mono', ls: 4, a: .95 });
+  txt('A venture by AJ Groups', 960, 1010, { size: 18, fam: 'DM Mono', ls: 5, a: .6 * seg(t, 104.3, 105) });
+}
+async function ending(t) {
+  endCard(t);
+  /* the orb drifts in, rests on the mark for the last bars, then closes */
+  const inq = E.o5(seg(t, 105.0, 106.2)), outq = E.i3(seg(t, 107.4, 108.1));
+  if (inq > 0 && outq < 1) {
+    ec.getContext('2d').drawImage($('cv'), 0, 0);
+    const R = 150 * (1 - outq), cx = lerp(2160, 960, inq) + Math.sin(t * 1.1) * 6, cy = 372 + Math.cos(t * .9) * 5;
+    lens(() => x.drawImage(ec, 0, 0), cx, cy, R, 1.35);
+  }
+  shade(E.io3(seg(t, 108.6, 111.1)));
+}
+
+/* ================= the film ================= */
+async function render(t) {
+  t = cl(t, 0, DUR - 1e-4);
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.filter = 'none'; x.globalCompositeOperation = 'source-over'; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  if (t < 8.16) await hook(t);
+  else if (t < S0) await chair(t);
+  else if (t < 24.66) await pan(t);
+  else if (t < 37.12) await words(t);
+  else if (t < 42) await triptych(t);
+  else if (t < 44) ideas(t);
+  else if (t < 68.31) await reveal(t);
+  else if (t < 89.30) powerFilm(t);
+  else if (t < SV_END) await services(t);
+  else await ending(t);
+  /* vignette and film grain over everything */
+  x.save(); const vg = x.createRadialGradient(W / 2, H / 2, H * .45, W / 2, H / 2, H * 1.05); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.38)'); x.fillStyle = vg; x.fillRect(0, 0, W, H); x.restore();
+  x.save(); x.globalAlpha = .05; x.globalCompositeOperation = 'overlay'; x.drawImage(GRAIN[(t * 24 | 0) % 4], 0, 0, W, H); x.restore();
+}
+const GRAIN = Array.from({ length: 4 }, (_, k) => { const c = document.createElement('canvas'); c.width = 960; c.height = 540; const g = c.getContext('2d'), d = g.createImageData(960, 540); for (let i = 0; i < d.data.length; i += 4) { const q = hash(i * .37 + k * 9.1) * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = q; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return c; });
+const loadImg = src => new Promise((r, j) => { const i = new Image(); i.onload = () => r(i); i.onerror = j; i.src = src; });
+(async () => {
+  await Promise.all(['200 40px Inter', '300 40px Inter', '400 40px Inter', '400 40px "DM Mono"', '400 40px "Anton"', '400 40px "Instrument Serif"'].map(f => document.fonts.load(f)));
+  MARK = parseMark(await fetch('../../../assets/alven/mark.svg').then(r => r.text()));
+  WORD = await loadImg('../../../assets/alven/wordmark.png');
+  await Promise.all(Object.values(V).map(ready));
+  const fr = $('fl'); await new Promise(r => { const chk = () => fr.contentWindow && fr.contentWindow.__built ? r() : setTimeout(chk, 50); chk(); });
+  FL = { win: fr.contentWindow, gl: fr.contentDocument.getElementById('gl'), cv: fr.contentDocument.getElementById('cv') };
+  /* the blurred colour field behind the logo: the real laptop screen, out of focus */
+  await seek(V.zoom, 4.6); BGF = document.createElement('canvas'); BGF.width = W; BGF.height = H;
+  { const g = BGF.getContext('2d'); g.filter = 'blur(60px)'; g.drawImage(V.zoom, 640, 280, 640, 390, -200, -120, W + 400, H + 240); }
+  window.__render = render; window.__dur = DUR; window.__built = true;
+  if (REC) { await render(0); return; }
+  const st = $('st'), fit = () => { const k = Math.min(innerWidth / W, (innerHeight - 40) / H); st.style.transform = `scale(${k})`; }; fit(); addEventListener('resize', fit);
+  const au = $('au'), sc = $('sc'), tt = $('tt'), pp = $('pp'); sc.max = DUR; let playing = false, busy = false;
+  pp.onclick = () => { playing = !playing; pp.textContent = playing ? 'pause' : 'play'; if (playing) { au.currentTime = +sc.value; au.play(); } else au.pause(); };
+  sc.oninput = async () => { if (busy) return; busy = true; await render(+sc.value); tt.textContent = (+sc.value).toFixed(2); busy = false; };
+  const loop = async () => { if (playing && !busy) { busy = true; const t = au.currentTime; await render(t); sc.value = t; tt.textContent = t.toFixed(2); busy = false; } requestAnimationFrame(loop); };
+  await render(+(Q.get('t') || 0)); loop();
+})().catch(e => console.error('boot failed', e));
+</script>
+</body>
+</html>

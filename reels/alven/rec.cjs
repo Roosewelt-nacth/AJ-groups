@@ -6,8 +6,9 @@
 const puppeteer = require('../rec/node_modules/puppeteer-core');
 const fs = require('fs'), path = require('path');
 const [, , MODE, OUT, A3, A4, A5] = process.argv;
-const PAGE = (process.env.FILM || 'http://localhost:5173/reels/alven/film.html') + '?rec';
-const W = 1080, H = 1920, CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
+const FILM = process.env.FILM || 'http://localhost:5173/reels/alven/film.html', PAGE = FILM + (FILM.includes('?') ? '&rec' : '?rec');
+/* SIZE=1920x1080 records a landscape page (default portrait 1080x1920) */
+const [W, H] = (process.env.SIZE || '1080x1920').split('x').map(Number), CHROME = 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 
 (async () => {
   const t0 = Date.now();
@@ -18,8 +19,8 @@ const W = 1080, H = 1920, CHROME = 'C:/Program Files/Google/Chrome/Application/c
     p.on('pageerror', e => console.log('[pageerror]', e.message));
     p.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') console.log('[console]', m.text()); });
     await p.goto(PAGE, { waitUntil: 'load' });
-    await p.waitForFunction(() => window.__built === true, { timeout: 30000 });
-    const frame = async t => { await p.evaluate(t => window.__render(t), t); await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); return process.env.ALPHA ? p.screenshot({ type: 'png', omitBackground: true, encoding: 'base64' }) : p.screenshot({ type: 'jpeg', quality: 95, optimizeForSpeed: true, encoding: 'base64' }); };
+    await p.waitForFunction(() => window.__built === true, { timeout: +(process.env.BUILD_TIMEOUT || 30000) });
+    const frame = async t => { await p.evaluate(t => window.__render(t), t); await p.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); return process.env.ALPHA || process.env.PNG ? p.screenshot({ type: 'png', omitBackground: !!process.env.ALPHA, encoding: 'base64' }) : p.screenshot({ type: 'jpeg', quality: 95, optimizeForSpeed: true, encoding: 'base64' }); };
     if (MODE === 'sheet') {
       const ts = A3.split(',').map(Number), shots = [];
       for (const t of ts) shots.push([t, await frame(t)]);
@@ -27,7 +28,7 @@ const W = 1080, H = 1920, CHROME = 'C:/Program Files/Google/Chrome/Application/c
       const cols = Math.min(8, ts.length), rows = Math.ceil(ts.length / cols), s = await b.newPage();
       await s.setViewport({ width: cols * 246 + 6, height: rows * 460 + 6 });
       await s.setContent('<body style="margin:0;background:#222;color:#bbb;font:13px system-ui"><div id="g" style="display:grid;grid-template-columns:repeat(' + cols + ',240px);gap:6px;padding:6px">' +
-        shots.map(([t, d]) => `<div><img src="data:image/jpeg;base64,${d}" style="width:240px;height:427px;display:block"><div>${t}s</div></div>`).join('') + '</div></body>');
+        shots.map(([t, d]) => `<div><img src="data:image/jpeg;base64,${d}" style="width:240px;height:${Math.round(240 * H / W)}px;display:block"><div>${t}s</div></div>`).join('') + '</div></body>');
       await (await s.$('#g')).screenshot({ path: OUT, type: 'jpeg', quality: 86 });
       console.log('sheet', ts.length, `${((Date.now() - t0) / 1000).toFixed(0)}s`);
       return;
@@ -44,7 +45,7 @@ const W = 1080, H = 1920, CHROME = 'C:/Program Files/Google/Chrome/Application/c
     fs.mkdirSync(path.dirname(OUT), { recursive: true });
     /* ALPHA=1: transparent PNG frames into ProRes 4444 (.mov with an alpha channel), for laying over footage */
     const ff = spawn('ffmpeg', process.env.ALPHA ? ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'png', '-i', '-', '-c:v', 'prores_ks', '-profile:v', '4444', '-pix_fmt', 'yuva444p10le', '-vendor', 'apl0', OUT]
-      : ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', OUT], { stdio: ['pipe', 'inherit', 'inherit'] });
+      : ['-v', 'error', '-y', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', process.env.PNG ? 'png' : 'mjpeg', '-i', '-',   /* PNG=1: lossless frames, cleaner dark gradients, slower */ '-c:v', 'libx264', '-preset', 'slow', '-crf', process.env.CRF || '16', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', OUT], { stdio: ['pipe', 'inherit', 'inherit'] });
     const done = new Promise((res, rej) => ff.on('close', c => c ? rej(new Error('ffmpeg exit ' + c)) : res()));
     const N = Math.round(SPAN * FPS);
     for (let i = 0; i < N; i++) {

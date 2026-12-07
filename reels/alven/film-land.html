@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Alven Studio · logo launch film (landscape)</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:'Inter';font-weight:200 600;src:url(../../assets/fonts/inter-variable.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;src:url(../../assets/fonts/instrumentserif-italic-400.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;src:url(../../assets/fonts/instrumentserif-normal-400.woff2) format('woff2')}
+html,body{margin:0;background:#000;overflow:hidden}
+#st{position:relative;width:1920px;height:1080px;transform-origin:0 0;background:#050a0a}
+#gl,#cv{position:absolute;left:0;top:0;width:1920px;height:1080px;display:block}
+#ui{position:fixed;left:8px;bottom:8px;font:12px system-ui;color:#9aa;z-index:9}
+#ui input{width:300px;vertical-align:middle}
+body.rec #ui{display:none}
+</style>
+</head>
+<body>
+<div id="st"><canvas id="gl" width="960" height="540"></canvas><canvas id="cv" width="1920" height="1080"></canvas></div>
+<div id="ui"><button id="pp">pause</button> <input id="sc" type="range" min="0" max="24" step=".01"> <span id="tt"></span></div>
+<script>
+/* Alven Studio logo launch film, LANDSCAPE copy (1920x1080) of film.html for the landscape promo (6 Dec 2026). The portrait film.html is untouched.
+   Each scene is re-composed for the wide frame; ?nobp draws only the outline in the blueprint (the promo hands over from a hand-drawn outline).
+   Original note: 24 s, drawn by render(t) only (no wall clock), so it can be recorded frame by frame.
+   Look taken from the Alven website: near-black teal field, ivory ink, mint teal, one orange accent, Inter + Instrument Serif italic,
+   bracket labels, the glass orb and the flowing colour field shader (same maths as alven/main.js). */
+'use strict';
+const W = 1920, H = 1080, CX = 960, CY = 540, DUR = 24;
+const C = { bg: '#050a0a', deep: '#0b1414', ink: '#eef6f3', inkD: '#0a1612', teal: '#5fe0cd', orange: '#ff7a45', light: '#eef6f3' };
+const Q = new URLSearchParams(location.search.replace(/\?/g, '&')), REC = Q.has('rec'), CLEAN = Q.has('clean'), NOBP = Q.has('nobp');   /* ?clean: labels without square brackets and no launch-date line (combined reel, Dec 2026) */
+if (REC) document.body.classList.add('rec');
+const cv = document.getElementById('cv'), x = cv.getContext('2d');
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t, seg = (t, a, b) => cl((t - a) / (b - a));
+const E = {
+  o2: v => 1 - (1 - v) * (1 - v), o3: v => 1 - (1 - v) ** 3, o5: v => 1 - (1 - v) ** 5, i2: v => v * v, i3: v => v * v * v,
+  io3: v => v < .5 ? 4 * v * v * v : 1 - (-2 * v + 2) ** 3 / 2, io5: v => v < .5 ? 16 * v ** 5 : 1 - (-2 * v + 2) ** 5 / 2,
+  oB: v => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * (v - 1) ** 3 + c1 * (v - 1) ** 2; },
+  oE: v => v >= 1 ? 1 : 1 - 2 ** (-10 * v), iE: v => v <= 0 ? 0 : 2 ** (10 * v - 10),
+  oEl: v => v <= 0 ? 0 : v >= 1 ? 1 : 2 ** (-10 * v) * Math.sin((v * 10 - .75) * (2 * Math.PI) / 3) + 1
+};
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const mixHex = (h1, h2, t) => { const a = parseInt(h1.slice(1), 16), b = parseInt(h2.slice(1), 16); const m = s => Math.round(lerp((a >> s) & 255, (b >> s) & 255, t)); return `rgb(${m(16)},${m(8)},${m(0)})`; };
+const hash = (a, b) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+
+/* ---------------- logo geometry (traced from the client's PNG, IoU 0.996) ---------------- */
+const MW = 1000, MH = 375.6, DOT = { x: 329.3, y: 298.2, r: 64.9 };
+let P_ALL, P_OUT, P_DOT, CONT = [], CLEN = [];
+let WORD, LET;            // wordmark image and letter spans
+const IMG = {};
+/* draw the mark with its centre at (px,py), width w */
+function markT(px, py, w) { const s = w / MW; x.translate(px - MW / 2 * s, py - MH / 2 * s); x.scale(s, s); }
+function mark(px, py, w, fill, path = P_ALL, a = 1) { if (a <= 0) return; x.save(); x.globalAlpha *= a; markT(px, py, w); x.fillStyle = fill; x.fill(path, 'evenodd'); x.restore(); }
+const mPt = (px, py, w, mx, my) => { const s = w / MW; return [px - MW / 2 * s + mx * s, py - MH / 2 * s + my * s]; };
+/* a contour stroked up to fraction f, returns the leading point and tangent */
+function strokePart(ci, f, px, py, w) {
+  const pts = CONT[ci], L = CLEN[ci], tot = L[L.length - 1], goal = f * tot, s = w / MW, o = mPt(px, py, w, 0, 0);
+  x.beginPath(); let lead = null;
+  for (let i = 0; i < pts.length; i++) {
+    const X = o[0] + pts[i][0] * s, Y = o[1] + pts[i][1] * s;
+    if (i === 0) { x.moveTo(X, Y); continue; }
+    if (L[i] <= goal) { x.lineTo(X, Y); continue; }
+    const k = (goal - L[i - 1]) / (L[i] - L[i - 1]), X0 = o[0] + pts[i - 1][0] * s, Y0 = o[1] + pts[i - 1][1] * s;
+    const lx = lerp(X0, X, k), ly = lerp(Y0, Y, k); x.lineTo(lx, ly); lead = [lx, ly, X - X0, Y - Y0]; break;
+  }
+  if (!lead) { x.closePath(); }
+  x.stroke(); return lead;
+}
+
+/* ---------------- shared drawing helpers ---------------- */
+function bg(col = C.bg, a = 1) { x.save(); x.globalAlpha = a; x.fillStyle = col; x.fillRect(0, 0, W, H); x.restore(); }
+function rr(px, py, w, h, r) { x.beginPath(); x.roundRect(px, py, w, h, Math.max(0, Math.min(r, w / 2, h / 2))); }
+function font(sz, w = 400, fam = 'Inter', it = false) { x.font = `${it ? 'italic ' : ''}${w} ${sz}px "${fam}"`; }
+function txt(s, px, py, { size = 30, weight = 400, fam = 'Inter', it = false, col = C.ink, a = 1, align = 'left', base = 'alphabetic', ls = 0 } = {}) {
+  if (a <= 0) return; x.save(); font(size, weight, fam, it); x.letterSpacing = ls + 'px'; x.textAlign = align; x.textBaseline = base; x.globalAlpha *= a; x.fillStyle = col; x.fillText(s, px, py); x.restore();
+}
+function tw(s, size, weight = 400, fam = 'Inter', it = false, ls = 0) { x.save(); font(size, weight, fam, it); x.letterSpacing = ls + 'px'; const m = x.measureText(s).width; x.restore(); return m; }
+function plus(px, py, a, s = 16, col = C.ink) { if (a <= 0) return; x.save(); x.globalAlpha = a; x.strokeStyle = col; x.lineWidth = 1.5; x.beginPath(); x.moveTo(px - s, py); x.lineTo(px + s, py); x.moveTo(px, py - s); x.lineTo(px, py + s); x.stroke(); x.restore(); }
+function handle(px, py, a, sz = 13, col = C.orange) { if (a <= 0) return; x.save(); x.globalAlpha = a; x.fillStyle = C.ink; x.fillRect(px - sz / 2, py - sz / 2, sz, sz); x.strokeStyle = col; x.lineWidth = 2.5; x.strokeRect(px - sz / 2, py - sz / 2, sz, sz); x.restore(); }
+/* the site's glass orb, painted in 2D */
+function orb(px, py, r, a = 1, tint = 0) {
+  if (a <= 0 || r <= 0) return; x.save(); x.globalAlpha = a;
+  let g = x.createRadialGradient(px - r * .3, py - r * .35, r * .05, px, py, r * 1.05);
+  g.addColorStop(0, '#5a4580'); g.addColorStop(.45, '#271a44'); g.addColorStop(1, '#0a0816');
+  x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill();
+  g = x.createRadialGradient(px + r * .35, py + r * .5, 0, px + r * .35, py + r * .5, r * .9);
+  g.addColorStop(0, `rgba(95,224,205,${.42 + tint * .3})`); g.addColorStop(1, 'rgba(95,224,205,0)'); x.fillStyle = g; x.fill();
+  g = x.createRadialGradient(px, py, r * .72, px, py, r); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,.22)'); x.fillStyle = g; x.fill();
+  x.strokeStyle = 'rgba(255,255,255,.28)'; x.lineWidth = Math.max(1, r * .025); x.stroke();
+  x.translate(px - r * .36, py - r * .4); x.rotate(-.6); x.scale(1, .62);
+  g = x.createRadialGradient(0, 0, 0, 0, 0, r * .32); g.addColorStop(0, 'rgba(255,240,250,.95)'); g.addColorStop(.5, 'rgba(255,190,225,.35)'); g.addColorStop(1, 'rgba(255,190,225,0)');
+  x.fillStyle = g; x.beginPath(); x.arc(0, 0, r * .32, 0, 7); x.fill(); x.restore();
+}
+/* chapter label, as on the site: "[ 03 ]  THE SYSTEM" */
+function label(n, name, a, dark = false) {
+  if (a <= 0) return; const ink = dark ? C.inkD : C.ink;
+  const nn = CLEAN ? n : `[ ${n} ]`; txt(nn, 80, 110, { size: 26, weight: 500, col: dark ? '#d9501f' : C.orange, a, ls: 2 });
+  txt(name, 80 + tw(nn, 26, 500, 'Inter', false, 2) + 18, 110, { size: 26, weight: 400, col: ink, a: a * .72, ls: 4 });
+}
+function labels(t) {
+  const L = [[0, 4.5, '01', 'THE MARK'], [4.5, 6.5, '02', 'THE WORDMARK'], [6.5, 10.5, '03', 'THE SYSTEM'], [10.5, 12.3, '04', 'THE FACE'], [12.3, 14.0, '05', 'THE FEED', 1], [14.0, 16.5, '06', 'THE VOICE'], [16.5, 18.5, '07', 'NOW LIVE']];
+  for (const [a, b, n, s, dk] of L) { const al = Math.min(seg(t, a + .05, a + .3), 1 - seg(t, b - .2, b)) * (a === 0 ? seg(t, .2, .6) : 1); label(n, s, al, dk); }
+}
+
+/* ---------------- colour field (the website's shader, plain WebGL) ---------------- */
+const glc = document.getElementById('gl');
+const gl = glc.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
+let GLU = null;
+const PAL = [[[.03, .30, .30], [.24, .93, .80], [1., .46, .16], [.04, .12, .22]], [[.02, .10, .24], [.30, .80, 1.], [.85, .88, 1.], [.02, .05, .14]], [[.05, .12, .38], [.28, .62, 1.], [.62, .30, 1.], [.03, .05, .20]]];
+if (gl) {
+  const vs = 'attribute vec2 p; varying vec2 vUv; void main(){ vUv = p * .5 + .5; gl_Position = vec4(p, 0., 1.); }';
+  const fs = `precision highp float; varying vec2 vUv; uniform float uT, uAsp, uGain; uniform vec3 uC1, uC2, uC3, uC4;
+  float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + vec2(1., 1.)), f.x), f.y); }
+  vec3 hueRot(vec3 c, float a){ const vec3 k = vec3(.57735); float ca = cos(a), sa = sin(a); return c * ca + cross(k, c) * sa + k * dot(k, c) * (1. - ca); }
+  float fbm(vec2 p){ float s = 0., a = .5; for (int i = 0; i < 4; i++) { s += a * vn(p); p = p * 2.03 + 17.1; a *= .5; } return s; }
+  vec3 field(vec2 uv){
+    vec2 p = uv * 1.15; float t = uT * .06;
+    vec2 a = vec2(fbm(p + vec2(0., t)), fbm(p + vec2(5.2, 1.3) - t));
+    vec2 b = vec2(fbm(p + 3. * a + vec2(1.7, 9.2) + t * 1.3), fbm(p + 3. * a + vec2(8.3, 2.8) - t));
+    float f = fbm(p + 3.4 * b);
+    float m1 = smoothstep(.30, .70, f), m2 = smoothstep(.52, .92, f * (.6 + b.x)), m3 = smoothstep(.52, .86, b.y) * (1. - m2 * .5);
+    vec3 d = mix(vec3(.012, .03, .03), uC1, m1); d = mix(d, uC4, smoothstep(.2, .6, a.x) * .5 * m1); d = mix(d, uC2, m2 * .72); d = mix(d, uC3, m3 * .9);
+    return hueRot(d, .12 * sin(uT * .05 + uv.x));
+  }
+  void main(){ vec2 uv = (vUv - .5) * vec2(uAsp, 1.); vec3 c = field(uv) * uGain; c += (h(gl_FragCoord.xy + fract(uT) * 91.) - .5) * .035; gl_FragColor = vec4(c, 1.); }`;
+  const sh = (ty, src) => { const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s)); return s; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+  const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  GLU = {}; for (const n of ['uT', 'uAsp', 'uGain', 'uC1', 'uC2', 'uC3', 'uC4']) GLU[n] = gl.getUniformLocation(pr, n);
+  gl.viewport(0, 0, glc.width, glc.height);
+}
+function fieldDraw(ft, palT, gain = 1) {
+  if (!gl) return; const i0 = Math.min(PAL.length - 2, Math.floor(palT)), f = cl(palT - i0);
+  const P = PAL[i0].map((c, k) => c.map((v, j) => lerp(v, PAL[i0 + 1][k][j], f)));
+  gl.uniform1f(GLU.uT, ft); gl.uniform1f(GLU.uAsp, W / H); gl.uniform1f(GLU.uGain, gain);
+  ['uC1', 'uC2', 'uC3', 'uC4'].forEach((n, k) => gl.uniform3f(GLU[n], ...P[k])); gl.drawArrays(gl.TRIANGLES, 0, 3);
+}
+
+/* ====================================================================================
+   SCENES (beat = 0.5 s at 120 bpm)
+   ==================================================================================== */
+const MK = { x: CX, y: CY, w: 760 };          // construction size of the mark
+
+/* 1. Blueprint: guides, handles and the outline drawn like a vector tool (0 to 3 s) */
+function sBlueprint(t) {
+  if (NOBP) { const out = 1 - seg(t, 3.0, 3.35); if (out <= 0) return; x.save(); x.globalAlpha = out; x.strokeStyle = C.ink; x.lineWidth = 2.6; x.lineJoin = 'round'; strokePart(0, 1, MK.x, MK.y, MK.w); strokePart(1, 1, MK.x, MK.y, MK.w); x.restore(); return; }
+  const out = 1 - seg(t, 3.0, 3.35), w = MK.w, s = w / MW, o = mPt(MK.x, MK.y, w, 0, 0);
+  const top = o[1], bot = o[1] + MH * s, dotC = mPt(MK.x, MK.y, w, DOT.x, DOT.y);
+  const HL = [[top, .05], [bot, .15], [dotC[1], .3], [o[1] + 161 * s, .4]];
+  const VL = [[o[0], .1], [o[0] + MW * s, .2], [dotC[0], .35], [o[0] + 717 * s, .45], [o[0] + 380 * s, .55]];
+  x.save(); x.setLineDash([10, 9]); x.lineWidth = 1.5; x.strokeStyle = rgba(C.ink, .2 * out);
+  for (const [y, d] of HL) { const p = E.io3(seg(t, d, d + .8)); if (!p) continue; x.beginPath(); x.moveTo(0, y); x.lineTo(W * p, y); x.stroke(); }
+  for (const [X, d] of VL) { const p = E.io3(seg(t, d, d + .8)); if (!p) continue; x.beginPath(); x.moveTo(X, 0); x.lineTo(X, H * p); x.stroke(); }
+  x.restore();
+  // handles at the main intersections
+  let k = 0; for (const [y] of HL.slice(0, 3)) for (const [X] of VL.slice(0, 3)) { const d = .65 + k++ * .06; handle(X, y, seg(t, d, d + .12) * out, 12); }
+  // outline being drawn
+  const f = E.io3(seg(t, .5, 2.4));
+  if (f > 0) {
+    x.save(); x.globalAlpha = out; x.strokeStyle = C.ink; x.lineWidth = 2.6; x.lineJoin = 'round';
+    const lead = strokePart(0, f, MK.x, MK.y, w);
+    const fd = E.io3(seg(t, 1.7, 2.5)); if (fd > 0) strokePart(1, fd, MK.x, MK.y, w);
+    x.restore();
+    if (lead && f < 1) {               // the pen: an anchor with its two bezier handles
+      const [lx, ly, dx, dy] = lead, n = Math.hypot(dx, dy) || 1, ux = dx / n * 70, uy = dy / n * 70;
+      x.save(); x.globalAlpha = out; x.strokeStyle = C.orange; x.lineWidth = 2; x.beginPath(); x.moveTo(lx - ux, ly - uy); x.lineTo(lx + ux, ly + uy); x.stroke();
+      x.fillStyle = C.orange; for (const q of [-1, 1]) { x.beginPath(); x.arc(lx + ux * q, ly + uy * q, 6, 0, 7); x.fill(); } x.restore();
+      handle(lx, ly, out, 14);
+    }
+    // anchors left behind on the outline
+    const pts = CONT[0], L = CLEN[0], tot = L[L.length - 1];
+    for (let i = 0; i < pts.length; i += 9) { if (L[i] > f * tot) break; const [ax, ay] = mPt(MK.x, MK.y, w, pts[i][0], pts[i][1]); x.save(); x.globalAlpha = .55 * out; x.strokeStyle = C.ink; x.lineWidth = 1.5; x.strokeRect(ax - 4, ay - 4, 8, 8); x.restore(); }
+  }
+  // the dot, measured
+  const dm = seg(t, 1.9, 2.3) * out;
+  if (dm > 0) {
+    const r = DOT.r * s; x.save(); x.globalAlpha = dm; x.strokeStyle = C.teal; x.lineWidth = 1.5; x.setLineDash([6, 6]);
+    x.beginPath(); x.moveTo(dotC[0] - r * 1.6, dotC[1]); x.lineTo(dotC[0] + r * 1.6, dotC[1]); x.moveTo(dotC[0], dotC[1] - r * 1.6); x.lineTo(dotC[0], dotC[1] + r * 1.6); x.stroke();
+    x.setLineDash([]); x.beginPath(); x.moveTo(dotC[0], dotC[1]); x.lineTo(dotC[0] + r * .707, dotC[1] - r * .707); x.stroke(); x.restore();
+    txt('r 49', dotC[0] + r * .8, dotC[1] - r * .85, { size: 22, weight: 500, col: C.teal, a: dm });
+  }
+  // coordinates readout, ticking up while the pen moves
+  const ra = seg(t, .6, .9) * out;
+  if (ra > 0) {
+    const v = Math.round(f * 1000);
+    txt(`x ${String(Math.round(o[0] + f * 760)).padStart(4, '0')}   y ${String(Math.round(top + 140 * Math.sin(f * 9))).padStart(4, '0')}   pts ${String(Math.round(f * 240)).padStart(3, '0')}`, CX, bot + 150, { size: 22, weight: 400, col: C.ink, a: ra * .5, align: 'center', ls: 3 });
+    txt(`${String(v / 10 | 0).padStart(3, ' ')}%`, CX, top - 110, { size: 22, weight: 500, col: C.teal, a: ra * .8, align: 'center', ls: 3 });
+  }
+  for (const [px, py] of [[80, 170], [1840, 170], [80, 910], [1840, 910]]) plus(px, py, seg(t, .1, .5) * out * .7);
+}
+
+/* 2. Fill and the orb landing in the dot (3 to 4.5 s) */
+function sFill(t) {
+  const w = MK.w, s = w / MW, o = mPt(MK.x, MK.y, w, 0, 0), dotC = mPt(MK.x, MK.y, w, DOT.x, DOT.y), r = DOT.r * s;
+  const wipe = E.io5(seg(t, 3.0, 3.4));
+  if (wipe > 0) { x.save(); x.beginPath(); x.rect(o[0] - 10, 0, (MW * s + 20) * wipe, H); x.clip(); mark(MK.x, MK.y, w, C.ink, P_OUT); x.restore(); }
+  // orb: falls from above, lands on the beat at 3.5, squashes and settles
+  const fall = seg(t, 3.0, 3.5), land = seg(t, 3.5, 4.05);
+  if (t >= 3.0 && t < 4.4) {
+    let oy = fall < 1 ? lerp(-260, dotC[1], E.i2(fall)) : dotC[1], sx = 1, sy = 1;
+    if (fall >= 1) { const k = Math.exp(-land * 5) * Math.cos(land * 18); sx = 1 + .22 * k; sy = 1 - .22 * k; oy += r * (1 - sy) * .5; }
+    else { sx = .9; sy = 1.12; }
+    const rr0 = fall < 1 ? r * 1.35 : lerp(r * 1.35, r, E.o3(seg(t, 3.5, 3.75)));
+    x.save(); x.translate(dotC[0], oy); x.scale(sx, sy); orb(0, 0, rr0, 1 - seg(t, 4.0, 4.3)); x.restore();
+  }
+  if (t >= 4.0) { x.save(); x.globalAlpha = seg(t, 4.0, 4.3); x.fillStyle = C.ink; x.beginPath(); x.arc(dotC[0], dotC[1], r, 0, 7); x.fill(); x.restore(); }
+  // shock ring on landing
+  const ring = seg(t, 3.5, 4.2);
+  if (ring > 0 && ring < 1) { x.save(); x.strokeStyle = rgba(C.teal, 1 - ring); x.lineWidth = 3 * (1 - ring) + .5; x.beginPath(); x.arc(dotC[0], dotC[1], r * (1 + E.o3(ring) * 7), 0, 7); x.stroke(); x.restore(); }
+  const ring2 = seg(t, 3.6, 4.4);
+  if (ring2 > 0 && ring2 < 1) { x.save(); x.strokeStyle = rgba(C.ink, .5 * (1 - ring2)); x.lineWidth = 1.2; x.beginPath(); x.arc(dotC[0], dotC[1], r * (1 + E.o3(ring2) * 12), 0, 7); x.stroke(); x.restore(); }
+}
+
+/* 3. Wordmark set letter by letter in kerning boxes, then the lockup (4.5 to 6.5 s) */
+const LOCK = { y: 520, w: 640 };
+function lockGeo(w, cy) { const mh = MH * w / MW, gap = w * .0535, wh = w * WORD.height / WORD.width, tot = mh + gap + wh, top = cy - tot / 2; return { my: top + mh / 2, wy: top + mh + gap, wh }; }
+function sWordmark(t) {
+  const mv = E.io3(seg(t, 4.5, 5.0)), w = lerp(MK.w, LOCK.w, mv);
+  const g = lockGeo(w, lerp(MK.y, LOCK.y, mv)), gy = lockGeo(LOCK.w, LOCK.y);
+  const fade = 1 - seg(t, 6.5, 6.9);
+  mark(CX, g.my, w, C.ink);
+  const ww = LOCK.w, k = ww / WORD.width, x0 = CX - ww / 2, wy = gy.wy, wh = gy.wh;
+  LET.forEach(([a, b], i) => {
+    const d = 4.75 + i * .1, p = E.o3(seg(t, d, d + .28)), bx = x0 + a * k - 8, bw = (b - a + 1) * k + 16;
+    const boxA = seg(t, d - .06, d + .05) * (1 - seg(t, 6.0, 6.3));
+    if (boxA > 0) { x.save(); x.globalAlpha = boxA; x.strokeStyle = rgba(C.ink, .55); x.lineWidth = 1.5; x.strokeRect(bx, wy - 16, bw, wh + 32); x.restore(); handle(bx, wy - 16, boxA, 9); handle(bx + bw, wy + wh + 16, boxA, 9); }
+    if (p > 0) { x.save(); x.beginPath(); x.rect(bx, wy - 4, bw, wh + 8); x.clip(); x.globalAlpha = p * fade; x.drawImage(WORD, a, 0, b - a + 1, WORD.height, x0 + a * k, wy + (1 - p) * 40, (b - a + 1) * k, wh); x.restore(); }
+  });
+  // baseline and cap guides for the word
+  const gA = seg(t, 4.6, 4.8) * (1 - seg(t, 6.0, 6.3));
+  if (gA > 0) { x.save(); x.setLineDash([8, 8]); x.strokeStyle = rgba(C.ink, .22 * gA); x.lineWidth = 1.5; for (const y of [wy - 16, wy + wh + 16]) { x.beginPath(); x.moveTo(0, y); x.lineTo(W, y); x.stroke(); } x.restore(); }
+  const sp = seg(t, 5.9, 6.3) * (1 - seg(t, 6.4, 6.6));
+  if (sp > 0) txt('tracking +880', CX, wy + wh + 92, { size: 22, weight: 400, col: C.teal, a: sp, align: 'center', ls: 3 });
+}
+
+/* 4. Lockup to tile (6.5 to 7.5 s) and 5. the mosaic of brand cards (7.5 to 10.5 s) */
+const CARD = { w: 360, h: 480, r: 48, gx: 24, gy: 24 };
+const WORDS = ['seen', 'found', 'sold', 'shared', 'heard', 'remembered'];
+const SVCS = ['BRANDING', 'SOCIAL', 'MARKETING', 'CONTENT', 'SHOOTS'];
+const NUMS = [['05', 'services'], ['05', 'steps'], ['01', 'studio']];
+function cardType(c, r) { if (c === 0 && r === 0) return 'mark'; const T = ['word', 'mark', 'svc', 'glass', 'num', 'word', 'svc', 'mark']; return T[((c + 9) * 3 + (r + 9) * 5) % T.length]; }
+function cardDraw(type, cx, cy, w, h, r, t, c, row, sc) {
+  const L = cx - w / 2, T = cy - h / 2;
+  const fill = { mark: C.teal, word: C.ink, svc: C.orange, glass: C.deep, num: C.deep }[type];
+  rr(L, T, w, h, r); x.fillStyle = fill; x.fill();
+  if (type === 'glass' || type === 'num') { x.strokeStyle = rgba(C.ink, .16); x.lineWidth = 1.5; x.stroke(); }
+  const beat = Math.max(0, Math.floor((t - 8.25) / .5)), roll = t > 8.25 ? E.io3(seg((t - 8.25) % .5, 0, .2)) : 1;
+  x.save(); rr(L, T, w, h, r); x.clip();
+  if (type === 'mark') mark(cx, cy, w * .62, C.bg);
+  else if (type === 'glass') { orb(cx, cy - h * .06, w * .28, 1); txt(`[ ${String((Math.abs(c * 7 + row * 3) % 5) + 1).padStart(2, '0')} ]`, L + 34, T + 60, { size: 24 * sc, weight: 500, col: C.orange, ls: 2 }); }
+  else if (type === 'num') { const n = NUMS[Math.abs(c * 5 + row) % 3]; txt(n[0], L + 34, cy + 30 * sc, { size: 150 * sc, weight: 200, col: C.ink }); txt(n[1], L + 38, cy + 90 * sc, { size: 28 * sc, weight: 400, col: C.ink, a: .6 }); }
+  else {
+    const list = type === 'word' ? WORDS : SVCS, base = Math.abs(c * 7 + row * 11), i1 = (base + beat) % list.length, i0 = (base + beat + list.length - 1) % list.length;
+    const o = type === 'word' ? { size: 86 * sc, fam: 'Instrument Serif', it: true, col: C.inkD, align: 'center' } : { size: 34 * sc, weight: 500, col: C.bg, align: 'center', ls: 5 };
+    const dy = 140 * sc;
+    const fit = s2 => ({ ...o, size: Math.min(o.size, o.size * w * .84 / tw(s2, o.size, o.weight || 400, o.fam || 'Inter', !!o.it, o.ls || 0)) });
+    if (roll < 1 && beat > 0) txt(list[i0], cx, cy + 20 * sc - roll * dy, { ...fit(list[i0]), a: 1 - roll });
+    txt(list[i1], cx, cy + 20 * sc + (1 - roll) * dy * (beat > 0 ? 1 : 0), { ...fit(list[i1]), a: beat > 0 ? roll : 1 });
+    if (type === 'word') txt('get', cx, T + 70 * sc, { size: 26 * sc, weight: 400, col: C.inkD, a: .55, align: 'center', ls: 3 });
+  }
+  x.restore();
+}
+function sSystem(t) {
+  // lockup: wordmark drops away, mark shrinks into a teal tile
+  if (t < 7.6) {
+    const p = E.io3(seg(t, 6.5, 6.95)), g = lockGeo(LOCK.w, LOCK.y);
+    if (p < 1) { x.save(); x.beginPath(); x.rect(0, g.wy - 20, W, g.wh + 40); x.clip(); x.globalAlpha = 1 - p; x.drawImage(WORD, CX - LOCK.w / 2, g.wy + p * 60, LOCK.w, g.wh); x.restore(); }
+  }
+  const tileIn = E.oB(seg(t, 6.6, 7.05));
+  const z = t < 10 ? lerp(1, .55, E.io3(seg(t, 7.6, 8.5))) : lerp(.55, 1, E.io3(seg(t, 10.0, 10.5)));
+  const morph = E.io3(seg(t, 7.5, 7.9));
+  const cw = lerp(420, CARD.w, morph), chh = lerp(420, CARD.h, morph), cr = lerp(96, CARD.r, morph);
+  const PX = CARD.w + CARD.gx, PY = CARD.h + CARD.gy;
+  // the other cards
+  if (t >= 7.55 && t < 10.5) {
+    const ex = E.i3(seg(t, 10.0, 10.4));
+    for (let c = -5; c <= 5; c++) {
+      if (c === 0) continue;
+      const dir = c % 2 ? 1 : -1, s0 = Math.max(0, t - 8.0), off = dir * 260 * s0 * s0 / (s0 + .6);
+      const r0 = Math.floor((-H / 2 / z - off) / PY) - 1, r1 = Math.ceil((H / 2 / z - off) / PY) + 1;
+      for (let r = r0; r <= r1; r++) {
+        const d = .04 * (Math.abs(c) + Math.abs(r)), pop = E.oB(seg(t, 7.6 + d, 7.95 + d)); if (pop <= 0) continue;
+        let wx = c * PX, wy = r * PY + off; const ang = Math.atan2(wy, wx), push = ex * 1500;
+        wx += Math.cos(ang) * push; wy += Math.sin(ang) * push;
+        const sx = CX + wx * z, sy = CY + wy * z; if (sy < -400 || sy > H + 400) continue;
+        x.save(); x.globalAlpha = 1 - ex; x.translate(sx, sy); x.scale(z * pop, z * pop);
+        cardDraw(cardType(c, r), 0, 0, CARD.w, CARD.h, CARD.r, t, c, r, 1); x.restore();
+      }
+    }
+    // centre column (still)
+    for (let r = -4; r <= 4; r++) {
+      if (r === 0) continue; const d = .04 * Math.abs(r), pop = E.oB(seg(t, 7.6 + d, 7.95 + d)); if (pop <= 0) continue;
+      const ex2 = E.i3(seg(t, 10.0, 10.4)), wy = r * PY + Math.sign(r) * ex2 * 1500, sy = CY + wy * z;
+      x.save(); x.globalAlpha = 1 - ex2; x.translate(CX, sy); x.scale(z * pop, z * pop); cardDraw(cardType(0, r), 0, 0, CARD.w, CARD.h, CARD.r, t, 0, r, 1); x.restore();
+    }
+  }
+  // the hero tile (becomes the centre card)
+  if (t < 10.5) {
+    x.save(); x.translate(CX, CY); x.scale(z * tileIn, z * tileIn);
+    rr(-cw / 2, -chh / 2, cw, chh, cr); x.fillStyle = C.teal; x.fill(); x.restore();
+    const mw = lerp(LOCK.w, 300, E.io3(seg(t, 6.5, 7.0))) * (t < 7.0 ? 1 : z), my = t < 7.0 ? lerp(lockGeo(LOCK.w, LOCK.y).my, CY, E.io3(seg(t, 6.5, 7.0))) : CY;
+    mark(CX, my, mw * (t < 7.5 ? 1 : lerp(1, CARD.w * .62 / 300, morph)), mixHex(C.ink, C.bg, seg(t, 6.7, 6.95)));
+  }
+}
+
+/* 6. Card to pill to circle (10.5 to 11.1 s), 7. avatar variants (11.1 to 12.3 s) */
+const VAR = [[C.teal, C.bg], [C.ink, C.bg], [C.deep, C.ink], [C.orange, C.bg], ['glass', C.ink]];
+function circleAv(px, py, d, fill, ink, a = 1) {
+  if (a <= 0) return; x.save(); x.globalAlpha = a;
+  if (fill === 'glass') orb(px, py, d / 2, 1); else { x.fillStyle = fill; x.beginPath(); x.arc(px, py, d / 2, 0, 7); x.fill(); }
+  if (fill === C.deep) { x.strokeStyle = rgba(C.ink, .18); x.lineWidth = 1.5; x.stroke(); }
+  mark(px, py + d * .02, d * .64, ink); x.restore();
+}
+function sFace(t) {
+  if (t < 11.1) {
+    const p1 = E.io3(seg(t, 10.5, 10.8)), p2 = E.io3(seg(t, 10.8, 11.1));
+    const w = lerp(lerp(CARD.w, 300, p1), 360, p2), h = lerp(lerp(CARD.h, 600, p1), 360, p2), r = lerp(lerp(CARD.r, 150, p1), 180, p2);
+    rr(CX - w / 2, CY - h / 2, w, h, r); x.fillStyle = mixHex(C.teal, C.deep, p2); x.fill();
+    mark(CX, CY, lerp(CARD.w * .62, 230, p2), mixHex(C.bg, C.ink, p2));
+    return;
+  }
+  const sp = E.o5(seg(t, 11.1, 11.5)), back = E.io3(seg(t, 11.85, 12.3)), d = lerp(360, 210, E.o3(seg(t, 11.1, 11.35)));
+  const order = [0, 1, 3, 4, 2];
+  for (const i of order) {
+    const off = (i - 2) * 172 * sp * (1 - back), dd = i === 2 ? lerp(d, 180, back) : d;
+    const py = CY, px = CX + off;
+    circleAv(px, py, dd, VAR[i][0], VAR[i][1], i === 2 ? 1 : 1 - back * .9);
+  }
+}
+
+/* 8. The feed: a light profile page, revealed by a circle wipe from the avatar (12.3 to 14 s) */
+const HANDLE = 'studio.alven';   /* the real Instagram handle (owner, 6 Dec 2026) */
+const PROF = { av: [540, 330], avD: 230 };
+function sFeed(t) {
+  const wipe = E.io3(seg(t, 12.3, 12.75)), shrink = E.io3(seg(t, 14.0, 14.35));
+  const fadeOut = 1 - seg(t, 13.95, 14.1);
+  const avP = E.io3(seg(t, 12.3, 12.7)), avx = lerp(CX, PROF.av[0], avP), avy = lerp(CY, PROF.av[1], avP), avd = lerp(180, PROF.avD, avP);
+  x.save(); x.fillStyle = C.light;
+  if (t < 14.0) { x.beginPath(); x.arc(avx, avy, wipe * 2300, 0, 7); x.fill(); }
+  else { const pr = pillA(14.35); rr(lerp(0, pr.x, shrink), lerp(0, pr.y, shrink), lerp(W, pr.w, shrink), lerp(H, pr.h, shrink), lerp(0, pr.h / 2, shrink)); x.fill(); }
+  x.restore();
+  if (t >= 14.0) return;
+  const A = fadeOut, ink = C.inkD, mute = 'rgba(10,22,18,.58)', X0 = 730;
+  /* handle, tick and buttons on one line, as on a desktop profile */
+  const tb = seg(t, 12.55, 12.8) * A, hw = tw(HANDLE, 44, 600);
+  txt(HANDLE, X0, 252, { size: 44, weight: 600, col: ink, a: tb });
+  x.save(); x.globalAlpha = tb; x.fillStyle = '#3d8fe0'; x.beginPath(); x.arc(X0 + hw + 26, 237, 12, 0, 7); x.fill(); x.restore();
+  const bA = seg(t, 13.0, 13.2) * A, bx = X0 + hw + 70;
+  if (bA > 0) { x.save(); x.globalAlpha = bA; rr(bx, 204, 190, 66, 16); x.fillStyle = '#0f9f8c'; x.fill(); rr(bx + 206, 204, 210, 66, 16); x.fillStyle = 'rgba(10,22,18,.08)'; x.fill(); x.restore(); txt('Follow', bx + 95, 248, { size: 28, weight: 600, col: '#fff', a: bA, align: 'center' }); txt('Message', bx + 311, 248, { size: 28, weight: 600, col: ink, a: bA, align: 'center' }); }
+  circleAv(avx, avy, avd, C.deep, C.ink, A);
+  const ring = E.io3(seg(t, 12.65, 13.3));
+  if (ring > 0) { x.save(); x.globalAlpha = A; x.lineCap = 'round'; x.lineWidth = 7; const gr = x.createLinearGradient(avx - 130, avy - 130, avx + 130, avy + 130); gr.addColorStop(0, C.teal); gr.addColorStop(1, C.orange); x.strokeStyle = gr; x.beginPath(); x.arc(avx, avy, avd / 2 + 14, -Math.PI / 2, -Math.PI / 2 + ring * Math.PI * 2); x.stroke(); x.restore(); }
+  const st = [['05', 'services'], ['05', 'steps'], ['01', 'studio']];
+  st.forEach(([n, l], i) => { const a = seg(t, 12.7 + i * .07, 12.95 + i * .07) * A, px = X0 + i * 230; txt(n, px, 340, { size: 42, weight: 600, col: ink, a }); txt(l, px + tw(n, 42, 600) + 12, 340, { size: 28, weight: 400, col: mute, a }); });
+  const na = seg(t, 12.75, 12.95) * A;
+  txt('Alven Studio', X0, 410, { size: 32, weight: 600, col: ink, a: na });
+  txt('Digital marketing studio', X0, 450, { size: 26, weight: 400, col: mute, a: na });
+  const bio = ['Marketing that does not miss a beat.', 'Branding · Social · Marketing · Content · Shoots', 'A venture by AJ Groups'], tot = bio.join('').length;
+  let n = Math.floor(E.o2(seg(t, 12.85, 13.75)) * tot);
+  bio.forEach((l, i) => { const s = l.slice(0, Math.max(0, n)); n -= l.length; if (s) txt(s, X0, 498 + i * 40, { size: 27, weight: 400, col: i === 2 ? '#0f9f8c' : ink, a: A }); });
+  /* the posts, one row of six */
+  const tiles = ['mark', 'hero', 'svc', 'glass', 'num', 'word'], s0 = 250, gx = 8, x0 = CX - (6 * s0 + 5 * gx) / 2;
+  tiles.forEach((ty, i) => {
+    const d = 13.1 + i * .07, p = E.oB(seg(t, d, d + .3)); if (p <= 0) return;
+    const s = s0, px = x0 + i * (s + gx) + s / 2, py = 640 + s / 2;
+    x.save(); x.globalAlpha = A; x.translate(px, py); x.scale(p, p);
+    if (ty === 'hero') { x.fillStyle = C.bg; x.fillRect(-s / 2, -s / 2, s, s); txt('Ideas that', 0, -6, { size: 34, weight: 300, col: C.ink, align: 'center' }); txt('get seen', 0, 42, { size: 46, fam: 'Instrument Serif', it: true, col: C.teal, align: 'center' }); }
+    else { x.save(); rr(-s / 2, -s / 2, s, s, 0); x.clip(); cardDraw(ty, 0, 0, s, s, 0, 8, i, 2, .66); x.restore(); }
+    x.restore();
+  });
+}
+
+/* 9. The voice: rows of pills, words rolling on the beat (14 to 16.5 s) */
+const SLOT = ['seen', 'found', 'sold', 'shared', 'seen'];
+function slotWord(t) { const b = cl(Math.floor((t - 14.0) / .5), 0, 4); return [SLOT[b], SLOT[Math.max(0, b - 1)], b > 0 ? E.io3(seg(t - 14.0 - b * .5, 0, .22)) : 1]; }
+function pillA(t) {
+  const [w1, w0, k] = slotWord(t), sw = lerp(tw('get ' + w0, 64, 400, 'Instrument Serif', true), tw('get ' + w1, 64, 400, 'Instrument Serif', true), k) + 70;
+  const lw = tw('Ideas that', 52, 300) + 70, tot = lw + 16 + sw, x0 = CX - tot / 2;
+  return { x: x0 + lw + 16, y: 330, w: sw, h: 110, lx: x0, lw };
+}
+function sVoice(t) {
+  if (t < 14.0 || t > 16.6) return;
+  const hero = E.io5(seg(t, 16.0, 16.5)), A = 1 - seg(t, 16.0, 16.12);
+  const P = pillA(t), [w1, w0, k] = slotWord(t);
+  // row A
+  if (A > 0) {
+    x.save(); x.globalAlpha = A * seg(t, 14.15, 14.35); rr(P.lx, P.y, P.lw, P.h, P.h / 2); x.strokeStyle = rgba(C.ink, .5); x.lineWidth = 2; x.stroke(); x.restore();
+    txt('Ideas that', P.lx + P.lw / 2, P.y + 72, { size: 52, weight: 300, col: C.ink, a: A * seg(t, 14.15, 14.35), align: 'center' });
+    if (t >= 14.35) { x.save(); x.globalAlpha = A; rr(P.x, P.y, P.w, P.h, P.h / 2); x.fillStyle = C.light; x.fill(); x.restore(); }
+    x.save(); rr(P.x, P.y, P.w, P.h, P.h / 2); x.clip();
+    const o = { size: 64, fam: 'Instrument Serif', it: true, col: C.inkD, align: 'center' };
+    if (k < 1) txt('get ' + w0, P.x + P.w / 2, P.y + 76 - k * 110, { ...o, a: A * (1 - k) });
+    txt('get ' + w1, P.x + P.w / 2, P.y + 76 + (1 - k) * 110, { ...o, a: A * (k < 1 ? k : 1) * seg(t, 14.2, 14.4) });
+    x.restore();
+  }
+  // row B: the services marquee
+  const bIn = E.o3(seg(t, 14.3, 14.7)), bOut = E.i3(seg(t, 16.0, 16.3));
+  if (bIn > 0 && bOut < 1) {
+    const items = ['BRANDING', 'SOCIAL MEDIA', 'DIGITAL MARKETING', 'CONTENT', 'PRODUCT SHOOTS'];
+    let px = W + 40 - (t - 14.3) * 520 - (1 - bIn) * 200 - bOut * 900, k2 = 0;
+    for (let rep = 0; rep < 3; rep++) for (const it of items) {
+      const w = tw(it, 30, 500, 'Inter', false, 4) + 64, sty = k2++ % 3;
+      if (px + w > -50 && px < W + 50) {
+        x.save(); x.globalAlpha = 1 - bOut; rr(px, 470, w, 92, 46);
+        if (sty === 0) { x.fillStyle = C.orange; x.fill(); } else if (sty === 1) { x.strokeStyle = rgba(C.ink, .45); x.lineWidth = 2; x.stroke(); } else { x.fillStyle = C.teal; x.fill(); }
+        x.restore(); txt(it, px + w / 2, 527, { size: 30, weight: 500, col: sty === 1 ? C.ink : C.bg, a: 1 - bOut, align: 'center', ls: 4 });
+      }
+      px += w + 18;
+    }
+  }
+  // row C: the line, typed
+  const cIn = seg(t, 14.5, 14.7), cOut = E.i3(seg(t, 16.0, 16.3));
+  if (cIn > 0 && cOut < 1) {
+    const line = 'Marketing that does not miss a beat.', n = Math.floor(E.o2(seg(t, 14.6, 15.5)) * line.length), w = tw(line, 34, 400) + 80;
+    x.save(); x.globalAlpha = cIn * (1 - cOut); x.translate(cOut * 700, 0); rr(CX - w / 2, 610, w, 92, 46); x.strokeStyle = rgba(C.teal, .7); x.lineWidth = 2; x.stroke(); x.restore();
+    x.save(); x.translate(cOut * 700, 0); txt(line.slice(0, n), CX - w / 2 + 40, 668, { size: 34, weight: 400, col: C.teal, a: cIn * (1 - cOut) }); x.restore();
+  }
+  // the hero line, as on the website
+  if (hero > 0) {
+    const ty = lerp(P.y + 72, 470, hero), sz = lerp(52, 150, hero), ty2 = lerp(P.y + 76, 645, hero), sz2 = lerp(64, 190, hero);
+    const out = E.io3(seg(t, 16.42, 16.7));
+    x.save(); x.globalAlpha = 1 - out; x.translate(CX, lerp(0, -300, out)); x.scale(lerp(1, .7, out), lerp(1, .7, out)); x.translate(-CX, 0);
+    txt('Ideas that', lerp(P.lx + P.lw / 2, CX, hero), ty, { size: sz, weight: 300, col: C.ink, align: 'center', ls: lerp(0, -3, hero) });
+    txt('get seen', lerp(P.x + P.w / 2, CX, hero), ty2, { size: sz2, fam: 'Instrument Serif', it: true, col: mixHex(C.inkD, C.teal, hero), align: 'center' });
+    x.restore();
+  }
+}
+
+/* 10. Now live: the real website in a phone (16.5 to 18.5 s) */
+const PH = { w: 620, h: 1342, bz: 15, r: 88 };
+function phoneDraw(t, cx, cy, sc, a) {
+  const w = PH.w, h = PH.h, sw = w - PH.bz * 2, sh = h - PH.bz * 2;
+  x.save(); x.globalAlpha = a; x.translate(cx, cy); x.scale(sc, sc);
+  rr(-w / 2, -h / 2, w, h, PH.r); x.fillStyle = '#0d1515'; x.fill(); x.strokeStyle = rgba(C.ink, .3); x.lineWidth = 2; x.stroke();
+  x.save(); rr(-sw / 2, -sh / 2, sw, sh, PH.r - PH.bz); x.clip();
+  const sl = E.io3(seg(t, 17.5, 17.85)) - E.io3(seg(t, 18.08, 18.42));
+  const ims = [IMG.hero, IMG.s2];
+  ims.forEach((im, i) => { const off = (i - sl) * sh; if (Math.abs(off) < sh) x.drawImage(im, -sw / 2, -sh / 2 + off, sw, sh); });
+  x.restore();
+  rr(-60, -sh / 2 + 14, 120, 34, 17); x.fillStyle = '#000'; x.fill();
+  x.restore();
+}
+const PB = .7;
+function sLive(t) {
+  if (t < 16.5 || t > 19.15) return;
+  const up = E.o5(seg(t, 16.5, 17.05)), py = lerp(H + PH.h * PB / 2 + 60, CY, up);
+  const z = E.io3(seg(t, 18.4, 18.95)), sc = PB * Math.pow(14.39 / PB, z);
+  const sw = PH.w - PH.bz * 2, sh = PH.h - PH.bz * 2, k = sw / 780;
+  const mx = -sw / 2 + 84.5 * k, my = -sh / 2 + 76.1 * k;
+  const px2 = lerp(CX + mx * PB, CX, z), py2 = lerp(py + my * PB, CY, z), cx = px2 - mx * sc, cy = py2 - my * sc;
+  phoneDraw(t, cx, cy, sc, 1 - seg(t, 18.95, 19.1));
+  const url = 'ajgroups.co/alven', n = Math.floor(E.o2(seg(t, 16.9, 17.5)) * url.length), ua = (1 - seg(t, 18.3, 18.45));
+  if (t > 16.85 && ua > 0) {
+    const ww = tw(url, 40, 400) + 90, UX = 440, UY = 540;
+    x.save(); x.globalAlpha = ua; rr(UX - ww / 2, UY - 42, ww, 84, 42); x.fillStyle = 'rgba(238,246,243,.08)'; x.fill(); x.strokeStyle = rgba(C.ink, .25); x.lineWidth = 1.5; x.stroke(); x.restore();
+    x.save(); x.globalAlpha = ua; x.fillStyle = C.teal; x.beginPath(); x.arc(UX - ww / 2 + 38, UY, 7, 0, 7); x.fill(); x.restore();
+    const s = url.slice(0, n); txt(s, UX - ww / 2 + 62, UY + 14, { size: 40, weight: 400, col: C.ink, a: ua });
+    if ((t * 2 | 0) % 2 === 0 || n < url.length) { x.save(); x.globalAlpha = ua; x.fillStyle = C.teal; x.fillRect(UX - ww / 2 + 66 + tw(s, 40, 400), UY - 22, 3, 46); x.restore(); }
+  }
+}
+
+/* 11. Finale: the mark becomes a window onto the colour field, we fly through the dot, the logo resolves (18.9 to 24 s) */
+function sFinale(t) {
+  if (t < 18.95) return;
+  const inA = seg(t, 18.95, 19.08);
+  const pull = E.io3(seg(t, 19.75, 20.0)), fly = E.iE(seg(t, 20.0, 20.6));
+  let w = lerp(900, 830, pull);
+  // fly through the dot: scale around the dot, moving the dot to the centre
+  const flyS = lerp(1, 60, fly), wF = w * flyS;
+  const [dx0, dy0] = mPt(CX, CY, w, DOT.x, DOT.y), cx = lerp(CX, CX - (dx0 - CX) * flyS + (dx0 - CX) * 0 , 0);
+  const dcx = lerp(dx0, CX, E.io3(fly)), dcy = lerp(dy0, CY, E.io3(fly));
+  const mcx = dcx - (DOT.x - MW / 2) * wF / MW, mcy = dcy - (DOT.y - MH / 2) * wF / MW;
+  if (t < 20.62) {
+    // dark everywhere except inside the mark
+    x.save(); x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+    x.globalCompositeOperation = 'destination-out'; x.globalAlpha = seg(t, 19.0, 19.15); markT(mcx, mcy, wF); x.fill(P_ALL, 'evenodd'); x.restore();
+    // ivory fill that melts away to show the field inside
+    const melt = 1 - E.io3(seg(t, 19.2, 19.7));
+    mark(mcx, mcy, wF, C.ink, P_ALL, melt * inA);
+    const ol = seg(t, 19.3, 19.6) * (1 - seg(t, 20.05, 20.3));
+    if (ol > 0) { x.save(); x.globalAlpha = ol * .7; markT(mcx, mcy, wF); x.lineWidth = 2.2 * MW / wF; x.strokeStyle = C.ink; x.stroke(P_ALL); x.restore(); }
+    if (t < 19.2) { x.save(); x.globalAlpha = 1 - inA; x.fillStyle = C.bg; x.restore(); }
+  }
+  // the logo resolves on the open field
+  const lr = E.o3(seg(t, 20.55, 21.35));
+  if (lr > 0) {
+    const g = lockGeo(600, 470), blur = (1 - lr) * 26, sc = lerp(1.1, 1, lr);
+    x.save(); x.globalAlpha = lr; if (blur > .3) x.filter = `blur(${blur.toFixed(1)}px)`;
+    x.translate(CX, 470); x.scale(sc, sc); x.translate(-CX, -470);
+    mark(CX, g.my, 600, C.ink);
+    const tr = lerp(1.25, 1, E.o5(seg(t, 20.6, 21.6))), ww = 600 * tr;
+    x.drawImage(WORD, CX - ww / 2, g.wy, ww, g.wh); x.restore();
+  }
+  const l1 = E.o3(seg(t, 21.3, 21.8));
+  txt('A venture by AJ Groups', CX, 730 + (1 - l1) * 20, { size: 32, weight: 300, col: C.ink, a: l1 * .85, align: 'center', ls: 3 });
+  const l2 = E.o3(seg(t, 21.6, 22.1));
+  if (l2 > 0) {
+    const url = 'ajgroups.co/alven', ww = tw(url, 34, 400, 'Inter', false, 2) + 84;
+    x.save(); x.globalAlpha = l2; rr(CX - ww / 2, 790, ww, 80, 40); x.fillStyle = 'rgba(5,10,10,.35)'; x.fill(); x.strokeStyle = rgba(C.ink, .4); x.lineWidth = 1.5; x.stroke(); x.restore();
+    txt(url, CX, 842, { size: 34, weight: 400, col: C.ink, a: l2, align: 'center', ls: 2 });
+  }
+  const l3 = seg(t, 21.9, 22.4);
+  if (l3 > 0) {
+    const n8 = CLEAN ? '08' : '[ 08 ]'; txt(n8, 80, 110, { size: 24, weight: 500, col: C.orange, a: l3, ls: 2 });
+    txt('ALVEN STUDIO', 80 + tw(n8, 24, 500, 'Inter', false, 2) + 18, 110, { size: 24, weight: 400, col: C.ink, a: l3 * .75, ls: 4 });
+    if (!CLEAN) txt('LAUNCH 06 . 12 . 2026', 1840, 110, { size: 24, weight: 400, col: C.ink, a: l3 * .75, align: 'right', ls: 4 });
+    for (const [px, py] of [[80, 170], [1840, 170], [80, 910], [1840, 910]]) plus(px, py, l3 * .7);
+  }
+  // the orb drifts across the field, like the lens on the website
+  const oa = seg(t, 20.9, 21.5);
+  if (oa > 0) orb(lerp(2080, -180, seg(t, 20.9, 24.4)), 300 + Math.sin(seg(t, 20.9, 24.4) * Math.PI) * 60, 64, oa * .95);
+}
+
+/* ---------------- frame ---------------- */
+function render(t) {
+  t = cl(t, 0, DUR - 1e-4);
+  // the field: a hint behind the hero and phone, full in the finale
+  const fieldOn = t >= 15.9;
+  glc.style.visibility = fieldOn ? 'visible' : 'hidden';
+  if (fieldOn) {
+    const speed = t < 20 ? (t - 15.9) * 3 : 12.3 + (t - 20) * 2.2 + E.o3(seg(t, 20, 21)) * 6;
+    fieldDraw(30 + speed, t < 21.5 ? 0 : seg(t, 21.5, 24) * .6, t < 18.8 ? 1 : t < 20 ? 1.9 : lerp(1.9, 1.15, E.o3(seg(t, 20.2, 21.4))));
+  }
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.filter = 'none';
+  x.clearRect(0, 0, W, H);
+  let bgA = 1;
+  if (t >= 15.9 && t < 18.95) bgA = 1 - .62 * E.io3(seg(t, 16.0, 16.5)) + .62 * E.io3(seg(t, 18.6, 18.95));
+  if (t < 18.95) bg(C.bg, bgA);
+  if (t < 3.4) sBlueprint(t);
+  if (t >= 3.0 && t < 4.6) sFill(t);
+  if (t >= 4.5 && t < 6.5) sWordmark(t);
+  if (t >= 6.5 && t < 10.5) sSystem(t);
+  if (t >= 10.5 && t < 12.3) sFace(t);
+  if (t >= 12.3 && t < 14.4) { if (t < 12.75) sFace(Math.min(t, 12.29)); sFeed(t); }
+  sVoice(t); sFinale(t); sLive(t);
+  if (t < 18.5) labels(t);
+}
+
+/* ---------------- boot ---------------- */
+const load = s => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = s; });
+(async () => {
+  const svg = await (await fetch('img/mark.svg')).text(); const d = svg.match(/ d="([^"]+)"/)[1];
+  P_ALL = new Path2D(d);
+  const subs = d.split('Z').filter(s => s.trim());
+  CONT = subs.map(s => s.replace(/[ML]/g, ' ').trim().split(/\s+/).map(Number).reduce((a, v, i, arr) => (i % 2 ? a : a.concat([[v, arr[i + 1]]])), []));
+  CONT.forEach(p => { const L = [0]; for (let i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); L.push(L[L.length - 1] + Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1])); p.push(p[0]); CLEN.push(L); });
+  P_OUT = new Path2D(subs[0] + 'Z'); P_DOT = new Path2D(subs[1] + 'Z');
+  const L = await (await fetch('img/letters.json')).json(); LET = L.spans;
+  [WORD, IMG.hero, IMG.s2, IMG.s3] = await Promise.all([load('img/wordmark.png'), load('img/site-hero.jpg'), load('img/site-2.jpg'), load('img/site-3.jpg')]);
+  await Promise.all(['300 40px Inter', '400 40px Inter', '500 40px Inter', '600 40px Inter', '200 40px Inter', 'italic 400 40px "Instrument Serif"'].map(f => document.fonts.load(f)));
+  window.__render = render; window.__dur = DUR; window.__built = true;
+  if (REC) { render(0); return; }
+  const st = document.getElementById('st'), fit = () => { const s = Math.min(innerWidth / W, (innerHeight - 40) / H); st.style.transform = `scale(${s})`; }; fit(); addEventListener('resize', fit);
+  const sc = document.getElementById('sc'), tt = document.getElementById('tt'), pp = document.getElementById('pp');
+  let T0 = performance.now() - (parseFloat(Q.get('t')) || 0) * 1000, playing = !Q.has('t');
+  pp.onclick = () => { playing = !playing; pp.textContent = playing ? 'pause' : 'play'; T0 = performance.now() - sc.value * 1000; };
+  sc.oninput = () => { T0 = performance.now() - sc.value * 1000; if (!playing) { render(+sc.value); tt.textContent = (+sc.value).toFixed(2); } };
+  const loop = () => { if (playing) { const t = ((performance.now() - T0) / 1000) % DUR; render(t); sc.value = t; tt.textContent = t.toFixed(2); } requestAnimationFrame(loop); };
+  if (!playing) { render(+Q.get('t')); sc.value = Q.get('t'); pp.textContent = 'play'; }
+  loop();
+})().catch(e => { console.error('boot failed', e); document.body.insertAdjacentHTML('beforeend', `<pre style="color:#f88;position:fixed;top:0">${e}</pre>`); });
+</script>
+</body>
+</html>

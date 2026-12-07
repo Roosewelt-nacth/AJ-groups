@@ -25,3 +25,12 @@ reels/alven/teaser/*.jpg
 reels/alven/teaser/*.log
 *REVIEW-with-song*
 reels/alven/song/
+reels/alven/assets-src/
+reels/alven/reel/f/
+
+# Alven landscape promo: converted footage and mattes from the shoot stay local
+reels/alven/promo/f/
+
+# client brand kits (source files) and the Bun Bun film review copy with sound stay local
+/*.zip
+reels/video/BunBun-Rebrand-Film-Review.mp4

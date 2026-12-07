@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Alven Studio · launch week posts</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:'Inter';font-weight:200 600;src:url(../../../assets/fonts/inter-variable.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;src:url(../../../assets/fonts/instrumentserif-italic-400.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-weight:400;src:url(../teaser/fonts/DMMono-Regular.ttf) format('truetype')}
+html,body{margin:0;background:#000}
+canvas{display:block}
+</style>
+</head>
+<body>
+<canvas id="cv" width="1080" height="1350"></canvas>
+<script>
+/* ?k=bts : transparent 1920x1080 title for the Thursday reel.
+   Launch-week posts for Alven Studio, in the promo's end-card look (navy field, teal, Inter + Instrument Serif + DM Mono).
+   Carousels are 1080x1350 (4:5):  ?k=svc0..svc6 (Mon, services)  work0..work6 (Wed, selected work)  proc0..proc6 (Fri, process)
+   Story frames are 1080x1920:     ?k=poll (Sat)  ask (Sun)  newpost (backdrop for sharing any post to Stories)
+   Copy comes from the Alven page (services sheets, process steps, work.js). */
+'use strict';
+const C = { bg: '#04080d', ink: '#eef6f3', teal: '#6fd8c8', line: 'rgba(238,246,243,.16)' };
+const K = new URLSearchParams(location.search).get('k') || 'svc0';
+const STORY = ['poll', 'ask', 'newpost'].includes(K), BTS = K === 'bts', W = BTS ? 1920 : 1080, H = BTS ? 1080 : STORY ? 1920 : 1350;
+const cv = document.getElementById('cv'); cv.width = W; cv.height = H; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+const x = cv.getContext('2d');
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const font = (sz, w = 400, fam = 'Inter', it = false) => `${it ? 'italic ' : ''}${w} ${sz}px "${fam}"`;
+function txt(s, px, py, { size = 30, weight = 400, fam = 'Inter', it = false, col = C.ink, a = 1, align = 'left', ls = 0, glow = 0 } = {}) {
+  x.save(); x.font = font(size, weight, fam, it); x.letterSpacing = ls + 'px'; x.textAlign = align; x.globalAlpha = a; x.fillStyle = col; if (glow) { x.shadowColor = col; x.shadowBlur = glow; } x.fillText(s, px, py); x.restore(); }
+function tw(s, size, weight = 400, fam = 'Inter', it = false, ls = 0) { x.save(); x.font = font(size, weight, fam, it); x.letterSpacing = ls + 'px'; const m = x.measureText(s).width; x.restore(); return m; }
+/* wraps text into lines no wider than maxW; returns the y after the last line */
+function para(s, px, py, maxW, lh, o = {}) {
+  const words = s.split(' '), lines = []; let ln = '';
+  for (const w of words) { const t = ln ? ln + ' ' + w : w; if (tw(t, o.size || 30, o.weight || 400, o.fam || 'Inter', o.it, o.ls || 0) > maxW && ln) { lines.push(ln); ln = w; } else ln = t; }
+  if (ln) lines.push(ln);
+  lines.forEach((l, i) => txt(l, px, py + i * lh, o)); return py + lines.length * lh;
+}
+const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+function field(seed = 0) {
+  x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+  const s = H / 1920, blobs = [[760, 620, 900, 'rgba(18,52,96,.55)'], [260, 1380, 820, 'rgba(14,40,78,.5)'], [980, 120, 420, 'rgba(120,90,40,.10)'], [540, 960, 700, 'rgba(40,110,120,.10)']];
+  blobs.forEach(([cx, cy, r, col], i) => { const ox = seed ? (hash(seed * 9 + i) - .5) * 360 : 0; const g = x.createRadialGradient(cx + ox, cy * s, 0, cx + ox, cy * s, r * Math.max(s, .8)); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); });
+}
+function grain(a = .035) { const c = document.createElement('canvas'); c.width = 540; c.height = Math.round(H / 2); const g = c.getContext('2d'), d = g.createImageData(c.width, c.height); for (let i = 0; i < d.data.length; i += 4) { const v = hash(i * .37) * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); x.save(); x.globalAlpha = a; x.globalCompositeOperation = 'overlay'; x.drawImage(c, 0, 0, W, H); x.restore(); }
+let MARK, WORD;
+function mark(cx, cy, w, col = C.ink, glow = 0) { const sc = w / 1000; x.save(); x.translate(cx - 500 * sc, cy - 187.8 * sc); x.scale(sc, sc); x.fillStyle = col; if (glow) { x.shadowColor = 'rgba(111,216,200,.35)'; x.shadowBlur = glow / sc; } x.fill(MARK, 'evenodd'); x.restore(); }
+function word(cx, cy, w, a = 1) { const h = w * WORD.height / WORD.width; x.save(); x.globalAlpha = a; x.drawImage(WORD, cx - w / 2, cy - h / 2, w, h); x.restore(); }
+function hr(x0, x1, y, a = 1) { x.save(); x.globalAlpha = a; x.strokeStyle = C.line; x.lineWidth = 1.5; x.beginPath(); x.moveTo(x0, y); x.lineTo(x1, y); x.stroke(); x.restore(); }
+function pill(s, px, py, { fill = false, size = 26, padX = 26, h = 56 } = {}) {
+  const w = tw(s, size, 400) + padX * 2; x.save(); x.beginPath(); x.roundRect(px, py, w, h, h / 2);
+  if (fill) { x.fillStyle = C.teal; x.fill(); } else { x.strokeStyle = 'rgba(238,246,243,.35)'; x.lineWidth = 1.5; x.stroke(); } x.restore();
+  txt(s, px + padX, py + h / 2 + size * .36, { size, col: fill ? C.bg : C.ink }); return w; }
+/* top bar and footer shared by every carousel slide */
+function chrome(i, n, last) {
+  mark(96, 98, 64); txt('ALVEN STUDIO', 146, 108, { size: 22, fam: 'DM Mono', a: .7, ls: 5 });
+  txt(`${String(i + 1).padStart(2, '0')} / ${String(n).padStart(2, '0')}`, 984, 108, { size: 22, fam: 'DM Mono', a: .6, align: 'right', ls: 3 });
+  hr(64, 1016, 1238);
+  txt('@studio.alven', 64, 1286, { size: 22, fam: 'DM Mono', a: .6, ls: 2 });
+  if (!last) txt('Swipe  →', 1016, 1286, { size: 22, fam: 'DM Mono', col: C.teal, align: 'right', ls: 2 });
+  else txt('ajgroups.co/alven', 1016, 1286, { size: 22, fam: 'DM Mono', col: C.teal, align: 'right', ls: 2 });
+}
+function cta(head, sub) {
+  mark(540, 400, 240, C.ink, 30);
+  txt(head, 540, 620, { size: 72, weight: 300, align: 'center', ls: -1 });
+  txt(sub, 540, 712, { size: 84, fam: 'Instrument Serif', it: true, col: C.teal, align: 'center', glow: 18 });
+  const items = [['Send us a DM', true], ['Link in bio', false]];
+  const ws = items.map(([s]) => tw(s, 28) + 56), gap = 20, tot = ws.reduce((a, b) => a + b) + gap; let px = 540 - tot / 2;
+  items.forEach(([s, f], i) => { pill(s, px, 800, { fill: f, size: 28, h: 64, padX: 28 }); px += ws[i] + gap; });
+  txt('alven.studio2026@gmail.com', 540, 960, { size: 28, weight: 300, a: .85, align: 'center' });
+  txt('+91 81221 35914', 540, 1006, { size: 28, weight: 300, a: .85, align: 'center' });
+  txt('A venture by AJ GROUPS', 540, 1120, { size: 22, fam: 'DM Mono', a: .5, align: 'center', ls: 3 });
+}
+
+/* ---------- Monday: services ---------- */
+const SVC = [
+  ['Branding', 'The name, the logo, the colours, the label on the box. We make them belong together.',
+    [['Strategy', ['Brand discovery and audit', 'Positioning and promise', 'Naming and taglines']], ['Identity', ['Logo, wordmark, monogram', 'Colours and typography', 'Brand guidelines book']],
+     ['Packaging and print', ['Packaging and labels', 'Cards and stationery', 'Menus, posters, flyers']], ['Brand in the world', ['Signage and shop front', 'Uniforms and merchandise', 'Social media kit']]]],
+  ['Social media management', 'We plan it, post it, answer the comments and tell you honestly how it went.',
+    [['Set-up', ['Profile and bio', 'Grid and highlights', 'Google Business Profile']], ['Planning', ['Strategy and content pillars', 'Monthly content calendar', 'Festive planning']],
+     ['Publishing', ['Captions and copy', 'Scheduling and posting', 'Stories, reels, carousels']], ['Community', ['Comment and DM replies', 'Reviews and reputation', 'Monthly insights report']]]],
+  ['Digital marketing', 'Ads and search that bring people to your door, with the numbers to show for it.',
+    [['Paid ads', ['Instagram and Facebook', 'Google and YouTube', 'Retargeting and leads']], ['Search', ['SEO', 'Local SEO and maps', 'Keyword research']],
+     ['Direct', ['Email and newsletters', 'WhatsApp broadcasts', 'Offers and loyalty']], ['Measurement', ['Conversion tracking', 'A/B testing', 'Monthly performance report']]]],
+  ['Content creation', 'Posts, reels and captions that sound like you on a good day.',
+    [['Design', ['Posts and carousels', 'Ad creatives', 'Posters and festive creatives']], ['Video', ['Reels and short videos', 'Motion graphics', 'Editing and subtitles']],
+     ['Writing', ['Captions and copy', 'Scripts for reels and ads', 'Product descriptions']], ['Formats', ['Creator and talking-head', 'Trend content', 'More than one language']]]],
+  ['Product shoot and videography', 'Your product, lit and styled so people want to pick it up.',
+    [['Photography', ['Product on white', 'Lifestyle and styled', 'Food and menu']], ['Videography', ['Product videos', 'Brand and ad films', 'Reels and behind-the-scenes']],
+     ['Production', ['Concept and moodboard', 'Styling, props and sets', 'Studio or on location']], ['Post-production', ['Retouching', 'Colour grading', 'Every size, every platform']]]]];
+function svcCover() {
+  txt('WHAT WE DO', 64, 300, { size: 26, fam: 'DM Mono', col: C.teal, ls: 8 });
+  txt('Five services.', 64, 420, { size: 104, weight: 300, ls: -3 });
+  txt('One team.', 64, 530, { size: 124, fam: 'Instrument Serif', it: true, col: C.teal, glow: 18 });
+  let y = 640; SVC.forEach((s, i) => { hr(64, 1016, y); txt('0' + (i + 1), 64, y + 72, { size: 24, fam: 'DM Mono', col: C.teal, ls: 2 }); txt(s[0], 150, y + 76, { size: 44, weight: 300 }); txt('↗', 1016, y + 74, { size: 34, weight: 300, a: .5, align: 'right' }); y += 112; });
+  hr(64, 1016, y);
+}
+function svcSlide(i) {
+  const [name, line, groups] = SVC[i];
+  txt(`SERVICE 0${i + 1} / 05`, 64, 236, { size: 24, fam: 'DM Mono', col: C.teal, ls: 6 });
+  let y = para(name, 64, 340, 952, 96, { size: 88, weight: 300, ls: -2 });
+  y = para(line, 64, y + 4, 952, 56, { size: 46, fam: 'Instrument Serif', it: true, col: C.teal });
+  const top = Math.min(Math.max(y + 34, 560), 1210 - 2 * 252 - 20), cw = 460, chH = 252, gx = 32;
+  groups.forEach(([h, items], k) => {
+    const cx = 64 + (k % 2) * (cw + gx), cy = top + Math.floor(k / 2) * (chH + 20);
+    x.save(); x.beginPath(); x.roundRect(cx, cy, cw, chH, 24); x.fillStyle = 'rgba(238,246,243,.045)'; x.fill(); x.strokeStyle = C.line; x.lineWidth = 1.5; x.stroke(); x.restore();
+    txt(h.toUpperCase(), cx + 30, cy + 52, { size: 20, fam: 'DM Mono', col: C.teal, ls: 3 });
+    items.forEach((t, j) => txt(t, cx + 30, cy + 110 + j * 50, { size: 29, weight: 300, a: .92 }));
+  });
+}
+
+/* ---------- Wednesday: selected work ---------- */
+const WK = [
+  { name: 'Full House', kind: 'Client work', tags: 'Brand identity · Stationery', img: 'fullhouse-1', fp: [.5, .55],
+    line: 'A bold FH monogram in a high-contrast serif, carried across stationery and digital touchpoints in a confident black-and-yellow system.' },
+  { name: 'Glavik Living', kind: 'Client work', tags: 'Brand identity · Digital', img: 'glavik-1', fp: [.5, .5],
+    line: 'A monogram that folds the G and L into the silhouette of a chair: calm, warm and crafted, like the furniture it signs.' },
+  { name: 'Bun Bun Bakes', kind: 'Client work', tags: 'Brand identity · Print', img: 'bunbun-1', fp: [.35, .5],
+    line: 'A fine-line monogram for a bakery, with an elegant serif and a cream-and-cocoa palette as soft as the bakes.' },
+  { name: 'ALVEN Studio', kind: 'Our own identity', tags: 'Monogram · Wordmark · Digital', img: 'alven-1', fp: [.45, .5],
+    line: 'Our own mark: one connected letterform, with a wide, calm wordmark that leaves room to breathe.' }];
+const IMGS = {};
+function cover(img, dx, dy, dw, dh, fp = [.5, .5], r = 26) {
+  const s = Math.max(dw / img.width, dh / img.height), sw = dw / s, sh = dh / s;
+  const sx = Math.min(img.width - sw, Math.max(0, img.width * fp[0] - sw / 2)), sy = Math.min(img.height - sh, Math.max(0, img.height * fp[1] - sh / 2));
+  x.save(); x.beginPath(); x.roundRect(dx, dy, dw, dh, r); x.clip(); x.drawImage(img, sx, sy, sw, sh, dx, dy, dw, dh); x.restore();
+  x.save(); x.beginPath(); x.roundRect(dx, dy, dw, dh, r); x.strokeStyle = C.line; x.lineWidth = 1.5; x.stroke(); x.restore();
+}
+function workCover() {
+  txt('SELECTED WORK', 64, 236, { size: 26, fam: 'DM Mono', col: C.teal, ls: 8 });
+  txt('Brands we', 64, 350, { size: 96, weight: 300, ls: -3 });
+  txt('helped take shape.', 64, 452, { size: 104, fam: 'Instrument Serif', it: true, col: C.teal, glow: 18 });
+  const g = 20, w = (952 - g) / 2, h = (1190 - 520 - g) / 2;
+  WK.forEach((p, i) => cover(IMGS[p.img], 64 + (i % 2) * (w + g), 520 + Math.floor(i / 2) * (h + g), w, h, p.fp, 22));
+}
+function workSlide(i) {
+  const p = WK[i]; cover(IMGS[p.img], 64, 160, 952, 640, p.fp);
+  txt(`PROJECT 0${i + 1}  ·  ${p.kind.toUpperCase()}`, 64, 868, { size: 22, fam: 'DM Mono', col: C.teal, ls: 4 });
+  txt(p.name, 64, 952, { size: 76, weight: 300, ls: -2 });
+  txt(p.tags, 1016, 952, { size: 22, fam: 'DM Mono', a: .6, align: 'right', ls: 2 });
+  para(p.line, 64, 1022, 940, 46, { size: 31, weight: 300, a: .88 });
+}
+
+/* ---------- Friday: process ---------- */
+const STEPS = [
+  ['Listen', 'We start with your business, your customers, your goals and what has and has not worked before.', ['Discovery call', 'Brand and social audit', 'Goals']],
+  ['Plan', 'One plan across branding, social, ads, content and shoots: audience, message, channels, budget and a calendar you can read in a minute.', ['Strategy', 'Content calendar', 'Shoot plan', 'Budget']],
+  ['Create', 'Identity, posts, reels, ads and product shoots made by one team, in your brand’s own voice.', ['Branding', 'Design', 'Shoots', 'Copy']],
+  ['Launch', 'We publish, run the ads, answer the comments and watch the first numbers closely.', ['Posting', 'Ads', 'Community']],
+  ['Grow', 'Monthly reviews, honest reports and the next experiment to try.', ['Reports', 'Testing', 'Scale']]];
+function procCover() {
+  txt('HOW WE WORK', 64, 300, { size: 26, fam: 'DM Mono', col: C.teal, ls: 8 });
+  txt('From first call', 64, 420, { size: 100, weight: 300, ls: -3 });
+  txt('to steady growth.', 64, 528, { size: 116, fam: 'Instrument Serif', it: true, col: C.teal, glow: 18 });
+  para('Five clear steps, the same for a small shop and a growing brand. You always know what is happening and what comes next.', 64, 640, 900, 50, { size: 34, weight: 300, a: .85 });
+  /* the five steps on one line, joined like a path */
+  const y = 960, x0 = 110, x1 = 970, dx = (x1 - x0) / 4;
+  x.save(); x.strokeStyle = 'rgba(111,216,200,.5)'; x.lineWidth = 2; x.beginPath(); x.moveTo(x0, y); x.lineTo(x1, y); x.stroke(); x.restore();
+  STEPS.forEach((s, i) => { const cx = x0 + i * dx; x.save(); x.beginPath(); x.arc(cx, y, 14, 0, 7); x.fillStyle = i === 0 ? C.teal : C.bg; x.fill(); x.strokeStyle = C.teal; x.lineWidth = 2; x.stroke(); x.restore();
+    txt('0' + (i + 1), cx, y - 40, { size: 22, fam: 'DM Mono', col: C.teal, align: 'center', ls: 2 }); txt(s[0], cx, y + 66, { size: 32, weight: 300, align: 'center' }); });
+}
+function procSlide(i) {
+  const [name, p, chips] = STEPS[i];
+  txt(`STEP 0${i + 1} / 05`, 64, 236, { size: 24, fam: 'DM Mono', col: C.teal, ls: 6 });
+  /* progress: five segments */
+  for (let k = 0; k < 5; k++) { x.save(); x.fillStyle = k <= i ? C.teal : 'rgba(238,246,243,.15)'; x.fillRect(64 + k * 194, 268, 180, 4); x.restore(); }
+  txt('0' + (i + 1), 1030, 640, { size: 420, fam: 'Instrument Serif', it: true, col: C.teal, a: .16, align: 'right' });
+  txt(name, 64, 520, { size: 150, weight: 300, ls: -5 });
+  const y = para(p, 64, 640, 860, 58, { size: 42, weight: 300, a: .9 });
+  let px = 64, py = Math.max(y + 40, 880);
+  chips.forEach(c => { const w = tw(c, 28) + 56; if (px + w > 1016) { px = 64; py += 80; } pill(c, px, py, { size: 28, h: 64, padX: 28 }); px += w + 16; });
+}
+
+/* ---------- weekend Stories (1080x1920; the middle is left clear for the sticker) ---------- */
+function storyTop(label, l1, l2) {
+  txt(label, 540, 330, { size: 28, fam: 'DM Mono', col: C.teal, align: 'center', ls: 10 });
+  txt(l1, 540, 448, { size: 88, weight: 300, align: 'center', ls: -2 });
+  txt(l2, 540, 556, { size: 104, fam: 'Instrument Serif', it: true, col: C.teal, align: 'center', glow: 20 });
+}
+function storyFoot(line) {
+  if (line) txt(line, 540, 1470, { size: 36, weight: 300, align: 'center', a: .9 });
+  x.save(); x.globalAlpha = .35; x.strokeStyle = C.ink; x.lineWidth = 1.5; x.beginPath(); x.moveTo(495, 1515); x.lineTo(585, 1515); x.stroke(); x.restore();
+  mark(540, 1580, 120, C.ink, 20); txt('@studio.alven', 540, 1660, { size: 28, fam: 'DM Mono', a: .75, align: 'center', ls: 3 });
+}
+function glowMid() { const g = x.createRadialGradient(540, 990, 0, 540, 990, 520); g.addColorStop(0, 'rgba(111,216,200,.10)'); g.addColorStop(1, 'rgba(111,216,200,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+
+(async () => {
+  await Promise.all(['300 40px Inter', '400 40px Inter', 'italic 400 40px "Instrument Serif"', '400 40px "DM Mono"'].map(f => document.fonts.load(f)));
+  const svg = await (await fetch('../img/mark.svg')).text(); MARK = new Path2D(svg.match(/ d="([^"]+)"/)[1]);
+  WORD = await load('../img/wordmark.png');
+  if (K.startsWith('work')) await Promise.all(WK.map(async p => { IMGS[p.img] = await load('../../../assets/alven/work/' + p.img + '.webp'); }));
+  const m = K.match(/^(svc|work|proc)(\d)$/);
+  if (m) {
+    const n = +m[2], last = n === 6; field(n + (m[1] === 'work' ? 10 : m[1] === 'proc' ? 20 : 0));
+    if (m[1] === 'svc') { if (n === 0) svcCover(); else if (last) cta('Not sure where to start?', 'Tell us about your brand.'); else svcSlide(n - 1); }
+    if (m[1] === 'work') { if (n === 0) workCover(); else if (n === 5) { cta('Your brand could be next.', 'Let’s make it seen.'); } else workSlide(n - 1); }
+    if (m[1] === 'proc') { if (n === 0) procCover(); else if (last) cta('Ready for step one?', 'Let’s talk.'); else procSlide(n - 1); }
+    const total = m[1] === 'work' ? 6 : 7; chrome(n, total, m[1] === 'work' ? n === 5 : last);
+  } else if (BTS) {   /* transparent title laid over the opening of the Thursday logo-build reel (1920x1080) */
+    txt('HOW OUR MARK WAS BUILT', 120, 150, { size: 30, fam: 'DM Mono', col: C.teal, ls: 8 });
+    txt('From one line', 120, 262, { size: 96, weight: 300, ls: -2 });
+    txt('to our logo.', 120, 372, { size: 112, fam: 'Instrument Serif', it: true, col: C.teal, glow: 18 });
+    window.__done = true; return;
+  } else if (K === 'poll') { field(31); storyTop('QUICK POLL', 'What does your brand', 'need most right now?'); glowMid(); storyFoot('We read every answer.'); }
+  else if (K === 'ask') { field(32); storyTop('ASK US ANYTHING', 'Branding, social, ads', 'or shoots?'); glowMid(); storyFoot('We answer every question this week.'); }
+  else if (K === 'newpost') { field(33); storyTop('NEW POST', 'Fresh on', 'the grid.'); glowMid(); txt('↑', 540, 1420, { size: 40, weight: 300, col: C.teal, align: 'center' }); storyFoot('Tap to see it'); }
+  grain(); window.__done = true;
+})();
+</script>
+</body>
+</html>

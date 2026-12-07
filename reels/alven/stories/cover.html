@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Alven Studio · promo reel cover and story backdrop</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:'Inter';font-weight:200 600;src:url(../../../assets/fonts/inter-variable.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;src:url(../../../assets/fonts/instrumentserif-italic-400.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-weight:400;src:url(../teaser/fonts/DMMono-Regular.ttf) format('truetype')}
+html,body{margin:0;background:#000}
+canvas{display:block;width:1080px;height:1920px}
+</style>
+</head>
+<body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<script>
+/* Promo reel cover and the Story backdrop for sharing the reel, in the promo's end-card look.
+   ?k=cover : 1080x1920 reel cover. Everything that matters sits in the centre 1080x1440 band (the 3:4 crop the profile grid shows).
+   ?k=share : 1080x1920 Story background. The middle is left empty for the reel sticker; text keeps clear of the top and bottom Story bars. */
+'use strict';
+const W = 1080, H = 1920, C = { bg: '#04080d', ink: '#eef6f3', teal: '#6fd8c8' };
+const x = document.getElementById('cv').getContext('2d'), K = new URLSearchParams(location.search).get('k') || 'cover';
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const font = (sz, w = 400, fam = 'Inter', it = false) => `${it ? 'italic ' : ''}${w} ${sz}px "${fam}"`;
+function txt(s, px, py, { size = 30, weight = 400, fam = 'Inter', it = false, col = C.ink, a = 1, align = 'center', ls = 0, glow = 0 } = {}) {
+  x.save(); x.font = font(size, weight, fam, it); x.letterSpacing = ls + 'px'; x.textAlign = align; x.globalAlpha = a; x.fillStyle = col; if (glow) { x.shadowColor = col; x.shadowBlur = glow; } x.fillText(s, px, py); x.restore(); }
+const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+/* the promo's colour field: deep navy with soft blue and a hint of warm light */
+function field() {
+  x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
+  for (const [cx, cy, r, col] of [[760, 620, 900, 'rgba(18,52,96,.55)'], [260, 1380, 820, 'rgba(14,40,78,.5)'], [980, 120, 420, 'rgba(120,90,40,.10)'], [540, 960, 700, 'rgba(40,110,120,.10)']]) {
+    const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+}
+function grain(a = .035) { const c = document.createElement('canvas'); c.width = 540; c.height = 960; const g = c.getContext('2d'), d = g.createImageData(540, 960); for (let i = 0; i < d.data.length; i += 4) { const v = hash(i * .37) * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); x.save(); x.globalAlpha = a; x.globalCompositeOperation = 'overlay'; x.drawImage(c, 0, 0, W, H); x.restore(); }
+function mark(cx, cy, w, col = C.ink, glow = 0) { const sc = w / 1000; x.save(); x.translate(cx - 500 * sc, cy - 187.8 * sc); x.scale(sc, sc); x.fillStyle = col; if (glow) { x.shadowColor = 'rgba(111,216,200,.35)'; x.shadowBlur = glow / sc; } x.fill(MARK, 'evenodd'); x.restore(); }
+function word(cx, cy, w, a = 1) { const h = w * WORD.height / WORD.width; x.save(); x.globalAlpha = a; x.drawImage(WORD, cx - w / 2, cy - h / 2, w, h); x.restore(); }
+function rule(y, w = 120, a = .35) { x.save(); x.globalAlpha = a; x.strokeStyle = C.ink; x.lineWidth = 1.5; x.beginPath(); x.moveTo(540 - w / 2, y); x.lineTo(540 + w / 2, y); x.stroke(); x.restore(); }
+let MARK, WORD, SHOT;
+
+function cover() {
+  field();
+  txt('ALVEN STUDIO  ·  NOW OPEN', 540, 360, { size: 26, fam: 'DM Mono', a: .7, ls: 6 });
+  txt('Ideas that', 540, 500, { size: 108, weight: 300, ls: -2 });
+  txt('get seen.', 540, 616, { size: 132, fam: 'Instrument Serif', it: true, col: C.teal, glow: 22 });
+  /* the film still, full width, sharp (no upscaling) */
+  const y0 = 700, h = W * SHOT.height / SHOT.width;
+  x.drawImage(SHOT, 0, y0, W, h);
+  const fade = (ya, yb, a0, a1) => { const g = x.createLinearGradient(0, ya, 0, yb); g.addColorStop(0, `rgba(4,8,13,${a0})`); g.addColorStop(1, `rgba(4,8,13,${a1})`); x.fillStyle = g; x.fillRect(0, ya, W, yb - ya); };
+  fade(y0, y0 + 60, .9, 0); fade(y0 + h - 60, y0 + h, 0, .9);
+  mark(540, 1428, 190, C.ink, 30);
+  word(540, 1520, 300, .9);
+  rule(1572, 90);
+  txt('Branding · Social media · Digital marketing', 540, 1622, { size: 27, weight: 300, a: .8, ls: 1 });
+  txt('Content · Product shoots & videos', 540, 1662, { size: 27, weight: 300, a: .8, ls: 1 });
+  grain();
+}
+
+function share() {
+  field();
+  /* top: clear of the Story progress bar and name */
+  txt('NEW REEL', 540, 330, { size: 28, fam: 'DM Mono', col: C.teal, ls: 10 });
+  txt('Every brand', 540, 440, { size: 92, weight: 300, ls: -2 });
+  txt('starts as an idea.', 540, 545, { size: 108, fam: 'Instrument Serif', it: true, col: C.teal, glow: 20 });
+  /* middle (about y 620 to 1360) stays empty for the reel sticker: only a soft glow to sit it on */
+  const g = x.createRadialGradient(540, 990, 0, 540, 990, 520); g.addColorStop(0, 'rgba(111,216,200,.10)'); g.addColorStop(1, 'rgba(111,216,200,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  /* bottom: clear of the reply bar */
+  txt('Tap to watch', 540, 1470, { size: 40, weight: 400, ls: 1 });
+  txt('↑', 540, 1420, { size: 40, weight: 300, col: C.teal });
+  rule(1515, 90);
+  mark(540, 1580, 120, C.ink, 20);
+  txt('@studio.alven', 540, 1660, { size: 28, fam: 'DM Mono', a: .75, ls: 3 });
+  grain();
+}
+
+(async () => {
+  await Promise.all(['300 40px Inter', '400 40px Inter', 'italic 400 40px "Instrument Serif"', '400 40px "DM Mono"'].map(f => document.fonts.load(f)));
+  const svg = await (await fetch('../img/mark.svg')).text(); MARK = new Path2D(svg.match(/ d="([^"]+)"/)[1]);
+  [WORD, SHOT] = await Promise.all([load('../img/wordmark.png'), load('img/promo-frame.png')]);
+  if (K === 'share') share(); else cover();
+  window.__done = true;
+})();
+</script>
+</body>
+</html>

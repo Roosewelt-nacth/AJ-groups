@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Alven Studio · logo reel (cut to POWER)</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:'Inter';font-weight:200 600;src:url(../../../assets/fonts/inter-variable.woff2) format('woff2')}
+@font-face{font-family:'Instrument Serif';font-style:italic;font-weight:400;src:url(../../../assets/fonts/instrumentserif-italic-400.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-weight:400;src:url(../teaser/fonts/DMMono-Regular.ttf) format('truetype')}
+html,body{margin:0;background:#000;overflow:hidden}
+canvas{display:block;width:1080px;height:1920px}
+</style>
+</head>
+<body>
+<canvas id="cv" width="1080" height="1920"></canvas>
+<script>
+/* Alven Studio logo reel, after a "logo on many backgrounds" reference: the mark stays in the centre while the world behind it
+   changes on every half-beat. Every background is made here (shaders and canvas drawing) or comes from our own room footage.
+   Song: POWER (reels/alven/song/power.mp3, local only), section 0:28.144 to 0:44.113. Film time t = song time - 28.144.
+   Contract for rec.cjs: window.__render(t), window.__dur, window.__built. Preview: open the page (plays in a loop), ?t=<sec> to hold. */
+'use strict';
+const LOOP = new URLSearchParams(location.search).get('cut') === 'loop';   /* ?cut=loop: the 6.2 s fast loop (two bars from the re-entry hit) */
+const W = 1080, H = 1920, CX = 540, CY = 960, LOGO_W = 210, T0 = LOOP ? 37.4915 : 28.144;
+const C = { ink: '#f2f4f3', blk: '#050607', teal: '#6fd8c8', navy: '#08121f' };
+const cv = document.getElementById('cv'), x = cv.getContext('2d');
+const Q = new URLSearchParams(location.search);
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const font = (sz, w = 400, fam = 'Inter', it = false) => `${it ? 'italic ' : ''}${w} ${sz}px "${fam}"`;
+const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), seg = (t, a, b) => cl((t - a) / (b - a)), o3 = v => 1 - Math.pow(1 - v, 3);
+function txt(g, s, px, py, { size = 20, weight = 400, fam = 'DM Mono', it = false, col = C.ink, a = 1, align = 'left', ls = 0, glow = 0 } = {}) {
+  g.save(); g.font = font(size, weight, fam, it); g.letterSpacing = ls + 'px'; g.textAlign = align; g.globalAlpha = a; g.fillStyle = col; if (glow) { g.shadowColor = col; g.shadowBlur = glow; } g.fillText(s, px, py); g.restore(); }
+const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+const mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d', { willReadFrequently: true }); return c; };
+let MARK, WORD, ICON, DESK, CHAIR;
+function mark(g, cx, cy, w, col = C.ink, { glow = 0, glowCol = 'rgba(111,216,200,.4)', a = 1 } = {}) {
+  const sc = w / 1000; g.save(); g.globalAlpha = a; g.translate(cx - 500 * sc, cy - 187.8 * sc); g.scale(sc, sc); g.fillStyle = col; if (glow) { g.shadowColor = glowCol; g.shadowBlur = glow / sc; } g.fill(MARK, 'evenodd'); g.restore(); }
+function grain(g, a = .05, dark = false) { const c = document.createElement('canvas'); c.width = 540; c.height = 960; const q = c.getContext('2d'), d = q.createImageData(540, 960); for (let i = 0; i < d.data.length; i += 4) { const v = hash(i * .37 + (dark ? 7 : 0)) * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; } q.putImageData(d, 0, 0); g.save(); g.globalAlpha = a; g.globalCompositeOperation = 'overlay'; g.drawImage(c, 0, 0, W, H); g.restore(); }
+function lin(g, x0, y0, x1, y1, col = 'rgba(0,0,0,.35)', w = 1.5) { g.save(); g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.restore(); }
+function vgrad(g, stops) { const gr = g.createLinearGradient(0, 0, 0, H); stops.forEach(([o, c]) => gr.addColorStop(o, c)); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+
+/* ---------- shaders (rendered once each into a canvas) ---------- */
+const PRE = `precision highp float; uniform vec2 R;
+float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+1.),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<7;i++){s+=a*noise(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}
+float rid(vec2 p){float s=0.,a=.5;for(int i=0;i<8;i++){float n=1.-abs(noise(p)*2.-1.);s+=a*n*n;p=mat2(1.6,1.2,-1.2,1.6)*p*1.05+1.7;a*=.5;}return s;}
+float gr(){return h21(gl_FragCoord.xy*.731+.17)-.5;}
+`;
+const SHC = new Map();
+/* renders one shader into a software canvas, on a fresh WebGL context each time; retries if the GPU drops the context */
+async function bake(src) {
+  for (let tries = 0; tries < 5; tries++) {
+    const glc = document.createElement('canvas'); glc.width = W; glc.height = H;
+    const gl = glc.getContext('webgl', { preserveDrawingBuffer: true, antialias: false });
+    try {
+      if (!gl || gl.isContextLost()) throw new Error('no context');
+      const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error('shader: ' + gl.getShaderInfoLog(o)); return o; };
+      const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}')); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, PRE + src)); gl.linkProgram(pr); gl.useProgram(pr);
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gl.uniform2f(gl.getUniformLocation(pr, 'R'), W, H); gl.viewport(0, 0, W, H); gl.enable(gl.SCISSOR_TEST);
+      for (let y = 0; y < H; y += 120) { gl.scissor(0, y, W, 120); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.finish(); await new Promise(r => setTimeout(r, 0)); }
+      if (gl.isContextLost()) throw new Error('lost while drawing');
+      const c = mk(); c.getContext('2d').drawImage(glc, 0, 0);
+      const ext = gl.getExtension('WEBGL_lose_context'); if (ext) ext.loseContext();
+      const d = c.getContext('2d').getImageData(0, 0, W, H).data; let mx = 0, mn = 255; for (let k = 0; k < d.length; k += 4 * 991) { mx = Math.max(mx, d[k]); mn = Math.min(mn, d[k]); }
+      if (mx - mn < 6) throw new Error('blank');
+      return c;
+    } catch (e) { console.warn('bake retry', tries, e.message); await new Promise(r => setTimeout(r, 400)); }
+  }
+  throw new Error('shader failed after 5 tries');
+}
+function shade(src) { if (!SHC.has(src)) throw new Error('shader not baked'); return SHC.get(src); }
+/* p is the top-down uv (0..1), q keeps the aspect (x scaled by W/H) */
+const SH = {
+  mountain: `void main(){vec2 p=vec2(gl_FragCoord.x/R.x,1.-gl_FragCoord.y/R.y);
+    float pk=.43, ry=.33+abs(p.x-pk)*.62+.05*(fbm(vec2(p.x*6.,1.3))-.5)+.018*(noise(vec2(p.x*38.,4.))-.5);
+    vec3 sky=vec3(mix(.86,.97,p.y/ry));
+    vec2 q=p*vec2(5.5,3.2); float e=.0025;
+    float H0=rid(q), hx=rid(q+vec2(e*5.5,0.)), hy=rid(q+vec2(0.,e*3.2));
+    vec3 n=normalize(vec3(H0-hx,H0-hy,e*7.)); vec3 l=normalize(vec3(-.75,-.35,.55));
+    float dif=clamp(dot(n,l),0.,1.); float side=smoothstep(.06,-.10,(p.x-pk)-(p.y-ry)*.35);
+    float snow=smoothstep(.42,.62,H0*.9+side*.45-(p.y-ry)*1.05);
+    float rock=.06+.32*dif*(.35+.65*side); float sn=mix(.55,1.,dif*.6+side*.5);
+    float v=mix(rock,sn,snow); v*=mix(1.,.18,smoothstep(.68,1.,p.y));
+    float m=smoothstep(ry-.0015,ry+.0015,p.y);
+    vec3 col=mix(sky,vec3(v),m); col+=gr()*.06; gl_FragColor=vec4(col,1.);}`,
+  clouds: `void main(){vec2 p=vec2(gl_FragCoord.x/R.x,1.-gl_FragCoord.y/R.y); vec2 q=vec2(p.x*R.x/R.y,p.y);
+    float sky=mix(.18,.52,p.y);
+    vec2 w=vec2(fbm(q*3.+1.),fbm(q*3.+7.)); float c=fbm(q*vec2(3.,4.5)+w*1.3);
+    float c2=fbm((q+vec2(0.,-.012))*vec2(3.,4.5)+w*1.3);
+    float m=smoothstep(.44,.66,c+(p.y-.52)*1.25);
+    float lit=clamp(.55+(c-c2)*9.+(1.-p.y)*.25,0.,1.);
+    float v=mix(sky,mix(.42,1.,lit),m); v+=gr()*.06; gl_FragColor=vec4(vec3(v),1.);}`,
+  smoke: `void main(){vec2 p=vec2(gl_FragCoord.x/R.x,1.-gl_FragCoord.y/R.y); vec2 q=(p-vec2(.5,.5))*vec2(R.x/R.y,1.);
+    vec2 w=vec2(fbm(q*3.2+2.),fbm(q*3.2+9.)); float d=fbm(q*4.5+w*2.4);
+    float d2=fbm((q+vec2(.006,.009))*4.5+w*2.4);
+    float sh=1.-smoothstep(.05,.42,length(q*vec2(1.55,.82)+vec2(0.,.03*sin(q.y*9.))));
+    float dens=smoothstep(.42,.70,d*.95+sh*.55-.18);
+    float lit=clamp(.55+(d-d2)*10.,0.,1.);
+    float v=dens*mix(.28,1.,lit); v+=gr()*.05; gl_FragColor=vec4(vec3(v),1.);}`,
+  silk: `void main(){vec2 p=vec2(gl_FragCoord.x/R.x,1.-gl_FragCoord.y/R.y);
+    float f=p.x*1.15-p.y*.9+.22*sin(p.y*2.7+p.x*1.6)+.08*sin(p.y*6.3-p.x*2.4);
+    float b=.5+.5*sin(f*4.6+.6); float s=pow(b,5.)*.9+pow(.5+.5*sin(f*9.2+1.),8.)*.25;
+    float v=mix(.96,.12,clamp(s,0.,1.)); v*=.92+.08*(1.-p.y); v+=gr()*.09; gl_FragColor=vec4(vec3(v),1.);}`,
+  ribbon: `float sdR(vec3 p){float a=p.y*2.4;float c=cos(a),s=sin(a);vec2 xz=mat2(c,-s,s,c)*p.xz;
+      float r=.62+.22*sin(p.y*1.4+.4); float d=max(abs(xz.y)-.014,abs(xz.x-r*.55)-r*.46); return max(d,abs(p.y)-1.32)*.45;}
+    vec3 nor(vec3 p){vec2 e=vec2(.0015,0.);return normalize(vec3(sdR(p+e.xyy)-sdR(p-e.xyy),sdR(p+e.yxy)-sdR(p-e.yxy),sdR(p+e.yyx)-sdR(p-e.yyx)));}
+    void main(){vec2 u=(gl_FragCoord.xy-.5*R)/R.y; vec3 ro=vec3(0.,0.,4.4), rd=normalize(vec3(u*1.05,-1.6));
+      float t=0.; bool hit=false; for(int i=0;i<220;i++){float d=sdR(ro+rd*t); if(d<.0006){hit=true;break;} t+=d; if(t>9.)break;}
+      float bg=.03+.05*(1.-length(u)); vec3 col=vec3(bg);
+      if(hit){vec3 p=ro+rd*t; vec3 n=nor(p); if(dot(n,rd)>0.)n=-n; vec3 l=normalize(vec3(-.6,.7,.5));
+        float dif=.5+.5*dot(n,l); float rim=pow(1.-abs(dot(n,-rd)),3.); float sp=pow(max(dot(reflect(rd,n),l),0.),40.);
+        col=vec3(.06+.78*dif*dif+.35*rim+.6*sp);}
+      col+=gr()*.05; gl_FragColor=vec4(col,1.);}`,
+  fog: `void main(){vec2 p=vec2(gl_FragCoord.x/R.x,1.-gl_FragCoord.y/R.y);
+    float v=mix(.80,.93,smoothstep(.0,.7,p.y)); v=mix(v,.55,smoothstep(.80,1.,p.y)); v+=(fbm(p*vec2(3.,9.))-.5)*.06; v+=gr()*.07; gl_FragColor=vec4(vec3(v),1.);}`,
+  sea: `void main(){vec2 p=vec2(gl_FragCoord.x/R.x,1.-gl_FragCoord.y/R.y); float hz=.55;
+    float v=p.y<hz? mix(.62,.80,p.y/hz) : mix(.74,.42,(p.y-hz)/(1.-hz)); v+=(fbm(vec2(p.x*2.,p.y*30.))-.5)*.03*step(hz,p.y);
+    v-=.06*exp(-pow((p.y-hz)*40.,2.)); v+=gr()*.07; gl_FragColor=vec4(vec3(v),1.);}`,
+  field: `void main(){vec2 p=vec2(gl_FragCoord.x/R.x,1.-gl_FragCoord.y/R.y);
+    vec2 w=vec2(fbm(p*1.6+3.),fbm(p*1.6+8.)); float f=fbm(p*1.3+w*1.5);
+    vec3 col=mix(vec3(.012,.025,.05),vec3(.05,.16,.30),smoothstep(.35,.85,f)); col=mix(col,vec3(.12,.42,.44),smoothstep(.62,.95,f)*.55);
+    col*=1.-.55*length(p-.5); col+=gr()*.035; gl_FragColor=vec4(col,1.);}`
+};
+
+/* ---------- scenes: each draws one background into its own canvas and says how the mark sits on it ---------- */
+const S = {};
+const beamBg = (g, k = 1) => { g.fillStyle = C.blk; g.fillRect(0, 0, W, H);
+  let gr = g.createRadialGradient(CX, CY + 40, 0, CX, CY + 40, 900); gr.addColorStop(0, `rgba(255,255,255,${.16 * k})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  g.save(); g.globalCompositeOperation = 'lighter'; const by = CY + 110;
+  gr = g.createLinearGradient(0, by, 0, H); gr.addColorStop(0, `rgba(255,255,255,${.0})`); gr.addColorStop(.08, `rgba(255,255,255,${.75 * k})`); gr.addColorStop(1, `rgba(255,255,255,${.95 * k})`);
+  g.fillStyle = gr; g.beginPath(); g.moveTo(CX - 6, by); g.lineTo(CX + 6, by); g.lineTo(CX + 150, H); g.lineTo(CX - 150, H); g.closePath(); g.filter = 'blur(26px)'; g.fill(); g.filter = 'blur(4px)'; g.globalAlpha = .9;
+  g.beginPath(); g.moveTo(CX - 1.5, by + 30); g.lineTo(CX + 1.5, by + 30); g.lineTo(CX + 26, H); g.lineTo(CX - 26, H); g.fill(); g.restore();
+  for (const [dx, dy] of [[-150, -110], [150, -110], [-150, 110], [150, 110]]) { g.save(); g.fillStyle = `rgba(255,255,255,${.9 * k})`; g.shadowColor = '#fff'; g.shadowBlur = 12; g.beginPath(); g.arc(CX + dx, CY + dy, 4, 0, 7); g.fill(); g.restore(); }
+  /* faint diamond lines like a lens flare */
+  g.save(); g.globalAlpha = .12 * k; g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(0, CY - 700); g.lineTo(CX, CY - 260); g.lineTo(W, CY - 700); g.moveTo(0, CY - 380); g.lineTo(CX, CY + 60); g.lineTo(W, CY - 380); g.stroke(); g.restore(); };
+const B = {
+  beam: g => { beamBg(g); grain(g, .05); return 'w'; },
+  vesica: g => { vgrad(g, [[0, '#dcdedb'], [1, '#c9ccc8']]); grain(g, .10);
+    g.save(); g.strokeStyle = 'rgba(20,24,26,.55)'; g.lineWidth = 2; for (const ox of [-250, 250]) { g.beginPath(); g.arc(CX + ox, CY, 640, 0, 7); g.stroke(); }
+    g.beginPath(); g.arc(CX, CY - 250 * 2.3, 0, 0, 7); g.stroke(); g.restore(); lin(g, CX, 0, CX, H, 'rgba(20,24,26,.12)', 1.5); return 'b'; },
+  mountain: g => { g.drawImage(shade(SH.mountain), 0, 0);
+    const gc = 'rgba(255,255,255,.45)'; lin(g, 0, CY - 120, W, CY - 120, gc); lin(g, 0, CY + 120, W, CY + 120, gc); lin(g, CX - 160, 0, CX - 160, H, gc); lin(g, CX + 160, 0, CX + 160, H, gc);
+    for (const [px, py] of [[CX - 160, CY - 120], [CX + 160, CY - 120], [CX - 160, CY + 120], [CX + 160, CY + 120]]) { g.fillStyle = '#fff'; g.fillRect(px - 5, py - 5, 10, 10); }
+    for (const [px, py, s] of [[CX - 330, 560, 'Form follows'], [CX + 190, 560, 'Form follows'], [CX - 120, 430, 'Meaning first'], [CX + 200, 760, 'One line'], [CX - 360, 760, 'One line']]) { txt(g, s, px, py, { size: 19, col: '#1a1d1f', a: .7 }); txt(g, 'function.', px, py + 24, { size: 19, col: '#1a1d1f', a: .7 }); }
+    return 'w'; },
+  post: g => { vgrad(g, [[0, '#2a2c2d'], [.25, '#9a9d9c'], [.7, '#d5d8d6'], [1, '#e9ebea']]);
+    g.save(); g.fillStyle = '#0b0c0d'; g.beginPath(); g.roundRect(CX - 250, 520, 500, 18, 3); g.fill(); g.restore();
+    const gr = g.createLinearGradient(0, 538, 0, 1300); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(CX - 250, 538); g.lineTo(CX + 250, 538); g.lineTo(CX + 330, 1500); g.lineTo(CX - 330, 1500); g.fill();
+    g.save(); g.strokeStyle = 'rgba(20,22,24,.55)'; g.lineWidth = 2; g.beginPath(); g.roundRect(CX - 210, 720, 420, 560, 10); g.stroke(); lin(g, CX - 210, 768, CX + 210, 768, 'rgba(20,22,24,.4)'); lin(g, CX - 210, 1228, CX + 210, 1228, 'rgba(20,22,24,.4)');
+    g.beginPath(); g.arc(CX - 180, 1252, 8, 0, 7); g.stroke(); g.beginPath(); g.arc(CX - 150, 1252, 8, 0, 7); g.stroke(); g.strokeRect(CX + 170, 1244, 14, 16); g.restore();
+    txt(g, 'studio.alven', CX - 190, 752, { size: 17, col: '#16181a', a: .7 }); grain(g, .08); return 'b'; },
+  silk: g => { g.drawImage(shade(SH.silk), 0, 0); txt(g, 'Helping brands connect,', CX - 330, CY - 40, { size: 18, col: '#111', a: .65 }); txt(g, 'converse, and be seen.', CX - 330, CY - 16, { size: 18, col: '#111', a: .65 }); return 'b'; },
+  browser: g => { vgrad(g, [[0, '#0c0d0e'], [1, '#1b1d1f']]);
+    g.save(); g.translate(120, 760); g.fillStyle = '#e9ebea'; g.beginPath(); g.roundRect(0, 0, 1400, 560, 46); g.fill();
+    g.fillStyle = '#f7f8f7'; g.beginPath(); g.roundRect(150, 26, 1300, 120, 34); g.fill(); g.strokeStyle = 'rgba(0,0,0,.12)'; g.lineWidth = 2; g.stroke();
+    g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 4; g.beginPath(); g.roundRect(30, 40, 92, 92, 24); g.stroke(); g.beginPath(); g.moveTo(58, 78); g.lineTo(76, 96); g.lineTo(94, 78); g.stroke();
+    mark(g, 250, 86, 120, '#0d0f10'); txt(g, 'ajgroups.co/alven', 340, 106, { size: 54, fam: 'Inter', weight: 400, col: '#0d0f10' });
+    g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.5)'; const ay = 290;
+    g.beginPath(); g.moveTo(130, ay); g.lineTo(60, ay); g.moveTo(85, ay - 25); g.lineTo(60, ay); g.lineTo(85, ay + 25); g.stroke();
+    g.beginPath(); g.moveTo(200, ay); g.lineTo(270, ay); g.moveTo(245, ay - 25); g.lineTo(270, ay); g.lineTo(245, ay + 25); g.stroke();
+    g.beginPath(); g.arc(380, ay, 32, -2.4, 2.6); g.stroke(); g.beginPath(); g.roundRect(480, ay - 60, 900, 120, 60); g.stroke(); g.restore(); grain(g, .05); return null; },
+  glass: g => { vgrad(g, [[0, '#d9dbda'], [.55, '#8d908f'], [1, '#2b2d2e']]);
+    g.save(); g.translate(CX, CY); g.rotate(-.06); const w = 300, h = 420;
+    g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 60; g.shadowOffsetY = 30; g.fillStyle = 'rgba(240,244,243,.22)'; g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, 28); g.fill(); g.shadowColor = 'transparent';
+    const gr = g.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(.4, 'rgba(255,255,255,.06)'); gr.addColorStop(1, 'rgba(255,255,255,.25)'); g.strokeStyle = gr; g.lineWidth = 3; g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.moveTo(-w / 2 + 20, -h / 2); g.lineTo(-w / 2 + 120, -h / 2); g.lineTo(-w / 2 + 20, h / 2 - 60); g.closePath(); g.fill(); g.restore(); grain(g, .07); return 'b'; },
+  dock: g => { vgrad(g, [[0, '#cfd2d1'], [1, '#e7e9e8']]);
+    g.save(); g.translate(250, 520); g.fillStyle = '#0a0b0c'; g.beginPath(); g.roundRect(0, 0, 1100, 900, 120); g.fill(); g.strokeStyle = '#3a3c3e'; g.lineWidth = 10; g.stroke();
+    g.fillStyle = 'rgba(120,124,126,.55)'; g.beginPath(); g.roundRect(70, 300, 900, 300, 80); g.fill();
+    const icon = (ix, f) => { g.save(); g.beginPath(); g.roundRect(ix, 340, 220, 220, 56); g.clip(); f(); g.restore(); };
+    icon(110, () => { g.drawImage(ICON, 110, 340, 220, 220); });
+    icon(370, () => { const q = g.createLinearGradient(370, 340, 590, 560); q.addColorStop(0, '#6c6f71'); q.addColorStop(1, '#1d1f20'); g.fillStyle = q; g.fillRect(370, 340, 220, 220); g.fillStyle = 'rgba(255,255,255,.28)'; g.beginPath(); g.roundRect(430, 400, 100, 100, 30); g.fill(); });
+    icon(630, () => { g.fillStyle = '#f2f3f2'; g.fillRect(630, 340, 220, 220); g.strokeStyle = '#111'; g.lineWidth = 10; g.beginPath(); g.arc(740, 450, 56, 0, 7); g.stroke(); g.fillStyle = '#111'; g.beginPath(); g.arc(740, 450, 22, 0, 7); g.fill(); });
+    g.restore(); grain(g, .05); return null; },
+  desk: g => { g.save(); g.filter = 'contrast(1.55) brightness(.82)'; g.drawImage(DESK, 0, 0, W, H); g.restore();
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, 'rgba(0,0,0,.35)'); gr.addColorStop(.5, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    lin(g, 0, CY, W, CY, 'rgba(255,255,255,.35)'); for (const [px, py] of [[120, 700], [760, 640], [680, 1280], [140, 1350]]) { txt(g, 'Visual attract,', px, py, { size: 18, a: .75 }); txt(g, 'verbal engage.', px, py + 22, { size: 18, a: .75 }); }
+    grain(g, .07); return 'w'; },
+  chair: g => { g.save(); g.filter = 'contrast(1.35) brightness(1.05)'; g.drawImage(CHAIR, 0, 0, W, H); g.restore(); lin(g, 0, CY, W, CY, 'rgba(0,0,0,.25)'); grain(g, .07); return 'w'; },
+  app: g => { vgrad(g, [[0, '#1c1e1f'], [1, '#3b3e3f']]);
+    g.save(); g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 70; g.shadowOffsetY = 26; const s = 300; g.beginPath(); g.roundRect(CX - s / 2, CY - s / 2, s, s, 74);
+    const q = g.createLinearGradient(0, CY - s / 2, 0, CY + s / 2); q.addColorStop(0, '#5d6062'); q.addColorStop(1, '#232526'); g.fillStyle = q; g.fill(); g.shadowColor = 'transparent'; g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 2.5; g.stroke(); g.restore();
+    const chip = (s, px, py, dark) => { g.save(); g.font = font(22, 400, 'Inter'); const w = g.measureText(s).width + 40; g.beginPath(); g.roundRect(px, py, w, 46, 23); g.fillStyle = dark ? '#0b0c0d' : 'rgba(255,255,255,.08)'; g.fill(); g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = 1.5; g.stroke(); g.restore(); txt(g, s, px + 20, py + 31, { size: 22, fam: 'Inter' }); };
+    chip('New brief', 170, 560); chip('Logo approved', CX + 90, CY - 196, true); chip('Shoot booked', 130, 1250); chip('Post live', 700, 1380); grain(g, .05); return 'w'; },
+  tree: g => { g.drawImage(shade(SH.fog), 0, 0);
+    const br = (px, py, a, len, w, d) => { if (d === 0 || len < 4) return; const ex = px + Math.cos(a) * len, ey = py + Math.sin(a) * len; g.lineWidth = w; g.beginPath(); g.moveTo(px, py); g.lineTo(ex, ey); g.stroke();
+      const n = d > 6 ? 2 : 3; for (let i = 0; i < n; i++) { const s = hash(px * .13 + py * .7 + i * 3.1 + d); br(ex, ey, a + (s - .5) * 1.1 + (i - (n - 1) / 2) * .55, len * (.68 + s * .16), w * .66, d - 1); } };
+    { const tc = document.createElement('canvas'); tc.width = W; tc.height = H; const tg = tc.getContext('2d'); const og = g; g = tg; g.strokeStyle = 'rgba(30,32,33,.95)'; g.lineCap = 'round'; br(CX, 1700, -Math.PI / 2, 140, 20, 10); g = og; g.save(); g.filter = 'blur(.6px)'; g.drawImage(tc, 0, 0); g.restore(); tc.width = 0; }
+    g.save(); g.fillStyle = 'rgba(205,208,207,.35)'; g.filter = 'blur(30px)'; g.fillRect(0, 1450, W, 300); g.restore();
+    g.fillStyle = '#4a4d4c'; g.fillRect(0, 1712, W, H - 1712); g.save(); g.filter = 'blur(18px)'; g.fillStyle = 'rgba(160,163,162,.8)'; g.fillRect(0, 1660, W, 90); g.restore(); grain(g, .08); return 'b'; },
+  ribbon: g => { g.drawImage(shade(SH.ribbon), 0, 0); return 'w'; },
+  smoke: g => { g.drawImage(shade(SH.smoke), 0, 0);
+    g.save(); g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 1.5; const s = 130; for (const [i, j] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) g.strokeRect(CX + i * s, CY + j * s, s, s); g.beginPath(); g.moveTo(CX - s, CY - s); g.lineTo(CX + s, CY + s); g.moveTo(CX + s, CY - s); g.lineTo(CX - s, CY + s); g.stroke(); g.restore(); return 'w'; },
+  pillar: g => { g.drawImage(shade(SH.sea), 0, 0); const hz = H * .55;
+    const rock = (dir) => { g.beginPath(); const top = hz - 520, bw = 110; g.moveTo(CX - bw, hz); for (let i = 0; i <= 24; i++) { const f = i / 24, yy = hz - f * 520, w = bw * (1 - f * .55) * (1 + (hash(i * 3.7) - .5) * .25); g.lineTo(CX - w + (hash(i) - .5) * 14, hz + (yy - hz) * dir); }
+      for (let i = 24; i >= 0; i--) { const f = i / 24, yy = hz - f * 520, w = bw * (1 - f * .6) * (1 + (hash(i * 5.1) - .5) * .25); g.lineTo(CX + w + (hash(i + 9) - .5) * 14, hz + (yy - hz) * dir); } g.closePath(); };
+    g.save(); g.fillStyle = '#141617'; rock(1); g.fill(); g.restore();
+    g.save(); g.globalAlpha = .45; g.filter = 'blur(10px)'; g.fillStyle = '#2a2d2e'; rock(-.8); g.fill(); g.restore(); grain(g, .07); return 'w'; },
+  clouds: g => { g.drawImage(shade(SH.clouds), 0, 0); for (const [px, py] of [[CX + 90, 520], [CX - 300, 700], [CX + 170, 760]]) { txt(g, 'Rise above', px, py, { size: 18, a: .8 }); txt(g, 'the noise.', px, py + 22, { size: 18, a: .8 }); } return 'w'; },
+  orb: g => { g.drawImage(shade(SH.field), 0, 0); const r = 300;
+    let q = g.createRadialGradient(CX - r * .3, CY - r * .35, r * .05, CX, CY, r * 1.05); q.addColorStop(0, '#5a4c86'); q.addColorStop(.45, '#1d1940'); q.addColorStop(1, '#070611'); g.fillStyle = q; g.beginPath(); g.arc(CX, CY, r, 0, 7); g.fill();
+    q = g.createRadialGradient(CX + r * .35, CY + r * .5, 0, CX + r * .35, CY + r * .5, r * .9); q.addColorStop(0, 'rgba(111,216,200,.55)'); q.addColorStop(1, 'rgba(111,216,200,0)'); g.fillStyle = q; g.fill(); g.strokeStyle = 'rgba(255,255,255,.3)'; g.lineWidth = 3; g.stroke();
+    g.save(); g.translate(CX - r * .36, CY - r * .42); g.rotate(-.6); g.scale(1, .6); q = g.createRadialGradient(0, 0, 0, 0, 0, r * .3); q.addColorStop(0, 'rgba(255,245,252,.9)'); q.addColorStop(1, 'rgba(255,200,230,0)'); g.fillStyle = q; g.beginPath(); g.arc(0, 0, r * .3, 0, 7); g.fill(); g.restore(); return 'w'; },
+  field: g => { g.drawImage(shade(SH.field), 0, 0); txt(g, 'Ideas that get seen.', CX, CY + 190, { size: 34, fam: 'Instrument Serif', it: true, col: C.teal, align: 'center', glow: 14 }); return 'w'; },
+  dots: g => { g.fillStyle = '#050708'; g.fillRect(0, 0, W, H); const st = 36;
+    for (let j = st / 2; j < H; j += st) for (let i = st / 2; i < W; i += st) { const d = Math.hypot(i - CX, (j - CY) * .8), a = .07 + .85 * Math.exp(-d * d / 90000); g.fillStyle = d < 260 && hash(i * 3 + j) < .05 ? `rgba(111,216,200,${a})` : `rgba(240,244,243,${a})`; g.beginPath(); g.arc(i, j, 3.2, 0, 7); g.fill(); }
+    g.fillStyle = '#050708'; g.beginPath(); g.roundRect(CX - 150, CY - 70, 300, 140, 30); g.fill(); return 'w'; },
+  paper: g => { vgrad(g, [[0, '#eeeeea'], [1, '#d9d9d3']]); grain(g, .12);
+    /* the mark pressed into paper: inner shadow top-left, light edge bottom-right */
+    const sc = LOGO_W * 1.5 / 1000, ox = CX - 500 * sc, oy = CY - 187.8 * sc;
+    g.save(); g.translate(ox, oy); g.scale(sc, sc); g.fillStyle = '#d2d2cb'; g.fill(MARK, 'evenodd'); g.clip(MARK, 'evenodd');
+    g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 14 / sc; g.shadowOffsetX = 6 / sc; g.shadowOffsetY = 7 / sc; g.lineWidth = 30 / sc; g.strokeStyle = '#000'; g.stroke(MARK);
+    g.shadowColor = 'rgba(255,255,255,.9)'; g.shadowOffsetX = -5 / sc; g.shadowOffsetY = -5 / sc; g.stroke(MARK); g.restore(); return null; },
+  eclipse: g => { g.fillStyle = '#020303'; g.fillRect(0, 0, W, H); const r = 330;
+    g.save(); g.globalCompositeOperation = 'lighter'; for (const [b, a] of [[90, .35], [30, .6], [6, .9]]) { g.filter = `blur(${b}px)`; g.strokeStyle = `rgba(235,245,243,${a})`; g.lineWidth = b < 10 ? 3 : 22; g.beginPath(); g.arc(CX, CY, r, 0, 7); g.stroke(); } g.restore();
+    g.fillStyle = '#020303'; g.beginPath(); g.arc(CX, CY, r - 3, 0, 7); g.fill(); grain(g, .05); return 'w'; },
+  labels: g => { g.drawImage(shade(SH.fog), 0, 0); const L = ['Branding', 'Social media', 'Digital marketing', 'Content', 'Product shoots', 'Videography'];
+    L.forEach((s, i) => { const a = i / L.length * Math.PI * 2 - Math.PI / 2, rx = 300, ry = 380; txt(g, s, CX + Math.cos(a) * rx, CY + Math.sin(a) * ry, { size: 22, col: '#1a1c1d', a: .75, align: 'center' }); }); grain(g, .06); return 'b'; },
+  card: g => { vgrad(g, [[0, '#101112'], [1, '#232526']]); grain(g, .1);
+    g.save(); g.translate(CX, CY); g.rotate(-.12); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 50; g.shadowOffsetY = 26; g.fillStyle = '#ecedea'; g.beginPath(); g.roundRect(-300, -175, 600, 350, 14); g.fill(); g.shadowColor = 'transparent';
+    txt(g, 'ALVEN STUDIO', -260, 140, { size: 16, col: '#222', a: .7, ls: 6 }); txt(g, 'studio.alven', 260, 140, { size: 16, col: '#222', a: .7, align: 'right' }); mark(g, 0, -10, LOGO_W, '#0b0c0d'); g.restore(); return null; }
+};
+
+/* ---------- the cut list (song seconds), every cut on the song's 8th-note grid ---------- */
+const E = k => .1 + k * .3895;          /* 8th notes of POWER (77 bpm), measured from the song */
+const CUTS = [];
+const A = ['beam', 'vesica', 'mountain', 'post', 'silk', 'browser', 'glass', 'dock', 'desk', 'app', 'tree', 'ribbon', 'smoke', 'pillar', 'clouds', 'orb', 'dots'];
+A.forEach((s, i) => CUTS.push([E(72 + i), s]));
+CUTS.push([E(89), 'DROP']);                                   /* the song drops out: the mark holds under a rising beam */
+const Bq = ['vesica~', 'ribbon~', 'paper', 'field', 'mountain~', 'eclipse', 'labels', 'card'];   /* re-entry: 16th notes, ~ = inverted */
+Bq.forEach((s, i) => CUTS.push([E(96) + i * .19475, s]));
+const Cq = ['chair', 'silk~', 'smoke~', 'clouds', 'app', 'tree~', 'orb'];
+Cq.forEach((s, i) => CUTS.push([E(100 + i), s]));
+CUTS.push([E(107), 'END']);
+/* the loop cut: 8 beats from the re-entry hit, 16th-note cuts on the first and last two beats, 8ths between, light and dark alternating */
+const L16a = ['beam', 'vesica', 'smoke', 'silk', 'eclipse', 'paper', 'orb', 'tree'], L8 = ['mountain', 'dock', 'ribbon', 'post', 'desk', 'glass', 'clouds', 'labels'], L16b = ['browser', 'pillar', 'dots', 'ribbon~', 'field', 'smoke~', 'card', 'chair'];
+if (LOOP) { CUTS.length = 0; const s0 = E(96), q = .19475;
+  L16a.forEach((s, i) => CUTS.push([s0 + i * q, s])); L8.forEach((s, i) => CUTS.push([s0 + 8 * q + i * 2 * q, s])); L16b.forEach((s, i) => CUTS.push([s0 + 24 * q + i * q, s])); }
+const SONG_END = LOOP ? E(96) + 32 * .19475 : E(113), DUR = SONG_END - T0;
+
+/* ---------- render ---------- */
+const BG = {}, LOGO = {};
+function drawMark(col, t, tc) {
+  if (!col) return; const dark = col === 'w';
+  mark(x, CX, CY, LOGO_W, dark ? C.ink : '#0b0c0d', dark ? { glow: 22, glowCol: 'rgba(255,255,255,.25)' } : {});
+}
+function render(ft) {
+  const t = ft + T0; let i = 0; while (i < CUTS.length - 1 && t >= CUTS[i + 1][0]) i++;
+  const [t0, s] = CUTS[i], t1 = i < CUTS.length - 1 ? CUTS[i + 1][0] : SONG_END, k = seg(t, t0, t1);
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.filter = 'none';
+  if (s === 'DROP') return drop(t, t0, t1);
+  if (s === 'END') return end(t, t0, t1);
+  /* each background drifts in a little (scale 1.04 to 1.0) over its short life; the mark stays still */
+  const z = 1.04 - .04 * o3(k); x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  x.save(); x.translate(CX, CY); x.scale(z, z); x.translate(-CX, -CY); if (s.endsWith('~')) x.filter = 'invert(1)'; x.drawImage(BG[s.replace('~', '')], 0, 0); x.restore();
+  if (LOOP) { const d = t - t0, b = 1 + .07 * Math.exp(-d * 28); x.save(); x.translate(CX, CY); x.scale(b, b); x.translate(-CX, -CY); drawMark(LOGO[s], t, k); x.restore();
+    const bt = (t - T0) / .779, f = Math.min(bt % 4, 99) * .779; const fl = .55 * Math.exp(-f * 30); if (fl > .01) { x.fillStyle = `rgba(255,255,255,${fl})`; x.fillRect(0, 0, W, H); } }
+  else drawMark(LOGO[s], t, k);
+}
+function drop(t, t0, t1) {
+  const k = seg(t, t0, t1); x.fillStyle = C.blk; x.fillRect(0, 0, W, H);
+  x.save(); x.globalAlpha = .25 + .75 * o3(k); x.drawImage(BG.beamFull, 0, 0); x.restore();
+  const a1 = seg(t, 35.934, 36.2), a2 = seg(t, 36.323, 36.6), out = 1 - seg(t, 37.25, 37.49);
+  txt(x, 'Ideas that', CX, CY - 330, { size: 64, fam: 'Inter', weight: 300, align: 'center', a: a1 * out, ls: -1 });
+  txt(x, 'get seen.', CX, CY - 245, { size: 76, fam: 'Instrument Serif', it: true, col: C.teal, align: 'center', a: a2 * out, glow: 16 });
+  mark(x, CX, CY, LOGO_W, C.ink, { glow: 22 + 30 * k, glowCol: 'rgba(255,255,255,.3)' });
+}
+function end(t, t0, t1) {
+  const a = o3(seg(t, t0, t0 + .5)) * (1 - seg(t, t1 - .45, t1 - .08));
+  x.fillStyle = C.blk; x.fillRect(0, 0, W, H); x.save(); x.globalAlpha = 1 - .85 * a; x.drawImage(BG.beamFull, 0, 0); x.restore();
+  x.save(); x.globalAlpha = a; const ww = 380, wh = ww * WORD.height / WORD.width; x.drawImage(WORD, CX - ww / 2, CY + 150 - wh / 2, ww, wh); x.restore();
+  txt(x, 'Ideas that get seen.', CX, CY - 150, { size: 40, fam: 'Instrument Serif', it: true, col: C.teal, align: 'center', a, glow: 14 });
+  txt(x, '@studio.alven', CX, CY + 260, { size: 26, a: a * .75, align: 'center', ls: 3 });
+  mark(x, CX, CY, LOGO_W, C.ink, { glow: 22, glowCol: 'rgba(255,255,255,.25)' });
+}
+
+(async () => {
+  await Promise.all(['300 40px Inter', '400 40px Inter', 'italic 400 40px "Instrument Serif"', '400 40px "DM Mono"'].map(f => document.fonts.load(f)));
+  const svg = await (await fetch('../img/mark.svg')).text(); MARK = new Path2D(svg.match(/ d="([^"]+)"/)[1]);
+  [WORD, ICON, DESK, CHAIR] = await Promise.all([load('../img/wordmark.png'), load('../../../assets/alven/icon-512.png'), load('img/desk.png'), load('img/chair.png')]);
+  const blank = c => { const d = c.getContext('2d').getImageData(0, 0, W, H).data; let mx = 0, mn = 255; for (let i = 0; i < d.length; i += 4 * 997) { mx = Math.max(mx, d[i]); mn = Math.min(mn, d[i]); } return mx - mn < 8; };
+  const keep = c => new Promise(ok => c.toBlob(b => { const im = new Image(); im.onload = async () => { await im.decode(); c.width = c.height = 0; ok(im); }; im.src = URL.createObjectURL(b); }, 'image/webp', .97));
+  for (const [k, src] of Object.entries(SH)) { const t1 = performance.now(); SHC.set(src, await bake(src)); if (Q.has('timing')) console.log('bake', k, (performance.now() - t1) | 0, 'ms'); }
+  const need = new Set([...A, ...Bq, ...Cq, ...L16a, ...L8, ...L16b]), tb = performance.now();
+  for (const s of need) {
+    const base = s.replace('~', ''), inv = s.endsWith('~');
+    if (!BG[base]) { const c = mk(), t1 = performance.now(); LOGO[base] = B[base](c.getContext('2d')); if (blank(c)) console.error('blank background: ' + base); BG[base] = await keep(c); if (Q.has('timing')) console.log(base, (performance.now() - t1) | 0, 'ms'); }
+    if (inv) LOGO[s] = LOGO[base] === 'w' ? 'b' : LOGO[base] === 'b' ? 'w' : null;
+  }
+  SHC.forEach(c => { c.width = c.height = 0; }); SHC.clear();
+  const bf = mk(); beamBg(bf.getContext('2d')); grain(bf.getContext('2d'), .05); BG.beamFull = await keep(bf);
+  window.__render = render; window.__dur = DUR; window.__built = true;
+  if (!Q.has('rec')) { const hold = Q.get('t'); if (hold !== null) render(+hold); else { const st = performance.now(); const loop = () => { render(((performance.now() - st) / 1000) % DUR); requestAnimationFrame(loop); }; loop(); } }
+})();
+</script>
+</body>
+</html>

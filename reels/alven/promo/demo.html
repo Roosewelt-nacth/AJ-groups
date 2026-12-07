@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>Alven Studio · landscape promo · demo shot (pan + carousel)</title>
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:'Inter';font-weight:200 600;src:url(../../../assets/fonts/inter-variable.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-weight:400;src:url(../teaser/fonts/DMMono-Regular.ttf) format('truetype')}
+html,body{margin:0;background:#000;overflow:hidden}
+#st{position:relative;width:1920px;height:1080px;transform-origin:0 0}
+canvas{display:block;width:1920px;height:1080px}
+#ui{position:fixed;left:8px;bottom:8px;font:12px system-ui;color:#9aa;z-index:9}#ui input{width:420px;vertical-align:middle}
+body.rec #ui{display:none}
+video{display:none}
+</style>
+</head>
+<body>
+<div id="st"><canvas id="cv" width="1920" height="1080"></canvas></div>
+<video id="vPan" src="f/pan-clean.mp4" muted playsinline preload="auto"></video>
+<video id="vMat" src="f/pan-matte.mp4" muted playsinline preload="auto"></video>
+<audio id="au" src="../song/roddy.mp3" preload="auto"></audio>
+<div id="ui"><button id="pp">play</button> <input id="sc" type="range" min="0" step=".01"> <span id="tt"></span></div>
+<script>
+/* Alven landscape promo, demo shot: the pan shot (IMG_8800, neutral grade) from song 0:11.83 to the drop at 0:24.66.
+   The person is cut out with the SAM 2 matte, so the six service cards (the kit's cards, in the website's gradients) pass behind and in front of his head.
+   The cards leave the monitor one per beat (0:14.43 to 0:16.92), orbit faster each bar, whip at full speed through the breath (0:22.65), and the drop flashes white.
+   The NIKE logos are painted out of the footage itself (pan-clean.mp4). Video time v = song time - 11.83. Song "Roddy Theme" (local only, never committed). */
+'use strict';
+const W = 1920, H = 1080, $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search.replace(/\?/g, '&')), REC = Q.has('rec');
+if (REC) document.body.classList.add('rec');
+const S0 = 11.83, v = s => s - S0;
+const T = { glow: v(12.35), burst: v(14.43), beat: .5226, orbit: v(16.92), breath: v(22.65), drop: v(24.66) }, DUR = T.drop + .9;
+const PAN_LEN = 9.9, panAt = t => Math.min(PAN_LEN - 1 / 30, t * PAN_LEN / T.drop);   /* the 9.9 s pan spans the whole build (0.77x) */
+const BURSTS = [14.43, 14.91, 15.36, 15.87, 16.39, 16.92].map(v);
+const cl = (a, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, a)), lerp = (a, b, t) => a + (b - a) * t, seg = (t, a, b) => cl((t - a) / (b - a));
+const E = { o3: q => 1 - (1 - q) ** 3, o5: q => 1 - (1 - q) ** 5, i3: q => q * q * q, io3: q => q < .5 ? 4 * q * q * q : 1 - (-2 * q + 2) ** 3 / 2 };
+const x = $('cv').getContext('2d');
+const font = (sz, w = 400, fam = 'Inter') => `${w} ${sz}px "${fam}"`;
+function txt(s, px, py, { size = 30, weight = 400, fam = 'Inter', col = '#eef6f3', a = 1, align = 'center', ls = 0 } = {}) {
+  if (a <= 0 || !s) return; x.save(); x.font = font(size, weight, fam); x.letterSpacing = ls + 'px'; x.textAlign = align; x.globalAlpha = a; x.fillStyle = col; x.fillText(s, px, py); x.restore(); }
+
+/* ---------- footage, seeked frame-exact ---------- */
+const V = { pan: $('vPan'), mat: $('vMat') }; if (Q.get('mat')) V.mat.src = Q.get('mat');
+const seek = (el, t) => new Promise(res => { t = Math.max(0, Math.min(el.duration - .02, t)); if (Math.abs(el.currentTime - t) < 1e-3 && el.readyState >= 2) return res(); const on = () => { el.removeEventListener('seeked', on); res(); }; el.addEventListener('seeked', on); el.currentTime = t; });
+
+/* the matte: where the head is, and an alpha mask for the cut-out */
+const mk = document.createElement('canvas'); mk.width = 480; mk.height = 270; const mx = mk.getContext('2d', { willReadFrequently: true });
+let HEAD = { x: 780, y: 450, top: 300 };
+function readMatte() {
+  mx.clearRect(0, 0, 480, 270); mx.drawImage(V.mat, 0, 0, 480, 270);
+  const d = mx.getImageData(0, 0, 480, 270), p = d.data;
+  let top = -1; for (let y = 0; y < 270 && top < 0; y++) { let n = 0; for (let i = 0; i < 480; i++) if (p[(y * 480 + i) * 4] > 128) n++; if (n > 4) top = y; }
+  if (top >= 0) { let sx = 0, sy = 0, n = 0; for (let y = top; y < Math.min(270, top + 34); y++) for (let i = 0; i < 480; i++) if (p[(y * 480 + i) * 4] > 128) { sx += i; sy += y; n++; }
+    if (n) { const k = { x: sx / n * 4, y: sy / n * 4 + 20, top: top * 4 }; HEAD = HEAD.init ? { x: lerp(HEAD.x, k.x, .5), y: lerp(HEAD.y, k.y, .5), top: k.top, init: 1 } : { ...k, init: 1 }; } }
+  /* soften the chair's blocky edges: grow, then feather */
+  for (let i = 0; i < p.length; i += 4) { const a = cl((p[i] - 30) / 160) * 255; p[i + 3] = a; p[i] = p[i + 1] = p[i + 2] = 255; }
+  mx.putImageData(d, 0, 0);
+}
+const pc = document.createElement('canvas'); pc.width = W; pc.height = H; const px = pc.getContext('2d');
+function person() {
+  px.globalCompositeOperation = 'source-over'; px.clearRect(0, 0, W, H); px.drawImage(V.pan, 0, 0, W, H);   /* clean footage: the person never takes the logo blur */
+  px.globalCompositeOperation = 'destination-in'; px.filter = 'blur(2px)'; px.drawImage(mk, 0, 0, W, H); px.filter = 'none'; px.globalCompositeOperation = 'source-over';
+  x.drawImage(pc, 0, 0);
+}
+/* the footage: the two NIKE logos were painted out of pan-clean.mp4 beforehand (only the logo strokes, nothing else) */
+let fi = 0;
+function drawPan(g) { g.drawImage(V.pan, 0, 0, W, H); }
+
+/* ---------- the six service cards (same as the kit and the website) ---------- */
+const CARDS = [
+  ['01', ['Brand', 'strategy'], ['Positioning', 'Voice', 'Visual direction'], '#ffb39a', ['#ff5a3c', .12, .92], ['#ffbf5e', .88, .68], ['#ff7fb0', .52, .04]],
+  ['02', ['Social', 'campaigns'], ['Content calendar', 'Community', 'Reports'], '#c9bbff', ['#6c4bff', .12, .88], ['#4fe3cf', .88, .62], ['#ffc6f0', .52, .04]],
+  ['03', ['Performance', 'ads'], ['Search and social', 'Testing', 'Optimisation'], '#b8ffe4', ['#10cf9c', .12, .9], ['#3fb0ff', .88, .64], ['#e6ff9a', .52, .04]],
+  ['04', ['Content', 'and video'], ['Shoots and reels', 'Editing', 'Motion'], '#bde4ff', ['#2f84ff', .12, .92], ['#9473ff', .88, .64], ['#6ff0ff', .52, .04]],
+  ['05', ['Brand identity', 'and packaging'], ['Logo and wordmark', 'Packaging', 'Print'], '#ffdf9e', ['#ff8e12', .12, .9], ['#ff4f66', .88, .64], ['#fff09a', .52, .04]],
+  ['06', ['Analytics', 'and reporting'], ['Dashboard', 'Monthly review', 'Next steps'], '#ffc2d8', ['#ff3f8e', .12, .88], ['#7f62ff', .88, .64], ['#ffd49a', .52, .04]]];
+function card(c, w, h, glow, t) {
+  const [n, title, items, base, g1, g2, g3] = c, rad = 26, INK = '#0b1020';
+  x.save(); x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, rad);
+  x.shadowColor = g1[0]; x.shadowBlur = glow; x.fillStyle = base; x.fill(); x.shadowBlur = 0; x.clip();
+  [g1, g2, g3].forEach(([col, gx, gy], k) => { const dx = Math.sin(t * .7 + k * 2) * .08, dy = Math.cos(t * .6 + k) * .06, cx = -w / 2 + (gx + dx) * w, cy = -h / 2 + (gy + dy) * h, R = w * .75;
+    const g = x.createRadialGradient(cx, cy, 0, cx, cy, R); g.addColorStop(0, col); g.addColorStop(1, col + '00'); x.fillStyle = g; x.fillRect(-w / 2, -h / 2, w, h); });
+  const sh = x.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2); sh.addColorStop(0, 'rgba(255,255,255,.35)'); sh.addColorStop(.35, 'rgba(255,255,255,0)'); x.fillStyle = sh; x.fillRect(-w / 2, -h / 2, w, h);
+  x.restore();
+  x.save(); x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, rad); x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 2; x.stroke(); x.restore();
+  txt(n, -w / 2 + 26, -h / 2 + 46, { size: 22, fam: 'DM Mono', col: INK, align: 'left', ls: 2 });
+  txt('↗', w / 2 - 26, -h / 2 + 46, { size: 26, col: INK, align: 'right' });
+  txt(title[0], -w / 2 + 26, h / 2 - 150, { size: 40, weight: 400, col: INK, align: 'left', ls: -1.2 });
+  txt(title[1], -w / 2 + 26, h / 2 - 106, { size: 40, weight: 300, col: INK, align: 'left', ls: -1.2 });
+  x.save(); x.globalAlpha = .3; x.fillStyle = INK; x.fillRect(-w / 2 + 26, h / 2 - 82, w - 52, 1.5); x.restore();
+  txt(items.join(' · '), -w / 2 + 26, h / 2 - 46, { size: 17, col: INK, align: 'left', a: .8 });
+}
+/* spin: slow drift once all six are out, a notch faster every bar, flat out through the breath */
+const BARS = [16.39, 18.48, 20.57, 22.65].map(v);
+function spinAt(t) {
+  let s = 0, rate = .55; const step = 1 / 120;
+  for (let u = 0; u < t; u += step) { const bar = BARS.filter(b => u >= b).length; rate = .55 + bar * .45 + (u > T.breath ? 2.2 * E.o3(seg(u, T.breath, T.breath + .8)) : 0); s += rate * step; }
+  return s;
+}
+let SPIN = null; const spinCache = t => { const i = Math.round(t * 120); if (!SPIN) { SPIN = new Float32Array(Math.ceil(DUR * 120) + 2); let s = 0; for (let k = 0; k < SPIN.length; k++) { const u = k / 120, bar = BARS.filter(b => u >= b).length; const rate = .55 + bar * .45 + (u > T.breath ? 2.2 * E.o3(seg(u, T.breath, T.breath + .8)) : 0); SPIN[k] = s; s += rate / 120; } } return SPIN[cl(i, 0, SPIN.length - 1)]; };
+function carousel(t, layer) {
+  const R = 330, src = { x: HEAD.x + 120, y: HEAD.y + 40 }, items = [], N = 6;
+  const spin = spinCache(t), fast = seg(t, T.breath, T.breath + .8);
+  for (let i = 0; i < N; i++) {
+    const e = E.o3(seg(t, BURSTS[i], BURSTS[i] + .55)); if (e <= 0) continue;
+    for (let gh = fast > .05 ? 3 : 0; gh >= 0; gh--) {          /* ghosts trail the cards when they whip round */
+      const th = spin - gh * .09 * fast + i * Math.PI * 2 / N + (1 - e) * Math.PI;
+      const z = Math.cos(th), ox = HEAD.x + R * Math.sin(th), oy = HEAD.y - 10 + z * 46 + ((i % 2) ? 70 : -70);
+      items.push({ i, gh, px: lerp(src.x, ox, e), py: lerp(src.y, oy, e), sc: lerp(.08, .44 + .16 * z, e), z: lerp(1, z, e), face: .35 + .65 * Math.abs(Math.cos(th)), e });
+    }
+  }
+  items.sort((a, b) => a.z - b.z);
+  for (const it of items) {
+    if (layer === 'front' && it.z < 0) continue; if (layer === 'back' && it.z >= 0) continue;
+    const dim = .5 + .5 * (it.z + 1) / 2;
+    x.save(); x.globalAlpha = cl(it.e * 3) * (it.gh ? .22 / it.gh : 1); x.translate(it.px, it.py); x.scale(it.sc * it.face, it.sc);
+    card(CARDS[it.i], 340, 440, it.gh ? 0 : 40 * dim, t);
+    if (dim < 1 && !it.gh) { x.globalAlpha = (1 - dim) * .85; x.beginPath(); x.roundRect(-170, -220, 340, 440, 26); x.fillStyle = '#000'; x.fill(); }
+    x.restore();
+  }
+  /* light where each card leaves the monitor */
+  if (layer === 'back') { let b = 0; BURSTS.forEach(bt => { b = Math.max(b, Math.sin(seg(t, bt - .05, bt + .5) * Math.PI)); }); b = Math.max(b, .35 * seg(t, T.glow, T.burst));
+    if (b > 0) { const g = x.createRadialGradient(src.x, src.y, 0, src.x, src.y, 260); g.addColorStop(0, `rgba(190,220,255,${.4 * b})`); g.addColorStop(1, 'rgba(190,220,255,0)'); x.fillStyle = g; x.fillRect(src.x - 260, src.y - 260, 520, 520); } }
+}
+
+/* ---------- the shot ---------- */
+async function render(t) {
+  t = cl(t, 0, DUR - 1e-4);
+  const ct = panAt(t); fi = Math.round(ct * 30);
+  await Promise.all([seek(V.pan, ct), seek(V.mat, ct)]); readMatte();
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.filter = 'none'; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  /* push in on the head through the breath, a small kick on each bar */
+  const push = 1 + .14 * E.io3(seg(t, T.breath, T.drop)), kick = 1 + .018 * Math.max(0, 1 - BARS.reduce((m, b) => t >= b ? Math.min(m, t - b) : m, 9) / .25);
+  const s = push * kick; x.save(); x.translate(HEAD.x, HEAD.y); x.scale(s, s); x.translate(-HEAD.x, -HEAD.y);
+  drawPan(x); carousel(t, 'back'); person(); carousel(t, 'front'); x.restore();
+  /* a slow lift of light through the breath, then the drop flashes white */
+  const lift = E.i3(seg(t, T.breath, T.drop)); if (lift > 0) { x.save(); x.globalCompositeOperation = 'screen'; x.globalAlpha = lift * .35; const g = x.createRadialGradient(HEAD.x, HEAD.y, 0, HEAD.x, HEAD.y, 1100); g.addColorStop(0, '#dff4ff'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); x.restore(); }
+  const fl = t < T.drop ? E.i3(seg(t, T.drop - .12, T.drop)) : 1 - E.o3(seg(t, T.drop, T.drop + .8)); if (fl > 0) { x.save(); x.globalAlpha = fl; x.fillStyle = t < T.drop ? '#fff' : '#fff'; x.fillRect(0, 0, W, H); x.restore(); }
+  txt('06 SERVICES · 01 STUDIO', 96, H - 70, { size: 20, fam: 'DM Mono', ls: 6, align: 'left', a: seg(t, BURSTS[5], BURSTS[5] + .6) * (1 - seg(t, T.breath, T.breath + .3)) * .8 });
+  /* film grain */
+  x.save(); x.globalAlpha = .05; x.globalCompositeOperation = 'overlay'; x.drawImage(GRAIN[(t * 24 | 0) % 4], 0, 0, W, H); x.restore();
+}
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const GRAIN = Array.from({ length: 4 }, (_, k) => { const c = document.createElement('canvas'); c.width = 960; c.height = 540; const g = c.getContext('2d'), d = g.createImageData(960, 540); for (let i = 0; i < d.data.length; i += 4) { const q = hash(i * .37 + k * 9.1) * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = q; d.data[i + 3] = 255; } g.putImageData(d, 0, 0); return c; });
+const ready = el => new Promise(r => el.readyState >= 2 ? r() : el.addEventListener('loadeddata', r, { once: true }));
+(async () => {
+  await Promise.all(['300 40px Inter', '400 40px Inter', '400 40px "DM Mono"'].map(f => document.fonts.load(f)));
+  await Promise.all([ready(V.pan), ready(V.mat)]);
+  window.__render = render; window.__dur = DUR; window.__built = true;
+  if (REC) { await render(0); return; }
+  const st = $('st'), fit = () => { const k = Math.min(innerWidth / W, (innerHeight - 40) / H); st.style.transform = `scale(${k})`; }; fit(); addEventListener('resize', fit);
+  const au = $('au'), sc = $('sc'), tt = $('tt'), pp = $('pp'); sc.max = DUR; let playing = false, busy = false;
+  pp.onclick = () => { playing = !playing; pp.textContent = playing ? 'pause' : 'play'; if (playing) { au.currentTime = S0 + +sc.value; au.play(); } else au.pause(); };
+  sc.oninput = async () => { if (busy) return; busy = true; await render(+sc.value); tt.textContent = (+sc.value).toFixed(2); busy = false; };
+  const loop = async () => { if (playing && !busy) { busy = true; let t = au.currentTime - S0; if (t >= DUR) { t = 0; au.currentTime = S0; } await render(t); sc.value = t; tt.textContent = t.toFixed(2); busy = false; } requestAnimationFrame(loop); };
+  await render(+(Q.get('t') || 0)); loop();
+})().catch(e => console.error('boot failed', e));
+</script>
+</body>
+</html>
